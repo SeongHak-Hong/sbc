@@ -18,12 +18,12 @@ import iconClose from '../assets/post/close_24dp_0F1721_FILL0_wght400_GRAD0_opsz
 import iconBtnPrev from '../assets/post/btn-post-prev.svg';
 import iconBtnNext from '../assets/post/btn-post-next.svg';
 
-// 새 게시물 팝업(PostSheet)을 쓰는 곳: 교회 일정 + 소식 페이지 4개 탭(공지사항 · 교회소식 · 주보 · 성도사업).
-// 다음세대 · 선교 게시물은 아직 아래의 예전 팝업을 쓴다
+// 새 게시물 팝업(PostSheet)을 쓰는 곳: 교회 일정 + 소식 페이지 5개 탭(공지사항 · 교회소식 · 주보 · 다음세대 · 성도사업).
+// 예전 다음세대 게시판(nextgen- 로 시작하는 글) · 선교 게시물은 아직 아래의 예전 팝업을 쓴다
 const isNetworkId = (id = '') => id.startsWith('network_') || id.startsWith('memberBusiness_');
 const usesPostSheet = (id = '', post) =>
     id.startsWith('schedules_') || id.startsWith('koinonia_') || isNetworkId(id) ||
-    ['schedule', 'news', 'bulletin'].includes(post?.category);
+    ['schedule', 'news', 'bulletin', 'nextgen'].includes(post?.category);
 const usesPostSheetWhileLoading = (id = '') => !id.startsWith('nextgen-') && !id.startsWith('missions_');
 
 // '2026. 10. 18.' · '2026-10-18' → '2026년 10월 18일'
@@ -582,6 +582,7 @@ const PostDetailPage = () => {
         if (post.author) authorText = post.author;
         else if (post.category === 'news') authorText = "신탄진침례교회";
         else if (post.category === 'bulletin') authorText = "사무국";
+        else if (post.category === 'nextgen') authorText = "다음세대";
         else if (post.category === 'schedule') authorText = "신탄진침례교회";
     }
 

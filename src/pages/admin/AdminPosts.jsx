@@ -288,6 +288,7 @@ const AdminPosts = () => {
                         >
                             <option value="news">교회 소식</option>
                             <option value="bulletin">주보</option>
+                            <option value="nextgen">다음세대</option>
                         </select>
                     </div>
                     
@@ -476,10 +477,10 @@ const AdminPosts = () => {
                             <tr key={post.id} style={{ borderBottom: '1px solid #E5E7EB' }}>
                                 <td style={{ padding: '16px' }}>
                                     <span style={{ 
-                                        backgroundColor: post.category === 'news' ? '#DBEAFE' : '#FEF3C7', 
-                                        color: post.category === 'news' ? '#1E3A8A' : '#92400E',
+                                        backgroundColor: post.category === 'news' ? '#DBEAFE' : post.category === 'nextgen' ? '#DCFCE7' : '#FEF3C7',
+                                        color: post.category === 'news' ? '#1E3A8A' : post.category === 'nextgen' ? '#166534' : '#92400E',
                                         padding: '4px 8px', borderRadius: '4px', fontSize: '13px'}}>
-                                        {post.category === 'news' ? '소식' : '주보'}
+                                        {post.category === 'news' ? '소식' : post.category === 'nextgen' ? '다음세대' : '주보'}
                                     </span>
                                 </td>
                                 <td style={{ padding: '16px'}}>{post.pinned && <span style={{ marginRight: '8px', padding: '2px 6px', borderRadius: '4px', backgroundColor: '#E0F2FE', color: '#075985', fontSize: '13px' }}>주요 공지</span>}{post.title}</td>

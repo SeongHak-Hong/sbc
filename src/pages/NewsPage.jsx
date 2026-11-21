@@ -11,15 +11,17 @@ import PageTopGradient from '../components/PageTopGradient';
 import { FAITH_TOOLS } from '../content/faithTools';
 
 // 소식 고르기: 제목("전체")과 오른쪽 화살표를 누르면 예배 영상(미디어룸)과 같은 유리 창이 열린다.
-// '전체'는 공지사항 · 교회소식 · 주보만 (성도사업은 따로 골라야 보인다)
+// '전체'는 공지사항 · 교회소식 · 주보 · 다음세대만 (성도사업은 따로 골라야 보인다)
+// 다음세대: 다음세대 부서 소개 페이지의 '행사 모두 보기'가 /news?tab=nextgen 으로 연결된다
 const FILTERS = [
     { id: 'all', label: '전체' },
     { id: 'koinonia', label: '공지사항' },
     { id: 'news', label: '교회소식' },
     { id: 'bulletin', label: '주보' },
+    { id: 'nextgen', label: '다음세대' },
     { id: 'network', label: '성도사업' },
 ];
-const ALL_CATEGORIES = ['koinonia', 'news', 'bulletin'];
+const ALL_CATEGORIES = ['koinonia', 'news', 'bulletin', 'nextgen'];
 const categoryLabel = (id) => FILTERS.find((f) => f.id === id)?.label || '';
 
 
