@@ -1,6 +1,7 @@
 import { DEFAULT_PRAYERS } from '../content/outreach';
 import { collection, doc, setDoc } from 'firebase/firestore';
 import { db } from '../firebase';
+import { kidsWorshipTime } from '../content/nextgenWorshipTime';
 
 // =======================
 // 하드코딩 데이터
@@ -45,7 +46,7 @@ const departmentsData = {
         id: 'kindergarten',
         name: '유치부',
         color: '#4ADE80',
-        schedule: '주일 오전 09:00',
+        schedule: `주일 ${kidsWorshipTime().time}`,
         location: '유치부실',
         leader: { name: '이지은 전도사', role: '담당 교역자' },
         director: { name: '한순희 집사', role: '부장' },
@@ -61,7 +62,7 @@ const departmentsData = {
         id: 'elementary',
         name: '초등부',
         color: '#FBCB51',
-        schedule: '주일 오전 09:00',
+        schedule: `주일 ${kidsWorshipTime().time}`,
         location: '러브키즈예배실',
         extraEvents: [
             { label: '떡볶이 데이 시간', value: '매주 목요일 오후 1~4시' },
@@ -82,7 +83,7 @@ const departmentsData = {
         id: 'youth',
         name: '중고등부',
         color: '#BA87ED',
-        schedule: '주일 오전 09:00',
+        schedule: `주일 ${kidsWorshipTime().time}`,
         location: '소예배실',
         extraEvents: [
             { label: '떡볶이 데이 시간', value: '매주 목요일 오후 1~4시' },

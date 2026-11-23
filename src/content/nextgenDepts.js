@@ -24,8 +24,12 @@ import pBalloons from '../assets/nextgen/shintanjin-baptist-church-nextgen-youth
 import pLetter from '../assets/nextgen/shintanjin-baptist-church-nextgen-youth-program-parents-invitation-letter.webp';
 import pExam from '../assets/nextgen/shintanjin-baptist-church-nextgen-youth-program-exam-cheer-marker-hand-warmer.webp';
 import pTree from '../assets/nextgen/shintanjin-baptist-church-nextgen-youth-program-christmas-tree.webp';
+import { kidsWorshipTime } from './nextgenWorshipTime';
 
 // 초등부와 중고등부가 함께 하는 목요일 프로그램. 설명 끝에 목요전도 이야기로 가는 링크를 붙인다
+// 유치부·초등부·중고등부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
+const kidsTime = kidsWorshipTime();
+
 const TTEOK = {
     n: '떡볶이데이',
     img: pTteok,
@@ -43,7 +47,7 @@ export const NEXTGEN_DEPTS = {
         ink: '#2E2410',
         title: '느려도 괜찮아요.',
         story: '꼬물꼬물 작은 손으로 처음 성경을 펴요.',
-        when: '주일 오전 9:00 · 유치부실',
+        when: `주일 ${kidsTime.time} · 유치부실`,
         sundayTitle: '다음 주가 기다려지는\n주일 예배',
         sunday: [
             { n: '암송찬양', img: kMemory, d: '음원으로 즐겁게 찬양하며 말씀을 암송해요.' },
@@ -67,7 +71,7 @@ export const NEXTGEN_DEPTS = {
         ink: '#14323D',
         title: '쭈뼛거려도 괜찮아요.',
         story: '함께 부대끼다 보면 어느 날 먼저 손을 드는 아이가 돼 있어요.',
-        when: '주일 오전 9:00 · 러브키즈예배실',
+        when: `주일 ${kidsTime.time} · 러브키즈예배실`,
         sundayTitle: '친구들과 함께하는\n주일 예배',
         sunday: [
             { n: '준비찬양', img: ePraise, d: '친구들과 함께 목소리를 모아 찬양해요.' },
@@ -88,7 +92,7 @@ export const NEXTGEN_DEPTS = {
         ink: '#3A1B14',
         title: '말수가 줄어도 괜찮아요.',
         story: '아이 이름을 아는 선생님과 친구들이 있어요. 말이 없는 날에도 옆자리는 비어 있지 않아요.',
-        when: '주일 오전 9:00 · 소예배실',
+        when: `주일 ${kidsTime.time} · 소예배실`,
         sundayTitle: '말없이 앉아 있어도 괜찮은\n주일 예배',
         sunday: [
             { n: '준비찬양', img: yPraise, d: '주일 아침, 소예배실에서 함께 찬양해요.' },
