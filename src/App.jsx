@@ -116,10 +116,7 @@ const PAGE_TITLES = {
   '/groups': '구역 안내',
   '/nextgen': '다음세대',
   '/nextgen/intro': '다음세대 교육 이야기',
-  '/nextgen/kindergarten': '유치부',
-  '/nextgen/elementary': '초등부',
-  '/nextgen/youth': '중고등부',
-  '/nextgen/youngadults': '청년부',
+  '/nextgen/depts': '다음세대 부서 소개',
   '/outreach': '선교전도',
   '/news': '소식 · 주보',
   '/events': '교회 일정',
@@ -158,6 +155,11 @@ function AppRoutes() {
   const background = location.state && location.state.background;
   usePageMeta((background || location).pathname);
 
+  // 예전 부서 페이지 주소(/nextgen/youth)는 합친 부서 소개(/nextgen/depts?d=youth)로 보낸다.
+  // 페이지 전환(AnimatePresence) 안에서 보내면 빈 화면에 멈춰서, 전환 밖에서 먼저 보낸다
+  const oldDept = import.meta.env.DEV && location.pathname.match(/^\/nextgen\/(kindergarten|elementary|youth|youngadults)\/?$/);
+  if (oldDept) return <Navigate to={`/nextgen/depts?d=${oldDept[1]}`} replace />;
+
   const pageTransitionVariants = {
     initial: { opacity: 0 },
     animate: { opacity: 1, transition: { duration: 0.4, delay: 0.2 } },
@@ -188,8 +190,8 @@ function AppRoutes() {
             <Route path="/team" element={<TeamPage />} />
             <Route path="/nextgen" element={<NextGenPage />} />
             <Route path="/nextgen/intro" element={<NextGenIntroPage />} />
-            {/* 부서 페이지는 디자인 마무리 전이라 로컬(npm run dev)에서만 연다. 배포 사이트에는 아직 없다 */}
-            {import.meta.env.DEV && <Route path="/nextgen/:dept" element={<NextGenDeptPage />} />}
+            {/* 부서 소개(네 부서를 한 페이지로)는 디자인 마무리 전이라 로컬(npm run dev)에서만 연다. 배포 사이트에는 아직 없다 */}
+            {import.meta.env.DEV && <Route path="/nextgen/depts" element={<NextGenDeptPage />} />}
             <Route path="/groups" element={<CommunityPage />} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/outreach" element={<OutreachPage />} />

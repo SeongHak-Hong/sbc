@@ -55,12 +55,16 @@ const Header = () => {
             title: "다음세대",
             subLabel: "다음세대 살펴보기",
             links: [
-                // 부서 페이지(/nextgen/부서)를 열기 전까지 부서 메뉴는 지금 /nextgen으로 보낸다
                 { text: "교육 이야기", path: "/nextgen/intro" },
-                { text: "유치부", path: "/nextgen?dept=kindergarten" },
-                { text: "초등부", path: "/nextgen?dept=elementary" },
-                { text: "중고등부", path: "/nextgen?dept=youth" },
-                { text: "청년부", path: "/nextgen?dept=youngadults" },
+                // 부서 소개(/nextgen/depts)는 로컬에서만 열린다. 배포 사이트는 열기 전까지 부서 메뉴를 지금처럼 /nextgen으로 보낸다
+                ...(import.meta.env.DEV
+                    ? [{ text: "부서 소개", path: "/nextgen/depts" }]
+                    : [
+                        { text: "유치부", path: "/nextgen?dept=kindergarten" },
+                        { text: "초등부", path: "/nextgen?dept=elementary" },
+                        { text: "중고등부", path: "/nextgen?dept=youth" },
+                        { text: "청년부", path: "/nextgen?dept=youngadults" },
+                    ]),
             ]
         },
         {
