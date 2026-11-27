@@ -18,17 +18,8 @@
     .page { --r-card: 24px; }
 }
 
-.page h1,
-.page h2,
-.page h3,
-.page p {
-    margin: 0;
-}
-
-.page img {
-    display: block;
-    max-width: 100%;
-}
+/* 여백 초기화는 index.css의 * { margin: 0 } 에 맡긴다.
+   여기서 .page p 처럼 다시 지우면 클래스에 준 여백(.cap, .yearTitle 등)보다 강해서 여백이 사라진다 */
 
 .wrap {
     max-width: var(--wrap);
@@ -89,14 +80,26 @@
 }
 
 /* ---------- ① 첫 화면: 애플 초중고 교육 첫 화면처럼 화면 가득 실사 사진, 아래 어두운 띠 위에 흰 글 ---------- */
-/* 사진은 제 비율 그대로 화면 폭에 깔고, 글은 사진 아래쪽부터 얹어 어두운 바탕으로 이어진다.
-   --hero-text-up: 글이 사진 위로 올라가는 높이(사진 높이 대비). 얼굴(사진 가운데)을 가리지 않는 값 */
+/* 사진은 화면 폭에 깔고, 글은 사진 아래쪽(책상·옷 자리)에 얹어 어두운 바탕으로 이어진다.
+   --hero-text-up: 글이 사진 위로 올라가는 높이(사진 높이 대비). 얼굴을 가리지 않는 값 */
 /* 사이트 Header는 맨 위에서 투명이라 사진 위에 얹으면 짙은 메뉴 글자가 사진에 묻힌다.
    그래서 사진은 Header 높이만큼 아래에서 시작하고, Header 자리는 흰 바탕으로 둔다 */
+/* 높이: 한 화면(100svh, 휴대폰 주소창을 뺀 높이)을 넘지 않게 사진 위쪽(벽)을 잘라 낸다.
+   사진 아래쪽은 그대로라 글이 얹히는 자리도 그대로다. 화면이 아주 낮으면(작은 노트북 등)
+   얼굴이 잘리지 않도록 사진 위 20%까지만 자르고, 그때는 첫 화면보다 조금 길어진다.
+   세로 태블릿처럼 사진이 화면보다 짧으면 자르지 않고 제 비율 그대로 둔다.
+   --hero-text-h: 글 묶음(제목 두 줄 + 설명 + 버튼) 높이 어림값 */
 .hero {
     --hero-ar: 1.784;
     --hero-text-up: 0.29;
+    --hero-text-h: 23rem;
+    --hero-overlap: calc(100vw / var(--hero-ar) * var(--hero-text-up));
     position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    max-height: max(100vh, calc(var(--header-h) + 100vw / var(--hero-ar) * (0.8 - var(--hero-text-up)) + var(--hero-text-h)));
+    max-height: max(100svh, calc(var(--header-h) + 100vw / var(--hero-ar) * (0.8 - var(--hero-text-up)) + var(--hero-text-h)));
     overflow: hidden;
     padding-top: var(--header-h);
     background: linear-gradient(to bottom, var(--color-white) var(--header-h), var(--color-surface-dark) var(--header-h));
@@ -104,11 +107,14 @@
 
 /* 휴대폰은 3:5 세로 사진. 세로 태블릿은 가로 사진이어야 제목이 첫 화면에 들어온다 */
 @media (max-aspect-ratio: 2/3) {
-    .hero { --hero-ar: 0.5955; --hero-text-up: 0.26; }
+    .hero { --hero-ar: 0.5955; --hero-text-up: 0.26; --hero-text-h: 21rem; }
 }
 
 .heroArt {
     position: relative;
+    flex: 0 1 auto;
+    width: 100%;
+    min-height: 0;
     aspect-ratio: var(--hero-ar);
 }
 
@@ -118,23 +124,33 @@
     height: 100%;
 }
 
+/* 아래쪽을 붙여 두고 위쪽부터 잘라 낸다 (위쪽은 빈 벽) */
 .heroArt img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    object-position: 50% 100%;
 }
 
+/* 어두운 띠는 글이 얹히는 높이(--hero-overlap)에 맞춘다. 사진 위쪽이 잘려도 글 뒤 어둡기는 그대로 */
 .heroArt::after {
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to top, var(--color-surface-dark) 0%, rgba(var(--color-surface-dark-rgb), 0.86) 16%, rgba(var(--color-surface-dark-rgb), 0.55) 30%, rgba(var(--color-surface-dark-rgb), 0) 46%);
+    background: linear-gradient(to top,
+        var(--color-surface-dark) 0,
+        rgba(var(--color-surface-dark-rgb), 0.86) calc(var(--hero-overlap) * 0.55),
+        rgba(var(--color-surface-dark-rgb), 0.55) calc(var(--hero-overlap) * 1.03),
+        rgba(var(--color-surface-dark-rgb), 0) calc(var(--hero-overlap) * 1.59));
 }
 
 .heroText {
     position: relative;
     z-index: 1;
-    margin-top: calc(-100vw / var(--hero-ar) * var(--hero-text-up));
+    flex: none;
+    width: 100%;
+    margin-top: calc(-1 * var(--hero-overlap));
     padding-bottom: max(3.5rem, 6svh);
     text-align: center;
 }
@@ -277,6 +293,7 @@
 }
 
 .tile > img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -339,6 +356,7 @@
 }
 
 .sunTile img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -518,7 +536,7 @@
     opacity: 0.55;
 }
 
-.page .posterFg {
+.posterFg {
     position: relative;
     display: block;
     width: 100%;
@@ -527,7 +545,7 @@
     transition: transform 0.4s cubic-bezier(0.23, 1, 0.32, 1);
 }
 
-.page .posterCover {
+.posterFg.posterCover {
     object-fit: cover;
 }
 
@@ -569,7 +587,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .page .posterFg { transition: none; }
+    .posterFg { transition: none; }
 }
 
 @media (max-width: 1079px) {
@@ -601,11 +619,12 @@
     color: var(--color-text-secondary);
 }
 
+/* 출처도 16px (휴대폰 16px 아래 금지) */
 .verse cite {
     display: block;
     margin-top: 0.5rem;
     font-style: normal;
-    font-size: 14px;
+    font-size: var(--t-body);
     color: var(--color-text-meta);
 }
 
@@ -665,55 +684,34 @@
     background-color: #EFE8DA;
 }
 
-.page .flatPhoto {
+.flatPhoto {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-.flatPol {
-    position: absolute;
-    left: 14%;
-    top: 9%;
-    width: 20%;
-    padding: 1.2% 1.2% 4%;
-    background-color: var(--color-white);
-    box-shadow: 0 10px 16px -10px rgba(0, 0, 0, 0.45);
-    transform: rotate(-5deg);
-}
-
-.flatPol.right {
-    left: auto;
-    right: 14%;
-    transform: rotate(5deg);
-}
-
-.flatPol img {
-    width: 100%;
-    aspect-ratio: 1;
-    object-fit: cover;
-}
-
+/* 손글씨 메모: 3D 앨범과 같이 짝수 장면은 왼쪽 아래, 홀수 장면은 오른쪽 아래 (폴라로이드는 뺐다) */
 .flatMemo {
     position: absolute;
-    right: 7%;
+    left: 7%;
     bottom: 9%;
     width: 34%;
     padding: 1.6% 2.4%;
     background-color: rgba(251, 247, 238, 0.96);
     box-shadow: 0 8px 14px -10px rgba(0, 0, 0, 0.4);
-    font-family: 'Nanum Pen Script', var(--font-sans, sans-serif);
+    font-family: 'Nanum Pen Script', var(--font-body, sans-serif);
     font-size: clamp(20px, 3.4vw, 34px);
     line-height: 1.15;
     letter-spacing: 0;
     color: var(--color-text-primary);
-    transform: rotate(2deg);
+    transform: rotate(-2deg);
 }
 
-.flatMemo.right {
-    right: auto;
-    left: 7%;
-    transform: rotate(-2deg);
+.flatMemo.memoRight {
+    left: auto;
+    right: 7%;
+    transform: rotate(2deg);
 }
 
 .flatMemo small {
@@ -724,7 +722,6 @@
 
 @media (max-width: 767px) {
     .flat { border-radius: 16px; }
-    .flatPol { width: 26%; }
     .flatMemo { width: 44%; }
 }
 
@@ -785,13 +782,6 @@
     color: var(--color-text-strong);
 }
 
-.note {
-    margin-top: 1.5rem;
-    text-align: center;
-    font-size: 14px;
-    color: var(--color-text-meta);
-}
-
 /* ---------- ⑧ 처음 오신다면: 새가족·교육 이야기 문의와 같은 틀 ---------- */
 /* 흰 바탕. 새가족·교육 이야기 페이지는 크림이지만, 여기선 바로 위가 하늘색 사진첩이라 크림이면 옅은 색이 셋 이어진다 */
 .visit {
@@ -813,7 +803,8 @@
     color: var(--color-text-secondary);
 }
 
-.page .visitImg {
+.visitImg {
+    display: block;
     width: 100%;
     height: auto;
     aspect-ratio: 3 / 2;

@@ -1,7 +1,8 @@
 // 다음세대 부서 소개 '사진첩': 펼친 앨범을 three.js로 넘긴다 (시안 prototypes/nextgen-visual/album3d.js 를 옮김)
 // 오른쪽 반쪽만 책등을 축으로 접혀 넘어가고, 그 아래엔 다음 쪽이 펼쳐져 기다린다. 양옆엔 지난 쪽·남은 쪽이 비스듬히 겹친다.
 // WebGL이 안 되면 mountAlbum3d가 예외를 던지고, 페이지는 평면 앨범을 쓴다.
-// 장면(spreads)은 content/nextgenAlbum.js 에서 받는다: { t, d, a(큰 사진 주소), b(폴라로이드 주소) }
+// 장면(spreads)은 content/nextgenAlbum.js 에서 받는다: { t(메모 제목), d(부서나 때), a(큰 사진 주소) }
+// fontReady: 손글씨 글꼴 CSS가 들어오면 풀리는 약속 (페이지가 넣는다)
 import * as THREE from 'three';
 
 const DEG = Math.PI / 180;
@@ -38,7 +39,7 @@ const EDGE_INDEX = (() => {
 })();
 const CX = new Float32Array(SEG + 1), CZ = new Float32Array(SEG + 1), CA = new Float32Array(SEG + 1);
 
-export function mountAlbum3d({ view, spreads: SPREADS, onStatus }) {
+export function mountAlbum3d({ view, spreads: SPREADS, onStatus, fontReady: FONT_READY }) {
 const N = SPREADS.length;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -65,7 +66,7 @@ const shadowMat = new THREE.Matrix4();
 scene.add(new THREE.AmbientLight(0xffffff, 1.3));
 const key = new THREE.DirectionalLight(0xffffff, 1.9); key.position.set(0, 2, 6); scene.add(key);
 
-// ── 장면 그림: 펼친 두 쪽 크기의 캔버스 하나에 사진·폴라로이드·테이프·손글씨를 그린다 ──
+// ── 장면 그림: 펼친 두 쪽 크기의 캔버스 하나에 큰 사진과 손글씨 메모를 그린다 ──
 const maxAniso = renderer.capabilities.getMaxAnisotropy();
 const TEX_W = matchMedia('(max-width: 767px)').matches ? 1024 : 1400;
 function roundRect(x, X, Y, W, H, r) {
@@ -101,7 +102,7 @@ const blank = (() => {
 async function drawSpread(k) {
   const { sp, c, R, L } = spreads[k];
   const W = c.width, H = c.height, x = c.getContext('2d');
-  const [a, b] = await Promise.all([loadImg(sp.a), loadImg(sp.b)]);
+  const a = await loadImg(sp.a);
   x.clearRect(0, 0, W, H);
   x.save();
   roundRect(x, 0, 0, W, H, H * RADIUS); x.clip();
@@ -110,17 +111,11 @@ async function drawSpread(k) {
   const sw = W * 0.06, g = x.createLinearGradient(W / 2 - sw, 0, W / 2 + sw, 0);
   g.addColorStop(0, 'rgba(20,16,10,0)'); g.addColorStop(0.5, 'rgba(20,16,10,.24)'); g.addColorStop(1, 'rgba(20,16,10,0)');
   x.fillStyle = g; x.fillRect(W / 2 - sw, 0, sw * 2, H);
-  // 폴라로이드 한 장은 한쪽에, 손글씨 메모는 반대쪽에 (장면마다 좌우를 바꾼다. 책등은 넘지 않게)
-  const onRight = k % 2 === 0;
-  const pw = W * 0.2, ph = pw * 1.18, px = onRight ? W * 0.66 : W * 0.14, py = H * 0.09;
-  x.save(); x.translate(px + pw / 2, py + ph / 2); x.rotate((onRight ? 5 : -5) * DEG);
-  x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = W * 0.018; x.shadowOffsetY = W * 0.008;
-  x.fillStyle = '#fff'; x.fillRect(-pw / 2, -ph / 2, pw, ph); x.shadowColor = 'transparent';
-  const ins = pw * 0.06; cover(x, b, -pw / 2 + ins, -ph / 2 + ins, pw - ins * 2, pw - ins * 2);
-  x.fillStyle = 'rgba(236,214,164,.85)'; x.save(); x.rotate(-0.12); x.fillRect(-pw * 0.2, -ph / 2 - pw * 0.06, pw * 0.4, pw * 0.12); x.restore();
-  x.restore();
-  const mw = W * 0.34, mh = W * 0.1, mx = onRight ? W * 0.07 : W * 0.59, my = H - mh - H * 0.09;
-  x.save(); x.translate(mx + mw / 2, my + mh / 2); x.rotate((onRight ? -2 : 2) * DEG);
+  // 손글씨 메모는 장면마다 좌우를 바꿔 아래 구석에 (짝수 장면 왼쪽, 홀수 장면 오른쪽. 책등은 넘지 않게)
+  // 폴라로이드는 사진을 가려 거슬려서 뺐다 (2026-11-27)
+  const memoLeft = k % 2 === 0;
+  const mw = W * 0.34, mh = W * 0.1, mx = memoLeft ? W * 0.07 : W * 0.59, my = H - mh - H * 0.09;
+  x.save(); x.translate(mx + mw / 2, my + mh / 2); x.rotate((memoLeft ? -2 : 2) * DEG);
   x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = W * 0.014; x.shadowOffsetY = W * 0.006;
   x.fillStyle = 'rgba(251,247,238,.96)'; x.fillRect(-mw / 2, -mh / 2, mw, mh); x.shadowColor = 'transparent';
   x.textBaseline = 'top';
@@ -375,8 +370,13 @@ resize();
 status();
 raf = requestAnimationFrame(frame);
 
-// 그림은 지금 장면에서 가까운 것부터 그린다. 손글씨 글꼴이 늦게 오면 한 번 더 그린다
-const fontP = document.fonts ? document.fonts.load('40px "Nanum Pen Script"') : Promise.resolve();
+// 그림은 지금 장면에서 가까운 것부터 그린다. 손글씨 글꼴이 늦게 오면 한 번 더 그린다.
+// 구글 글꼴은 한글을 글자 묶음(unicode-range)별 파일로 나눠 준다. 캔버스는 나중에 도착한 글자를 다시 그리지 않으므로,
+// 메모에 쓰는 글자를 모두 넘겨 필요한 묶음을 다 받은 뒤에 그린다 (안 그러면 한두 글자만 다른 글꼴로 남는다)
+const MEMO_TEXT = [...new Set(SPREADS.map(s => s.t + s.d).join(''))].join('');
+const fontP = (FONT_READY || Promise.resolve())
+  .then(() => (document.fonts ? document.fonts.load('40px "Nanum Pen Script"', MEMO_TEXT) : null))
+  .catch(() => null);
 let fontLate = false;
 Promise.race([fontP, new Promise(r => setTimeout(() => { fontLate = true; r(); }, 1200))]).then(() => {
   const order = [...Array(N).keys()].sort((a, b) => Math.abs(a - START) - Math.abs(b - START));

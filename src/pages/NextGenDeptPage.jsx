@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { doc, getDoc } from 'firebase/firestore';
 import { db } from '../firebase';
@@ -201,7 +201,7 @@ const Events = () => {
                 </h2>
                 {body}
                 <div className={`${styles.btns} ${styles.evMore}`}>
-                    <a className={`${styles.btn} ${styles.btnBand}`} href="/news?tab=nextgen">다음세대 소식 모두 보기</a>
+                    <Link className={`${styles.btn} ${styles.btnBand}`} to="/news?tab=nextgen">다음세대 소식 모두 보기</Link>
                 </div>
             </div>
         </section>
@@ -211,14 +211,21 @@ const Events = () => {
 // ---------- 사진첩: 펼친 앨범 ----------
 // WebGL이 되고 움직임 줄이기를 켜지 않았으면 3D 앨범(three.js, 화면 가까이 오면 불러옴).
 // 그렇지 않으면 같은 장면을 평면 한 장씩 바꿔 보여 준다
-let penFontAdded = false;
-const addPenFont = () => {
-    if (penFontAdded) return;
-    penFontAdded = true;
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap';
-    document.head.appendChild(link);
+// 손글씨 글꼴(Nanum Pen Script)은 사진첩에서만 쓰니 사진첩이 가까워지면 불러온다.
+// 3D 앨범은 이 글꼴 CSS가 들어온 뒤에 메모 글자를 받아 그린다 (album3d.js)
+let penFontCss = null;
+const loadPenFontCss = () => {
+    if (!penFontCss) {
+        penFontCss = new Promise((resolve) => {
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = 'https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=swap';
+            link.onload = resolve;
+            link.onerror = resolve;
+            document.head.appendChild(link);
+        });
+    }
+    return penFontCss;
 };
 
 const Album = ({ reduceMotion }) => {
@@ -232,14 +239,14 @@ const Album = ({ reduceMotion }) => {
 
     useEffect(() => {
         if (!near) return undefined;
-        addPenFont();
+        const fontCss = loadPenFontCss();
         if (reduceMotion) return undefined;
         let alive = true;
         import('../components/nextgen/album3d')
             .then(({ mountAlbum3d }) => {
                 if (!alive || !viewRef.current) return;
                 try {
-                    apiRef.current = mountAlbum3d({ view: viewRef.current, spreads: NEXTGEN_ALBUM, onStatus: setAt });
+                    apiRef.current = mountAlbum3d({ view: viewRef.current, spreads: NEXTGEN_ALBUM, onStatus: setAt, fontReady: fontCss });
                     setIs3d(true);
                 } catch {
                     setIs3d(false);
@@ -259,7 +266,6 @@ const Album = ({ reduceMotion }) => {
         else setAt((i) => Math.max(0, Math.min(N - 1, i + dir)));
     };
     const scene = NEXTGEN_ALBUM[at];
-    const onRight = at % 2 === 0;
 
     return (
         <section id="people" ref={sectionRef} className={`${styles.chap} ${styles.people}`} aria-labelledby="people-title">
@@ -289,8 +295,7 @@ const Album = ({ reduceMotion }) => {
                             transition={{ duration: 0.3, ease }}
                         >
                             <img className={styles.flatPhoto} src={scene.a} alt="" />
-                            <span className={`${styles.flatPol} ${onRight ? styles.right : ''}`}><img src={scene.b} alt="" /></span>
-                            <p className={`${styles.flatMemo} ${onRight ? '' : styles.right}`}>{scene.t}<small>{scene.d}</small></p>
+                            <p className={`${styles.flatMemo} ${at % 2 === 0 ? '' : styles.memoRight}`}>{scene.t}<small>{scene.d}</small></p>
                         </motion.div>
                     </AnimatePresence>
                 </div>
@@ -302,10 +307,9 @@ const Album = ({ reduceMotion }) => {
                 <button type="button" className={styles.albumBtn} onClick={() => go(1)} disabled={at === N - 1} aria-label="다음 쪽"><Chevron dir={1} /></button>
             </div>
             <div className={styles.btns}>
-                <a className={styles.btn} href="/photos">사진 더 보기</a>
-                <a className={`${styles.btn} ${styles.btnWhite}`} href="/nextgen/intro">교육 이야기 보기</a>
+                <Link className={styles.btn} to="/photos">사진 더 보기</Link>
+                <Link className={`${styles.btn} ${styles.btnWhite}`} to="/nextgen/intro">교육 이야기 보기</Link>
             </div>
-            <p className={`${styles.wrap} ${styles.note}`}>지금 앨범 사진은 시안용이에요. 교회에서 찍은 사진으로 바꿀 예정이에요.</p>
         </section>
     );
 };
