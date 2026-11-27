@@ -9,7 +9,7 @@ const DEG = Math.PI / 180;
 const ASPECT = 1.28;            // 펼친 두 쪽 전체의 가로 : 세로 (휘어 보이는 만큼 줄어들어 영상의 1.2 정도로 보인다)
 const PW = 1, PH = 2 / ASPECT;  // 한 쪽(반쪽)의 너비·높이
 const SEG = 40;                 // 종이를 휘게 하려고 가로로 잘게 나눈 칸 수
-const START = 5;                // 양옆 묶음이 고르게 보이도록 가운데쯤에서 시작
+const START = 0;                // 1번 장면부터 연다 (가운데서 열면 책을 중간부터 펼친 것 같았다. 2026-11-27)
 const T = { open: 10 * DEG, curve: 24 * DEG, bend: 28 * DEG, angle: 48 * DEG, step: 0.2, dur: 700, thick: 0.016,
   // 책 그림자 (참고 영상에서 잰 값): 책 뒤 벽까지 거리, 빛이 내려오는 기울기, 짙기, 흐림(화면 높이에 대한 몫)
   wall: 3.5, drop: 0.21, shadowA: 0.22, shadowBlur: 0.005 };
@@ -113,14 +113,31 @@ async function drawSpread(k) {
   x.fillStyle = g; x.fillRect(W / 2 - sw, 0, sw * 2, H);
   // 손글씨 메모는 장면마다 좌우를 바꿔 아래 구석에 (짝수 장면 왼쪽, 홀수 장면 오른쪽. 책등은 넘지 않게)
   // 폴라로이드는 사진을 가려 거슬려서 뺐다 (2026-11-27)
+  // 글씨 크기: 데스크톱은 장면 폭에 비례(제목 0.042W, 아랫줄 0.027W). 휴대폰·태블릿처럼 앨범이 작게 보이면
+  // 화면에서 제목 20px, 아랫줄 16px 아래로 내려가지 않게 키운다 (어르신 기준, 휴대폰 16px 아래 금지).
+  // memoK = 그림 몇 px이 화면 1px로 보이는지 (resize에서 잰다)
   const memoLeft = k % 2 === 0;
-  const mw = W * 0.34, mh = W * 0.1, mx = memoLeft ? W * 0.07 : W * 0.59, my = H - mh - H * 0.09;
+  const kk = memoK || TEX_W / 600;
+  let ft = Math.max(W * 0.042, 20 * kk);
+  const fd = Math.max(W * 0.027, 16 * kk);
+  x.font = `${fd}px "Nanum Pen Script"`;
+  const dw = x.measureText(sp.d).width;
+  x.font = `${ft}px "Nanum Pen Script"`;
+  let tw = x.measureText(sp.t).width;
+  // 메모는 한 쪽(책등 전까지) 안에 들어가야 한다. 제목이 넘치면 제목만 줄인다 (아랫줄 16px은 지킨다)
+  const maxW = W * 0.42;
+  const fit = Math.min(1, maxW / (tw + ft));
+  ft *= fit; tw *= fit;
+  const padX = ft * 0.5, padY = ft * 0.35;
+  const mw = Math.min(maxW, Math.max(W * 0.34, Math.max(tw, dw) + padX * 2));
+  const mh = padY * 2 + ft * 1.05 + fd * 1.15;
+  const mx = memoLeft ? W * 0.07 : W * 0.93 - mw, my = H - mh - H * 0.09;
   x.save(); x.translate(mx + mw / 2, my + mh / 2); x.rotate((memoLeft ? -2 : 2) * DEG);
   x.shadowColor = 'rgba(0,0,0,.3)'; x.shadowBlur = W * 0.014; x.shadowOffsetY = W * 0.006;
   x.fillStyle = 'rgba(251,247,238,.96)'; x.fillRect(-mw / 2, -mh / 2, mw, mh); x.shadowColor = 'transparent';
   x.textBaseline = 'top';
-  x.fillStyle = '#243B48'; x.font = `${Math.round(W * 0.042)}px "Nanum Pen Script"`; x.fillText(sp.t, -mw / 2 + mw * 0.06, -mh / 2 + mh * 0.12);
-  x.fillStyle = '#626C71'; x.font = `${Math.round(W * 0.027)}px "Nanum Pen Script"`; x.fillText(sp.d, -mw / 2 + mw * 0.065, -mh / 2 + mh * 0.6);
+  x.fillStyle = '#243B48'; x.font = `${ft}px "Nanum Pen Script"`; x.fillText(sp.t, -mw / 2 + padX, -mh / 2 + padY);
+  x.fillStyle = '#626C71'; x.font = `${fd}px "Nanum Pen Script"`; x.fillText(sp.d, -mw / 2 + padX, -mh / 2 + padY + ft * 1.05);
   x.restore();
   x.restore();
   R.needsUpdate = true; L.needsUpdate = true; dirty = true;
@@ -246,7 +263,10 @@ function layout(p) {
 }
 
 // ── 화면 크기: 같은 거리에서 화각만 바꿔 맞춘다 (원근감이 화면 크기에 따라 달라지지 않게) ──
-let pxPerUnit = 100;
+let pxPerUnit = 100, memoK = 0, drawnK = 0;
+// 처음 크기를 잰 뒤에 그림을 그린다 (앨범이 아직 숨겨져 있으면 폭이 0이라 메모 글씨 크기를 정할 수 없다)
+let sizedResolve;
+const sized = new Promise(r => { sizedResolve = r; });
 function resize() {
   const w = view.clientWidth, h = view.clientHeight;
   if (!w || !h) return;
@@ -264,6 +284,11 @@ function resize() {
   shadowCv.width = Math.max(1, Math.round(w * dpr / 2)); shadowCv.height = Math.max(1, Math.round(h * dpr / 2));
   shadowCv.style.filter = `blur(${Math.max(2, h * T.shadowBlur).toFixed(1)}px)`;
   pxPerUnit = w / (viewH * camera.aspect);
+  // 펼친 두 쪽은 화면에서 약 1.9단위 폭으로 보인다 (가운데가 살짝 휘어서 2보다 조금 좁다)
+  memoK = TEX_W / (1.9 * pxPerUnit);
+  sizedResolve();
+  // 휴대폰을 돌리는 등 크기가 크게 바뀌면 메모 글씨를 다시 맞춰 그린다
+  if (drawnK && Math.abs(memoK - drawnK) / drawnK > 0.15) redrawAll();
   dirty = true;
 }
 
@@ -378,11 +403,18 @@ const fontP = (FONT_READY || Promise.resolve())
   .then(() => (document.fonts ? document.fonts.load('40px "Nanum Pen Script"', MEMO_TEXT) : null))
   .catch(() => null);
 let fontLate = false;
-Promise.race([fontP, new Promise(r => setTimeout(() => { fontLate = true; r(); }, 1200))]).then(() => {
+function redrawAll() {
+  if (dead) return;
+  drawnK = memoK;
+  for (let k = 0; k < N; k++) drawSpread(k);
+}
+Promise.all([Promise.race([fontP, new Promise(r => setTimeout(() => { fontLate = true; r(); }, 1200))]), sized]).then(() => {
+  if (dead) return;
+  drawnK = memoK;
   const order = [...Array(N).keys()].sort((a, b) => Math.abs(a - START) - Math.abs(b - START));
   order.reduce((ch, k) => ch.then(() => (dead ? null : drawSpread(k))), Promise.resolve());
 });
-fontP.then(() => { if (fontLate && !dead) for (let k = 0; k < N; k++) drawSpread(k); });
+Promise.all([fontP, sized]).then(() => { if (fontLate) redrawAll(); });
 
 // 페이지를 떠나면 그리기를 멈추고 GPU 자원을 돌려준다
 function destroy() {

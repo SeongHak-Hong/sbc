@@ -99,6 +99,8 @@ const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000
 const EVENT_DEPTS = DEPTS.map((d) => d.key);
 
 // 네 부서 행사 중 끝나지 않은 것(가까운 순). 하나도 없으면 최근에 끝난 행사를 대신 보여 줘 섹션이 비지 않게 한다
+// 날짜를 넣지 않은 글(포스터·전도지만 올린 것 등)은 '다가오는 행사'가 아니라서 넣지 않는다
+// (지금 /nextgen 페이지는 이런 글을 '지금 진행 중인 행사'에 보여 준다)
 const useNextgenEvents = () => {
     const [state, setState] = useState(null);
     useEffect(() => {
@@ -112,9 +114,10 @@ const useNextgenEvents = () => {
                     if (!snap.exists()) return;
                     const data = snap.data();
                     (data.events || []).forEach((ev, idx) => {
-                        const item = { ...ev, idx, deptKey: EVENT_DEPTS[si], deptName: data.name || DEPTS[si].name };
                         const last = ev.endDate || ev.date || ev.startDate || '';
-                        (last && last < now ? past : upcoming).push(item);
+                        if (!last) return;
+                        const item = { ...ev, idx, deptKey: EVENT_DEPTS[si], deptName: data.name || DEPTS[si].name };
+                        (last < now ? past : upcoming).push(item);
                     });
                 });
                 const start = (e) => e.startDate || e.date || '';
