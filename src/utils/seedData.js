@@ -81,7 +81,7 @@ const departmentsData = {
     },
     youth: {
         id: 'youth',
-        name: '중고등부',
+        name: '청소년부',
         color: '#BA87ED',
         schedule: `주일 ${kidsWorshipTime().time}`,
         location: '소예배실',

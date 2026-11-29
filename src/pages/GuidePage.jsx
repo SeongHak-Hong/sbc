@@ -111,7 +111,7 @@ const fadeVariants = {
         : { opacity: 0, y: -8, transition: { duration: 0.2, ease } }),
 };
 
-// 유치부·초등부·중고등부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
+// 유치부·초등부·청소년부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
 const kidsTime = kidsWorshipTime();
 
 // 예배시간 목록. 오른쪽에 time을 크게, 아랫줄에 "day, location" (메인 '이번 주 예배'와 같은 쓰기)
@@ -136,7 +136,7 @@ const worshipGroups = [
         items: [
             { id: 'kinder', name: '유치부 (7세 이하)', day: '일요일', time: kidsTime.time, location: '유치부실', days: [0], at: kidsTime.at, say: '유치부 예배' },
             { id: 'kids', name: '초등부 주일예배', day: '일요일', time: kidsTime.time, location: '러브키즈예배실', days: [0], at: kidsTime.at, say: '초등부 예배' },
-            { id: 'youth', name: '중고등부 주일예배', day: '일요일', time: kidsTime.time, location: '소예배실', days: [0], at: kidsTime.at, say: '중고등부 예배' },
+            { id: 'youth', name: '청소년부 주일예배', day: '일요일', time: kidsTime.time, location: '소예배실', days: [0], at: kidsTime.at, say: '청소년부 예배' },
             { id: 'young', name: '청년부', day: '일요일', time: '오후 1:30', location: '소예배실', days: [0], at: '13:30', say: '청년부 예배' },
             { id: 'tteok', name: '떡볶이 데이', day: '목요일', time: '오후 1~4시', location: '식당', days: [4], at: '13:00', len: 180, event: true },
         ],
@@ -260,7 +260,7 @@ const WayIcon = ({ name }) => (
 const faqs = [
     { q: '아무것도 모르고 가도 되나요?', a: '네, 그대로 오시면 돼요. 성경책이나 찬송가가 없어도 괜찮아요. 예배 순서와 가사는 앞 화면에 나와요.' },
     { q: '등록하라고 하거나 연락처를 묻나요?', a: '원하지 않으시면 등록하지 않으셔도 돼요. 이름이나 연락처를 적지 않아도 예배드릴 수 있어요.' },
-    { q: '아이와 함께 가도 되나요?', a: `그럼요. 주일 ${kidsTime.say}에 유치부·초등부·중고등부 예배가 따로 있어요. 어른 예배에 아이와 함께 앉으셔도 괜찮아요. 예배실 뒤에 자모실이 있어서 아기와 함께 오셔도 편하게 예배드릴 수 있어요.` },
+    { q: '아이와 함께 가도 되나요?', a: `그럼요. 주일 ${kidsTime.say}에 유치부·초등부·청소년부 예배가 따로 있어요. 어른 예배에 아이와 함께 앉으셔도 괜찮아요. 예배실 뒤에 자모실이 있어서 아기와 함께 오셔도 편하게 예배드릴 수 있어요.` },
     { q: '헌금을 꼭 해야 하나요?', a: '아니요. 처음 오신 분께 헌금을 바라지 않아요. 편하게 예배만 드리고 가셔도 돼요.' },
 ];
 

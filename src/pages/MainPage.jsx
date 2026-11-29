@@ -22,9 +22,9 @@ import { kidsWorshipTime } from '../content/nextgenWorshipTime';
 const CHANNEL_ID = 'UCj3wg1t2u2eiMQxWIgT2OeQ';
 const FALLBACK_SHORTS = [{ id: 'MW1TfRYMA4w', title: '나의 누나에게 장애가 있다면?' }];
 const CACHE_KEY = 'sbc_proto_shorts_v4';
-const NOT_SERMON = /유치부|초등부|중고등부|청년부|예배대장|광고|공지|예배|기도회|성가대|찬양대/;
+const NOT_SERMON = /유치부|초등부|청소년부|중고등부|청년부|예배대장|광고|공지|예배|기도회|성가대|찬양대/;
 const CACHE_MS = 6 * 60 * 60 * 1000;
-// 유치부·초등부·중고등부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
+// 유치부·초등부·청소년부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
 const kidsTime = kidsWorshipTime();
 
 function cleanShortsTitle(s) {
@@ -524,7 +524,7 @@ const MainPage = () => {
                 <img className={styles.maPhoto} src={nextgenPhoto} loading={trackNear ? 'eager' : 'lazy'} width={1344} height={896} alt="신탄진침례교회 유치부실에서 선생님과 함께 그림 성경을 보며 웃는 아이들" />
               </div>
               <p className={styles.maCap}>
-                <strong>유치부부터 청년부까지, 말씀 안에서 자라요.</strong> 주일 {kidsTime.say} 유치부·초등부·중고등부, 오후 1시 30분 청년부 예배가 있어요. 매주 목요일 오후 1~4시엔 식당에서 떡볶이데이가 열려요.
+                <strong>유치부부터 청년부까지, 말씀 안에서 자라요.</strong> 주일 {kidsTime.say} 유치부·초등부·청소년부, 오후 1시 30분 청년부 예배가 있어요. 매주 목요일 오후 1~4시엔 식당에서 떡볶이데이가 열려요.
               </p>
             </article>
             <article className={styles.maCard}>
@@ -641,7 +641,7 @@ const MainPage = () => {
                     <path d="M6 9l6 6 6-6" />
                   </svg>
                 </summary>
-                <p>그럼요. 주일 {kidsTime.say}에 유치부·초등부·중고등부 예배가 따로 있어요. 어른 예배에 아이와 함께 앉으셔도 괜찮아요. 예배실 뒤에 자모실이 있어서 아기와 함께 오셔도 편하게 예배드릴 수 있어요.</p>
+                <p>그럼요. 주일 {kidsTime.say}에 유치부·초등부·청소년부 예배가 따로 있어요. 어른 예배에 아이와 함께 앉으셔도 괜찮아요. 예배실 뒤에 자모실이 있어서 아기와 함께 오셔도 편하게 예배드릴 수 있어요.</p>
               </details>
               <details className={styles.fqItem}>
                 <summary>

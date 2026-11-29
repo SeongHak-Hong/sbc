@@ -20,7 +20,7 @@ const FILTERS = [
 const NEXTGEN_LEADERS = [
     { keywords: ['유치부'], leader: '이지은 교육전도사' },
     { keywords: ['유초등부', '초등부', '러브키즈'], leader: '김정현 부목사' },
-    { keywords: ['중고등부'], leader: '김윤섭 부목사' },
+    { keywords: ['청소년부', '중고등부'], leader: '김윤섭 부목사' },
     { keywords: ['청년부'], leader: '강현수 전도사' },
 ];
 

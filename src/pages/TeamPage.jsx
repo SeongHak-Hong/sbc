@@ -36,7 +36,7 @@ const groups = [
         title: '부목사',
         members: [
             { name: '김정현', role: '부목사', image: member03, description: '1교구 및 유초등부 담당' },
-            { name: '김윤섭', role: '부목사', image: member04, description: '2교구 및 중고등부 담당' },
+            { name: '김윤섭', role: '부목사', image: member04, description: '2교구 및 청소년부 담당' },
         ],
     },
     {

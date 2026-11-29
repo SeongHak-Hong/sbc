@@ -57,7 +57,8 @@ const NextGenPage = () => {
             const querySnapshot = await getDocs(collection(db, 'nextgen'));
             const data = {};
             querySnapshot.forEach((doc) => {
-                data[doc.id] = doc.data();
+                // 관리자 데이터에는 예전 이름(중고등부)이 남아 있어 화면에는 청소년부로 보인다
+                data[doc.id] = doc.id === 'youth' ? { ...doc.data(), name: '청소년부' } : doc.data();
             });
             setDepartmentsData(data);
             if (data['kindergarten']) setActiveTab('kindergarten');
@@ -92,7 +93,7 @@ const NextGenPage = () => {
         return <div style={{ height: '100vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>데이터가 없습니다.</div>;
     }
 
-    // 정렬 (유치부, 초등부, 중고등부, 청년부 순서 유도)
+    // 정렬 (유치부, 초등부, 청소년부, 청년부 순서 유도)
     const tabs = Object.values(departmentsData)
         .filter(dept => dept.id !== 'tteokbokki')
         .sort((a, b) => {

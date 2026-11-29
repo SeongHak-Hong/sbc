@@ -15,7 +15,7 @@ export const GALLERY_CATEGORIES = [
     { id: 'church', label: '교회 행사' },
     { id: 'kindergarten', label: '유치부' },
     { id: 'elementary', label: '초등부' },
-    { id: 'youth', label: '중고등부' },
+    { id: 'youth', label: '청소년부' },
     { id: 'youngadults', label: '청년부' },
 ];
 

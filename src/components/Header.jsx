@@ -62,7 +62,7 @@ const Header = () => {
                     : [
                         { text: "유치부", path: "/nextgen?dept=kindergarten" },
                         { text: "초등부", path: "/nextgen?dept=elementary" },
-                        { text: "중고등부", path: "/nextgen?dept=youth" },
+                        { text: "청소년부", path: "/nextgen?dept=youth" },
                         { text: "청년부", path: "/nextgen?dept=youngadults" },
                     ]),
             ]

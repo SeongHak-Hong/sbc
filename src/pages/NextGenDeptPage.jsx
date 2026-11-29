@@ -44,7 +44,7 @@ const SECTIONS = [
 const DEPTS = [
     { key: 'kindergarten', name: '유치부', time: `주일 ${kidsTime.time}`, place: '유치부실', img: deptKindergarten, alt: '그림 성경을 펴는 작은 손', title: '유치부, 느려도 괜찮아요.', text: '꼬물꼬물 작은 손으로 처음 성경을 펴요. 7세 이하 아이들이 함께해요.' },
     { key: 'elementary', name: '초등부', time: `주일 ${kidsTime.time}`, place: '러브키즈예배실', img: deptElementary, alt: '친구들 사이에서 손을 드는 아이', title: '초등부, 쭈뼛거려도 괜찮아요.', text: '친구들과 어울리다 보면 어느 날 먼저 손을 드는 아이가 돼 있어요. 초등학생들이 함께해요.' },
-    { key: 'youth', name: '중고등부', time: `주일 ${kidsTime.time}`, place: '소예배실', img: deptYouth, alt: '소예배실 의자에 나란히 앉은 두 친구의 뒷모습', title: '중고등부, 말수가 줄어도 괜찮아요.', text: '말이 없는 날에도 옆자리는 비어 있지 않아요. 중·고등학생들이 함께해요.' },
+    { key: 'youth', name: '청소년부', time: `주일 ${kidsTime.time}`, place: '소예배실', img: deptYouth, alt: '소예배실 의자에 나란히 앉은 두 친구의 뒷모습', title: '청소년부, 말수가 줄어도 괜찮아요.', text: '말이 없는 날에도 옆자리는 비어 있지 않아요. 중·고등학생들이 함께해요.' },
     { key: 'youngadults', name: '청년부', time: '주일 오후 1:30', place: '소예배실', img: deptYoungAdults, alt: '성경과 공책을 함께 펴 놓은 손', title: '청년부, 길을 찾는 중이어도 괜찮아요.', text: '진로도 관계도 고민 많은 때, 또래와 함께 말씀 앞에서 길을 물어요. 고등학교를 졸업한 청년들이 함께해요.' },
 ];
 
@@ -58,7 +58,7 @@ const SUNDAY = [
 
 // 일 년 프로그램: 계절을 골라 보는 목록 (시안: prototypes/nextgen-depts-options/year.html?v=b)
 // 계절 배치는 docs/nextgen-story.md 계절표와 관리자 행사 날짜(달란트 잔치 7월·11월, 여름성경학교·수련회 7~8월, 추수감사주일 11월)로 정했다.
-// 부서에 확인할 것: 부모초청예배와 하반기 프렌드십 캠프가 몇 월인지, 신입생 환영회가 3월인지 1월인지
+// 부서에 확인할 것: 부모초청예배와 하반기 프렌드십 캠프가 몇 월인지
 const YEAR_ICONS = {
     balloon: <><path d="M12 3c3 0 5 2.5 5 5.6S14.4 15 12 15s-5-3.3-5-6.4S9 3 12 3Z" /><path d="M11 15l-.6 1.4h3.2L13 15" /><path d="M12 16.4c0 1.9-1.6 2.6-1.6 4.6" /></>,
     people: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
@@ -76,7 +76,6 @@ const YEAR_ICONS = {
 const SEASONS = [
     {
         key: 'spring', name: '봄', months: '3~5월', items: [
-            { icon: 'balloon', t: '신입생 환영회', d: '새 학년이 되어 올라온 친구들을 반갑게 맞아요.' },
             { icon: 'calendar', t: '부활절 · 어린이주일', d: '체험활동과 함께 예배드려요.' },
             { icon: 'bag', t: '봄 소풍', d: '다 함께 도시락 싸 들고 떠나요.' },
             { icon: 'people', t: '프렌드십 캠프', d: '친구를 초대해 함께 놀며 말씀을 배워요.' },
@@ -86,7 +85,7 @@ const SEASONS = [
     {
         key: 'summer', name: '여름', months: '6~8월', items: [
             { icon: 'book', t: '여름성경학교', d: '며칠 동안 말씀을 집중해서 배우고 익혀요. 유치부와 초등부에서 열려요.' },
-            { icon: 'mountain', t: '여름 수련회', d: '중고등부와 청년부가 각각 떠나 말씀 앞에 머물러요.' },
+            { icon: 'mountain', t: '여름 수련회', d: '청소년부와 청년부가 각각 떠나 말씀 앞에 머물러요.' },
             { icon: 'coins', t: '달란트 잔치', d: '예배에 오며 모은 달란트(칭찬 쿠폰)로 먹거리와 선물을 골라요.' },
         ],
     },
@@ -103,7 +102,8 @@ const SEASONS = [
         key: 'winter', name: '겨울', months: '12~2월', items: [
             { icon: 'tree', t: '성탄절', d: '성탄 예배 뒤 이어지는 축하 행사를 함께 준비해요.' },
             { icon: 'book', t: '겨울성경학교', d: '초등부가 며칠 동안 말씀을 집중해서 배워요.' },
-            { icon: 'mountain', t: '겨울 수련회', d: '중고등부와 청년부가 각각 떠나요.' },
+            { icon: 'mountain', t: '겨울 수련회', d: '청소년부와 청년부가 각각 떠나요.' },
+            { icon: 'balloon', t: '신입생 환영회', d: '새 학년이 되어 올라온 친구들을 반갑게 맞아요.' },
         ],
     },
 ];
@@ -158,7 +158,7 @@ const useNextgenEvents = () => {
                     (data.events || []).forEach((ev, idx) => {
                         const last = ev.endDate || ev.date || ev.startDate || '';
                         if (!last) return;
-                        const item = { ...ev, idx, deptKey: EVENT_DEPTS[si], deptName: data.name || DEPTS[si].name };
+                        const item = { ...ev, idx, deptKey: EVENT_DEPTS[si], deptName: DEPTS[si].name };
                         (last < now ? past : upcoming).push(item);
                     });
                 });

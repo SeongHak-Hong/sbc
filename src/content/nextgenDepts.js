@@ -1,4 +1,4 @@
-// 다음세대 부서 페이지(유치부·초등부·중고등부·청년부) 내용.
+// 다음세대 부서 페이지(유치부·초등부·청소년부·청년부) 내용.
 // 시안: prototypes/nextgen-depth/*.html. 그림 프롬프트: docs/nextgen-story.md '부서 페이지'
 // 부서에 받은 자료만 쓴다. 지어내지 않는다 (청년부 예배·프로그램은 자료가 오면 넣는다)
 import kMemory from '../assets/nextgen/shintanjin-baptist-church-nextgen-kindergarten-worship-memory-song.webp';
@@ -26,8 +26,8 @@ import pExam from '../assets/nextgen/shintanjin-baptist-church-nextgen-youth-pro
 import pTree from '../assets/nextgen/shintanjin-baptist-church-nextgen-youth-program-christmas-tree.webp';
 import { kidsWorshipTime } from './nextgenWorshipTime';
 
-// 초등부와 중고등부가 함께 하는 목요일 프로그램. 설명 끝에 목요전도 이야기로 가는 링크를 붙인다
-// 유치부·초등부·중고등부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
+// 초등부와 청소년부가 함께 하는 목요일 프로그램. 설명 끝에 목요전도 이야기로 가는 링크를 붙인다
+// 유치부·초등부·청소년부 시간은 2026년 12월부터 바뀐다 (content/nextgenWorshipTime.js)
 const kidsTime = kidsWorshipTime();
 
 const TTEOK = {
@@ -87,7 +87,7 @@ export const NEXTGEN_DEPTS = {
     },
     youth: {
         key: 'youth',
-        name: '중고등부',
+        name: '청소년부',
         sky: '#F8D6C6',
         ink: '#3A1B14',
         title: '말수가 줄어도 괜찮아요.',
