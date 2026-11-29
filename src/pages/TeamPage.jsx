@@ -35,15 +35,16 @@ const groups = [
     {
         title: '부목사',
         members: [
-            { name: '김정현', role: '부목사', image: member03, description: '1교구 및 유초등부 담당' },
-            { name: '김윤섭', role: '부목사', image: member04, description: '2교구 및 청소년부 담당' },
+            { name: '김정현', role: '부목사', image: member03, description: '1교구 담당' },
+            { name: '김윤섭', role: '부목사', image: member04, description: '2교구 담당' },
         ],
     },
     {
         title: '전도사',
         members: [
-            { name: '이지은', role: '교육전도사', image: member06, description: '유치부 담당' },
-            { name: '강현수', role: '전도사', image: member05, description: '청년부 담당' },
+            { name: '이지은', role: '교육전도사', image: member06, description: '초등부 담당' },
+            // 진혜연 교육전도사(유치부 담당): 사진이 오면 추가
+            { name: '강현수', role: '전도사', image: member05, description: '청소년부 및 청년부 담당' },
         ],
     },
     {
