@@ -183,6 +183,8 @@
   --color-surface-sky: #E9F4FA; /* 옅은 하늘 띠: 크림과 밝기·채도가 같고 색만 하늘 (다음세대 부서 소개 사진첩) */
   --color-surface-dark: #1A1C20;
   --color-surface-dark-rgb: 26, 28, 32;
+  --color-surface-dark-warm: #352D27; /* 따뜻한 갈색 띠: 사진 속 그림자 색에서 따옴 (다음세대 부서 소개 첫 화면) */
+  --color-surface-dark-warm-rgb: 53, 45, 39;
   --color-accent-on-dark: #3691FF;
   --color-line: #E5E7EB;
 
