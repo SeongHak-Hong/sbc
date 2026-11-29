@@ -136,12 +136,14 @@
     object-position: 50% 100%;
 }
 
-/* 위쪽 그늘: 흰 Header 글자(로고·메뉴)가 밝은 창 위에서도 읽히게, 아래 띠와 같은 갈색으로 짙게 시작해 걷힌다.
+/* 위쪽 그늘: 흰 Header 글자(로고·메뉴)가 사진 위에서 읽히게, 아래 띠와 같은 갈색을 옅게(0.45) 깔고 아래로 걷힌다.
+   0.8로 짙게 했더니 사진 위쪽 햇살이 무겁게 가려져서 절반쯤으로 낮췄다.
    길이는 Header 아래 7rem까지. 화면이 낮아 사진 위쪽이 많이 잘리면 선생님 얼굴이 Header 가까이 올라오므로
    눈썹 높이의 1.25배로 줄여 눈 위에서는 거의 걷히게 한다: 100%(보이는 사진 높이) − 사진 높이 × (1 − --hero-face) = 눈썹 높이.
-   줄어들수록 맨 위 글자 자리(--y0, 최대 2.75rem)는 짙게 붙잡아 두고 그 아래에서 걷힌다.
+   줄어들수록 맨 위 글자 자리(--y0, 최대 2.75rem)는 붙잡아 두고 그 아래에서 걷힌다.
    곡선은 끝이 납작한 smoothstep이라 그늘 끝 경계가 보이지 않는다
-   (로고 명암비 4.9:1 이상 · 시안 prototypes/nextgen-depts-options/header-board.html B안) */
+   (명암비: 메뉴 글자 4.6:1 이상 · 휴대폰 메뉴 버튼 3.1:1 · 로고는 밝은 창 위에서 2.3:1까지 내려가지만 글자가 커서 읽힌다.
+    시안 prototypes/nextgen-depts-options/dim-board.html B안) */
 .heroArt::before {
     --y0: max(0px, 5.5rem - 50%);
     content: '';
@@ -152,15 +154,15 @@
     height: clamp(calc(var(--header-h) + 1.5rem), (100% - 100vw / var(--hero-ar) * (1 - var(--hero-face))) * 1.25, calc(var(--header-h) + 7rem));
     pointer-events: none;
     background: linear-gradient(to bottom,
-        rgba(var(--color-surface-dark-warm-rgb), 0.8) 0,
-        rgba(var(--color-surface-dark-warm-rgb), 0.8) var(--y0),
-        rgba(var(--color-surface-dark-warm-rgb), 0.766) calc(var(--y0) + (100% - var(--y0)) * 0.125),
-        rgba(var(--color-surface-dark-warm-rgb), 0.675) calc(var(--y0) + (100% - var(--y0)) * 0.25),
-        rgba(var(--color-surface-dark-warm-rgb), 0.547) calc(var(--y0) + (100% - var(--y0)) * 0.375),
-        rgba(var(--color-surface-dark-warm-rgb), 0.4) calc(var(--y0) + (100% - var(--y0)) * 0.5),
-        rgba(var(--color-surface-dark-warm-rgb), 0.253) calc(var(--y0) + (100% - var(--y0)) * 0.625),
-        rgba(var(--color-surface-dark-warm-rgb), 0.125) calc(var(--y0) + (100% - var(--y0)) * 0.75),
-        rgba(var(--color-surface-dark-warm-rgb), 0.034) calc(var(--y0) + (100% - var(--y0)) * 0.875),
+        rgba(var(--color-surface-dark-warm-rgb), 0.45) 0,
+        rgba(var(--color-surface-dark-warm-rgb), 0.45) var(--y0),
+        rgba(var(--color-surface-dark-warm-rgb), 0.431) calc(var(--y0) + (100% - var(--y0)) * 0.125),
+        rgba(var(--color-surface-dark-warm-rgb), 0.38) calc(var(--y0) + (100% - var(--y0)) * 0.25),
+        rgba(var(--color-surface-dark-warm-rgb), 0.308) calc(var(--y0) + (100% - var(--y0)) * 0.375),
+        rgba(var(--color-surface-dark-warm-rgb), 0.225) calc(var(--y0) + (100% - var(--y0)) * 0.5),
+        rgba(var(--color-surface-dark-warm-rgb), 0.142) calc(var(--y0) + (100% - var(--y0)) * 0.625),
+        rgba(var(--color-surface-dark-warm-rgb), 0.07) calc(var(--y0) + (100% - var(--y0)) * 0.75),
+        rgba(var(--color-surface-dark-warm-rgb), 0.019) calc(var(--y0) + (100% - var(--y0)) * 0.875),
         rgba(var(--color-surface-dark-warm-rgb), 0) 100%);
 }
 

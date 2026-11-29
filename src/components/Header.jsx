@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoSbc from '../assets/shintanjin-baptist-church-logo.svg';
 import styles from './Header.module.css';
 
-// 첫 화면이 사진인 페이지: 맨 위에서는 Header 글자를 흰색으로 (사진 위쪽 짙은 그늘은 그 페이지가 깐다).
+// 첫 화면이 사진인 페이지: 맨 위에서는 Header 글자를 흰색으로 (사진 위쪽 그늘은 그 페이지가 깐다).
 // 내리거나 메뉴를 열면 흰 유리 판이 깔리면서 원래 짙은 글자로 돌아간다
 const PHOTO_HERO_PATHS = ['/nextgen/depts'];
 

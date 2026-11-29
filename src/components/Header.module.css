@@ -138,7 +138,7 @@
   color: #6E6E73;
 }
 
-/* 첫 화면이 사진인 페이지의 맨 위 (Header.jsx PHOTO_HERO_PATHS): 페이지가 사진 위쪽에 짙은 그늘을 깔고 글자는 흰색.
+/* 첫 화면이 사진인 페이지의 맨 위 (Header.jsx PHOTO_HERO_PATHS): 페이지가 사진 위쪽에 옅은 갈색 그늘을 깔고 글자는 흰색.
    지금 메뉴만 또렷하고 나머지는 조금 옅게 (짙은 글자일 때와 같은 차이). 내리거나 메뉴를 열면 이 클래스가 빠진다 */
 .navOnPhoto .navLink {
   color: var(--color-white);
