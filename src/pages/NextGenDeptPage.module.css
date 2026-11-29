@@ -912,26 +912,31 @@
     margin-top: 2.5rem;
 }
 
+/* 교육 이야기 동화책의 넘기기 버튼(.navBtn)과 같은 모양. 하늘색 띠 위라 바탕만 흰색.
+   padding: 0이 없으면 전역 button 여백 때문에 가로로 늘어난 타원이 된다 */
 .albumBtn {
-    display: grid;
-    place-items: center;
-    width: 48px;
-    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
     border: 0;
     border-radius: 50%;
     background-color: var(--color-white);
+    color: var(--color-text-strong);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
-    transition: transform 0.12s ease-out, opacity 0.2s ease;
+    transition: transform 140ms var(--ease-smooth), opacity 0.2s ease;
 }
 
 .albumBtn:disabled {
-    opacity: 0.35;
+    opacity: 0.45;
     cursor: default;
 }
 
 .albumBtn:active:not(:disabled) {
-    transform: scale(0.94);
+    transform: scale(0.95);
 }
 
 .albumBtn:focus-visible {
@@ -940,11 +945,11 @@
 }
 
 .albumBtn svg {
-    width: 22px;
-    height: 22px;
+    width: 20px;
+    height: 20px;
     fill: none;
-    stroke: var(--color-text-primary);
-    stroke-width: 1.8;
+    stroke: currentColor;
+    stroke-width: 2;
     stroke-linecap: round;
     stroke-linejoin: round;
 }
