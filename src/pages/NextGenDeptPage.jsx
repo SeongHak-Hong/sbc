@@ -56,20 +56,62 @@ const SUNDAY = [
     { img: sunHands, when: '예배를 마치고', title: '아이를 데리러 와요', text: '11시 예배를 마치면 부서 예배실에서 아이를 만나요.' },
 ];
 
-// 일 년 프로그램: 선 아이콘 + 이름 + 한 줄
-const YEAR = [
-    { t: '신입생 환영회', d: '새 학년이 되어 올라온 친구들을 반갑게 맞아요.', icon: <><path d="M12 3c3 0 5 2.5 5 5.6S14.4 15 12 15s-5-3.3-5-6.4S9 3 12 3Z" /><path d="M11 15l-.6 1.4h3.2L13 15" /><path d="M12 16.4c0 1.9-1.6 2.6-1.6 4.6" /></> },
-    { t: '프렌드십 캠프', d: '상반기와 하반기, 친구를 초대해 함께 놀며 말씀을 배워요.', icon: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></> },
-    { t: '소풍', d: '봄과 가을, 다 함께 도시락 싸 들고 떠나요.', icon: <><rect x="5" y="7" width="14" height="14" rx="4" /><path d="M9 7V5.5a3 3 0 0 1 6 0V7" /><path d="M8.5 14h7v3.5h-7z" /></> },
-    { t: '달란트 잔치', d: '상반기와 하반기, 예배에 오며 모은 달란트(칭찬 쿠폰)로 먹거리와 선물을 골라요.', icon: <><ellipse cx="9.5" cy="7" rx="5.5" ry="2.5" /><path d="M4 7v4.5C4 12.9 6.5 14 9.5 14S15 12.9 15 11.5V7" /><path d="M15 10.6c2.7.2 5 1.2 5 2.4v4.5c0 1.4-2.5 2.5-5.5 2.5S9 18.9 9 17.5V14" /></> },
-    { t: '성경학교', d: '여름과 겨울, 며칠 동안 말씀을 집중해서 배우고 익혀요. 유치부는 여름에만 열려요.', icon: <><path d="M12 6.5C10.3 5.2 7.9 4.5 5 4.5H3.5v13H5c2.9 0 5.3.7 7 2 1.7-1.3 4.1-2 7-2h1.5v-13H19c-2.9 0-5.3.7-7 2Z" /><path d="M12 6.5v13" /></> },
-    { t: '수련회', d: '여름과 겨울, 중고등부와 청년부가 함께 떠나 말씀 앞에 머물러요.', icon: <><path d="M2.5 20h19" /><path d="M4.5 20 12 4.5 19.5 20" /><path d="M9.5 20 12 14.5 14.5 20" /></> },
-    { t: '절기예배', d: '부활절, 어린이주일, 추수감사주일, 성탄절마다 체험활동과 함께 예배드려요.', icon: <><path d="M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" /><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5" /><path d="M12 11.7l.85 2.33 2.48.09-1.95 1.53.68 2.38L12 16.65l-2.06 1.38.68-2.38-1.95-1.53 2.48-.09Z" /></> },
-    { t: '수능 응원', d: '11월, 수능을 앞둔 친구들을 함께 응원해요.', icon: <><path d="M15.5 4.5l4 4L9 19H5v-4Z" /><path d="M13.5 6.5l4 4" /></> },
-    { t: '성탄절 행사', d: '12월, 성탄 예배 뒤 이어지는 축하 행사를 함께 준비해요.', icon: <><path d="M12 3 7.5 9.5h2.8L6.5 15h11l-3.8-5.5h2.8Z" /><path d="M12 15v5.5M9.5 20.5h5" /></> },
-    { t: '부모초청예배', d: '아이들이 부모님을 예배에 초대하는 날이에요.', icon: <><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="m3.5 7.5 8.5 6 8.5-6" /></> },
-    { t: '떡볶이데이', d: '매주 목요일, 수업을 마친 아이들과 교회 식당에서 떡볶이를 나눠요.', icon: <><path d="M5.5 11h13l-1.6 9.2a1.5 1.5 0 0 1-1.5 1.3H8.6a1.5 1.5 0 0 1-1.5-1.3Z" /><path d="M8 11V8.5a1.5 1.5 0 0 1 3 0V11M11.5 11V7.5a1.5 1.5 0 0 1 3 0V11" /><path d="M16 11l3-7.5" /></> },
+// 일 년 프로그램: 계절을 골라 보는 목록 (시안: prototypes/nextgen-depts-options/year.html?v=b)
+// 계절 배치는 docs/nextgen-story.md 계절표와 관리자 행사 날짜(달란트 잔치 7월·11월, 여름성경학교·수련회 7~8월, 추수감사주일 11월)로 정했다.
+// 부서에 확인할 것: 부모초청예배와 하반기 프렌드십 캠프가 몇 월인지, 신입생 환영회가 3월인지 1월인지
+const YEAR_ICONS = {
+    balloon: <><path d="M12 3c3 0 5 2.5 5 5.6S14.4 15 12 15s-5-3.3-5-6.4S9 3 12 3Z" /><path d="M11 15l-.6 1.4h3.2L13 15" /><path d="M12 16.4c0 1.9-1.6 2.6-1.6 4.6" /></>,
+    people: <><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></>,
+    bag: <><rect x="5" y="7" width="14" height="14" rx="4" /><path d="M9 7V5.5a3 3 0 0 1 6 0V7" /><path d="M8.5 14h7v3.5h-7z" /></>,
+    coins: <><ellipse cx="9.5" cy="7" rx="5.5" ry="2.5" /><path d="M4 7v4.5C4 12.9 6.5 14 9.5 14S15 12.9 15 11.5V7" /><path d="M15 10.6c2.7.2 5 1.2 5 2.4v4.5c0 1.4-2.5 2.5-5.5 2.5S9 18.9 9 17.5V14" /></>,
+    book: <><path d="M12 6.5C10.3 5.2 7.9 4.5 5 4.5H3.5v13H5c2.9 0 5.3.7 7 2 1.7-1.3 4.1-2 7-2h1.5v-13H19c-2.9 0-5.3.7-7 2Z" /><path d="M12 6.5v13" /></>,
+    mountain: <><path d="M2.5 20h19" /><path d="M4.5 20 12 4.5 19.5 20" /><path d="M9.5 20 12 14.5 14.5 20" /></>,
+    calendar: <><path d="M6.5 5h11a3 3 0 0 1 3 3v9.5a3 3 0 0 1-3 3h-11a3 3 0 0 1-3-3V8a3 3 0 0 1 3-3Z" /><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5" /><path d="M12 11.7l.85 2.33 2.48.09-1.95 1.53.68 2.38L12 16.65l-2.06 1.38.68-2.38-1.95-1.53 2.48-.09Z" /></>,
+    pen: <><path d="M15.5 4.5l4 4L9 19H5v-4Z" /><path d="M13.5 6.5l4 4" /></>,
+    tree: <><path d="M12 3 7.5 9.5h2.8L6.5 15h11l-3.8-5.5h2.8Z" /><path d="M12 15v5.5M9.5 20.5h5" /></>,
+    letter: <><rect x="3" y="5.5" width="18" height="13" rx="2.5" /><path d="m3.5 7.5 8.5 6 8.5-6" /></>,
+    tteok: <><path d="M5.5 11h13l-1.6 9.2a1.5 1.5 0 0 1-1.5 1.3H8.6a1.5 1.5 0 0 1-1.5-1.3Z" /><path d="M8 11V8.5a1.5 1.5 0 0 1 3 0V11M11.5 11V7.5a1.5 1.5 0 0 1 3 0V11" /><path d="M16 11l3-7.5" /></>,
+};
+
+const SEASONS = [
+    {
+        key: 'spring', name: '봄', months: '3~5월', items: [
+            { icon: 'balloon', t: '신입생 환영회', d: '새 학년이 되어 올라온 친구들을 반갑게 맞아요.' },
+            { icon: 'calendar', t: '부활절 · 어린이주일', d: '체험활동과 함께 예배드려요.' },
+            { icon: 'bag', t: '봄 소풍', d: '다 함께 도시락 싸 들고 떠나요.' },
+            { icon: 'people', t: '프렌드십 캠프', d: '친구를 초대해 함께 놀며 말씀을 배워요.' },
+            { icon: 'letter', t: '부모초청예배', d: '아이들이 부모님을 예배에 초대하는 날이에요.' },
+        ],
+    },
+    {
+        key: 'summer', name: '여름', months: '6~8월', items: [
+            { icon: 'book', t: '여름성경학교', d: '며칠 동안 말씀을 집중해서 배우고 익혀요. 유치부와 초등부에서 열려요.' },
+            { icon: 'mountain', t: '여름 수련회', d: '중고등부와 청년부가 각각 떠나 말씀 앞에 머물러요.' },
+            { icon: 'coins', t: '달란트 잔치', d: '예배에 오며 모은 달란트(칭찬 쿠폰)로 먹거리와 선물을 골라요.' },
+        ],
+    },
+    {
+        key: 'fall', name: '가을', months: '9~11월', items: [
+            { icon: 'bag', t: '가을 소풍', d: '가을에도 도시락 싸 들고 함께 떠나요.' },
+            { icon: 'calendar', t: '추수감사주일', d: '체험활동과 함께 감사 예배를 드려요.' },
+            { icon: 'coins', t: '달란트 잔치', d: '여름에 이어 한 번 더, 모은 달란트로 먹거리와 선물을 골라요.' },
+            { icon: 'people', t: '프렌드십 캠프', d: '봄에 이어 한 번 더, 친구를 초대해 함께 놀아요.' },
+            { icon: 'pen', t: '수능 응원', d: '수능을 앞둔 친구들을 함께 응원해요.' },
+        ],
+    },
+    {
+        key: 'winter', name: '겨울', months: '12~2월', items: [
+            { icon: 'tree', t: '성탄절', d: '성탄 예배 뒤 이어지는 축하 행사를 함께 준비해요.' },
+            { icon: 'book', t: '겨울성경학교', d: '초등부가 며칠 동안 말씀을 집중해서 배워요.' },
+            { icon: 'mountain', t: '겨울 수련회', d: '중고등부와 청년부가 각각 떠나요.' },
+        ],
+    },
 ];
+
+const WEEKLY = { icon: 'tteok', when: '매주 목요일', t: '떡볶이데이', d: '수업을 마친 아이들과 교회 식당에서 떡볶이를 나눠요.' };
+
+// 오늘이 든 계절 (3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울). 12월이 되면 겨울이 먼저 열린다
+const seasonIndexOf = (date) => Math.floor(((date.getMonth() + 10) % 12) / 3);
 
 const Chevron = ({ dir }) => (
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'} /></svg>
@@ -205,6 +247,81 @@ const Events = () => {
                 {body}
                 <div className={`${styles.btns} ${styles.evMore}`}>
                     <Link className={`${styles.btn} ${styles.btnBand}`} to="/news?tab=nextgen">다음세대 소식 모두 보기</Link>
+                </div>
+            </div>
+        </section>
+    );
+};
+
+// ---------- 일 년 프로그램: 계절 단추(지금 계절이 먼저 열림) + 그 계절 목록 + 매주 떡볶이데이 ----------
+const YearPrograms = () => {
+    const [at, setAt] = useState(() => seasonIndexOf(new Date()));
+    const tabRefs = useRef([]);
+    const season = SEASONS[at];
+
+    // 왼쪽·오른쪽 화살표, Home·End로 계절을 옮긴다 (단추를 옮기면 바로 그 계절이 열림)
+    const onTabKey = (e) => {
+        const last = SEASONS.length - 1;
+        const next = { ArrowRight: at === last ? 0 : at + 1, ArrowLeft: at === 0 ? last : at - 1, Home: 0, End: last }[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        setAt(next);
+        tabRefs.current[next]?.focus();
+    };
+
+    return (
+        <section id="year" className={`${styles.chap} ${styles.yearChap}`} aria-labelledby="year-title">
+            <div className={styles.wrap}>
+                <h2 id="year-title" className={`${styles.secTitle} ${styles.yearTitle}`}>일 년 내내,<br />함께 자라요.</h2>
+                {/* 고른 칸은 단추 줄 한 벌(어두운 바탕 + 흰 글)을 겹쳐 그 칸만 보이게 잘라 옮긴다 */}
+                <div className={styles.seasonPick} role="tablist" aria-label="계절 고르기" style={{ '--i': at }}>
+                    {SEASONS.map((s, i) => (
+                        <button
+                            key={s.key}
+                            ref={(el) => { tabRefs.current[i] = el; }}
+                            type="button"
+                            role="tab"
+                            id={`season-tab-${s.key}`}
+                            aria-selected={i === at}
+                            aria-controls="season-panel"
+                            tabIndex={i === at ? 0 : -1}
+                            className={styles.seasonTab}
+                            onClick={() => setAt(i)}
+                            onKeyDown={onTabKey}
+                        >
+                            {s.name}
+                        </button>
+                    ))}
+                    <div className={styles.seasonCopy} aria-hidden="true">
+                        {SEASONS.map((s) => <span key={s.key}>{s.name}</span>)}
+                    </div>
+                </div>
+                <div id="season-panel" role="tabpanel" aria-labelledby={`season-tab-${season.key}`} tabIndex={0} className={styles.seasonPanel}>
+                    <div key={season.key} className={styles.panelBody}>
+                        <div className={styles.panelHead}>
+                            <h3>{season.name}</h3>
+                            <p>{season.months}</p>
+                        </div>
+                        <ul className={styles.panelList}>
+                            {season.items.map((it) => (
+                                <li key={it.t} className={styles.prow}>
+                                    <svg className={styles.icIcon} viewBox="0 0 24 24" aria-hidden="true">{YEAR_ICONS[it.icon]}</svg>
+                                    <div>
+                                        <h4>{it.t}</h4>
+                                        <p>{it.d}</p>
+                                    </div>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+                </div>
+                <div className={`${styles.prow} ${styles.weekly}`}>
+                    <svg className={styles.icIcon} viewBox="0 0 24 24" aria-hidden="true">{YEAR_ICONS[WEEKLY.icon]}</svg>
+                    <div>
+                        <p className={styles.weeklyWhen}>{WEEKLY.when}</p>
+                        <h3>{WEEKLY.t}</h3>
+                        <p>{WEEKLY.d}</p>
+                    </div>
                 </div>
             </div>
         </section>
@@ -430,7 +547,7 @@ const NextGenDeptPage = () => {
                 </ul>
             </nav>
 
-            {/* ③ 우리 아이 부서: 사진 넷 (2×2, 휴대폰도 2열) */}
+            {/* ③ 우리 아이 부서: 사진 넷 (2×2, 휴대폰은 1열) */}
             <section id="depts" className={styles.chap} aria-labelledby="depts-pick">
                 <div className={styles.wrap}>
                     <h2 id="depts-pick" className={styles.secTitle}>우리 아이는 어느 부서일까요?</h2>
@@ -474,21 +591,8 @@ const NextGenDeptPage = () => {
                 </div>
             </section>
 
-            {/* ⑤ 일 년 프로그램: 회색 띠 + 흰 카드 3열 */}
-            <section id="year" className={`${styles.chap} ${styles.yearChap}`} aria-labelledby="year-title">
-                <div className={styles.wrap}>
-                    <h2 id="year-title" className={`${styles.secTitle} ${styles.yearTitle}`}>일 년 내내,<br />함께 자라요.</h2>
-                    <ul className={styles.yearGrid} aria-label="일 년 동안의 날">
-                        {YEAR.map((y) => (
-                            <li key={y.t} className={styles.iconCard}>
-                                <svg className={styles.icIcon} viewBox="0 0 24 24" aria-hidden="true">{y.icon}</svg>
-                                <h3>{y.t}</h3>
-                                <p>{y.d}</p>
-                            </li>
-                        ))}
-                    </ul>
-                </div>
-            </section>
+            {/* ⑤ 일 년 프로그램: 계절 단추 + 그 계절 목록 */}
+            <YearPrograms />
 
             {/* ⑥ 다가오는 행사 */}
             <Events />

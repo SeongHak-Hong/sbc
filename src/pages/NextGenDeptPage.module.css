@@ -19,7 +19,8 @@
 }
 
 /* 여백 초기화는 index.css의 * { margin: 0 } 에 맡긴다.
-   여기서 .page p 처럼 다시 지우면 클래스에 준 여백(.cap, .yearTitle 등)보다 강해서 여백이 사라진다 */
+   여기서 .page p 처럼 다시 지우면 클래스에 준 여백(.cap, .yearTitle 등)보다 강해서 여백이 사라진다.
+   단 index.css의 전역 p { margin-bottom: 1em }은 살아 있으니, p에 쓰는 클래스는 margin을 네 방향 다 적는다 */
 
 .wrap {
     max-width: var(--wrap);
@@ -262,7 +263,7 @@
 
 .cap {
     max-width: 30em;
-    margin-top: 1.25rem;
+    margin: 1.25rem 0 0;
     padding-right: 1rem;
     font-size: var(--t-lead);
     line-height: 1.6;
@@ -303,6 +304,7 @@
 .badges {
     position: absolute;
     left: 16px;
+    margin: 0;
     top: 16px;
     display: flex;
     flex-wrap: wrap;
@@ -330,12 +332,12 @@
     font-weight: 500;
 }
 
+/* 휴대폰은 1열: 사진은 데스크톱과 같은 16:10, 배지 셋은 한 줄 (시안: prototypes/nextgen-depts-options/dept.html?v=a) */
 @media (max-width: 767px) {
-    .deptGrid { gap: 1.75rem 0.75rem; }
-    .tile { aspect-ratio: 4 / 5; border-radius: 20px; }
-    .badges { left: 8px; top: 8px; flex-direction: column; align-items: flex-start; gap: 4px; max-width: calc(100% - 16px); }
-    .bd { min-height: 28px; padding: 0 10px; }
-    .deptGrid .cap { margin-top: 0.75rem; padding-right: 0; font-size: 16px; }
+    .deptGrid { grid-template-columns: minmax(0, 1fr); gap: 2.5rem; }
+    .badges { left: 12px; top: 12px; max-width: calc(100% - 24px); }
+    .bd { min-height: 30px; }
+    .deptGrid .cap { margin-top: 1rem; padding-right: 0; }
 }
 
 /* ---------- ④ 주일 아침: 데스크톱 네 장면 한 줄, 태블릿 두 줄, 휴대폰은 작은 그림 + 글 ---------- */
@@ -379,7 +381,7 @@
 }
 
 .sunStep p {
-    margin-top: 0.5rem;
+    margin: 0.5rem 0 0;
     font-size: var(--t-body);
     line-height: 1.6;
     color: var(--color-text-primary);
@@ -397,7 +399,7 @@
     .sunWhen { margin-top: 0; }
 }
 
-/* ---------- ⑤ 일 년 프로그램: 교회 안내 오시는 길과 같은 회색 띠 + 흰 카드 3열 ---------- */
+/* ---------- ⑤ 일 년 프로그램: 회색 띠 + 계절 단추 + 흰 카드. 지금 계절이 먼저 열린다 (시안: prototypes/nextgen-depts-options/year.html?v=b) ---------- */
 .yearChap {
     background-color: var(--color-surface-band);
 }
@@ -406,29 +408,134 @@
     margin-bottom: var(--space-head);
 }
 
-.yearGrid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
+/* 계절 단추: 흰 줄 위 네 칸. 데스크톱은 칸 폭 고정, 휴대폰은 줄을 꽉 채워 넷으로 나눈다 */
+.seasonPick {
+    --tab-w: 6rem;
+    position: relative;
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background-color: var(--color-white);
 }
 
-.iconCard {
+.seasonTab,
+.seasonCopy span {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    padding: 3rem 1.75rem;
+    flex: 0 0 var(--tab-w);
+    align-items: center;
+    justify-content: center;
+    min-height: 3rem;
+    border-radius: 999px;
+    font-size: var(--t-lead);
+}
+
+.seasonTab {
+    padding: 0;
+    border: 0;
+    background: none;
+    font-family: inherit;
+    letter-spacing: inherit;
+    color: var(--color-text-tertiary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.2s ease;
+}
+
+.seasonTab:focus-visible {
+    outline: 2px solid var(--color-accent-sky);
+    outline-offset: 2px;
+}
+
+/* 고른 칸: 단추 줄을 한 벌 더 겹쳐 어둡게 칠하고 고른 칸만 보이게 잘라 옮긴다.
+   바탕과 글자색이 한 덩어리로 움직여 따로 노는 순간이 없다. 4px = 줄 안쪽 여백·칸 사이 */
+.seasonCopy {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    gap: 4px;
+    padding: 4px;
+    border-radius: inherit;
+    background-color: var(--color-surface-dark);
+    color: var(--color-white);
+    font-weight: 500;
+    pointer-events: none;
+    clip-path: inset(4px calc(100% - 4px - (var(--i) + 1) * var(--tab-w) - var(--i) * 4px) 4px calc(4px + var(--i) * (var(--tab-w) + 4px)) round 999px);
+    transition: clip-path 0.25s var(--ease-smooth);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .seasonTab:hover {
+        color: var(--color-text-strong);
+    }
+}
+
+.seasonPanel {
+    margin-top: 1.25rem;
+    padding: 3rem 3rem 3.25rem;
     border-radius: var(--r-card);
     background-color: var(--color-white);
 }
 
+.seasonPanel:focus-visible {
+    outline: 2px solid var(--color-accent-sky);
+    outline-offset: 2px;
+}
+
+/* 계절을 바꾸면 새 목록이 8px 아래에서 살짝 올라오며 나타난다 */
+.panelBody {
+    transition: opacity 0.4s var(--ease-smooth), transform 0.4s var(--ease-smooth);
+}
+
+@starting-style {
+    .panelBody {
+        opacity: 0;
+        transform: translateY(8px);
+    }
+}
+
+.panelHead {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+}
+
+.panelHead h3 {
+    margin: 0;
+    font-size: var(--t-sub);
+    font-weight: 500;
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+    color: var(--color-text-strong);
+}
+
+.panelHead p {
+    margin: 0;
+    font-size: var(--t-body);
+    color: var(--color-text-meta);
+}
+
+.panelList {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 3rem;
+    margin: 2.25rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+/* 줄 하나: 왼쪽 선 아이콘 + 이름·한 줄 설명 */
+.prow {
+    display: grid;
+    grid-template-columns: 2.5rem minmax(0, 1fr);
+    column-gap: 1.25rem;
+    align-items: start;
+}
+
 .icIcon {
-    flex: 0 0 auto;
+    display: block;
     width: 2.5rem;
     height: 2.5rem;
-    margin-bottom: 1.5rem;
     fill: none;
     stroke: var(--color-text-strong);
     stroke-width: 1.5;
@@ -436,35 +543,54 @@
     stroke-linejoin: round;
 }
 
-.iconCard h3 {
-    margin-bottom: 1rem;
-    font-size: var(--t-sub);
+.prow h3,
+.prow h4 {
+    margin: 0;
+    font-size: var(--t-row);
     font-weight: 500;
-    line-height: 1.32;
-    letter-spacing: -0.03em;
+    line-height: 1.4;
     color: var(--color-text-strong);
 }
 
-.iconCard p {
+.prow p {
+    margin: 0.25rem 0 0;
     font-size: var(--t-body);
     line-height: 1.6;
     color: var(--color-text-primary);
 }
 
-@media (max-width: 1079px) {
-    .yearGrid { gap: 1rem; }
+.prow .weeklyWhen {
+    margin: 0 0 0.125rem;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+}
+
+.weekly {
+    margin-top: 0.75rem;
+    padding: 2.25rem 3rem;
+    border-radius: var(--r-card);
+    background-color: var(--color-white);
 }
 
 @media (max-width: 767px) {
-    .yearGrid { grid-template-columns: 1fr; gap: 0.75rem; }
-    .iconCard { padding: 1.75rem 1.5rem 1.25rem; }
-    .icIcon { width: 2rem; height: 2rem; margin-bottom: 1rem; }
-    .iconCard h3 { margin-bottom: 0.5rem; }
+    .seasonPick { --tab-w: calc((100% - 20px) / 4); display: flex; }
+    .seasonTab, .seasonCopy span { flex: 1 1 0; min-width: 0; }
+    .seasonPanel { margin-top: 0.75rem; padding: 1.75rem 1.5rem 2rem; }
+    .panelList { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; margin-top: 1.5rem; }
+    .prow { grid-template-columns: 2rem minmax(0, 1fr); column-gap: 1rem; }
+    .icIcon { width: 2rem; height: 2rem; }
+    .weekly { padding: 1.75rem 1.5rem; }
+}
+
+/* 움직임 줄이기: 고른 칸은 미끄러지지 않고 바로 바뀌고, 목록은 위치 이동 없이 흐려졌다 나타나기만 */
+@media (prefers-reduced-motion: reduce) {
+    .seasonCopy { transition: none; }
+    .panelBody { transition: opacity 0.2s ease; }
 }
 
 /* ---------- ⑥ 다가오는 행사: 애플 교육 '소식' 목록. 2열, 왼쪽 정사각 포스터 + 오른쪽 글, 줄 사이에만 옅은 선 ---------- */
 .empty {
-    margin-top: var(--space-head);
+    margin: var(--space-head) 0 0;
     font-size: var(--t-lead);
     color: var(--color-text-meta);
 }
@@ -695,6 +821,7 @@
 .flatMemo {
     position: absolute;
     left: 7%;
+    margin: 0;
     bottom: 9%;
     width: 34%;
     padding: 1.6% 2.4%;
@@ -772,6 +899,7 @@
 
 .albumNow {
     min-width: 12rem;
+    margin: 0;
     text-align: center;
     font-size: var(--t-body);
     color: var(--color-text-meta);
@@ -798,7 +926,7 @@
 
 .visit p {
     max-width: 26em;
-    margin-top: 1rem;
+    margin: 1rem 0 0;
     font-size: var(--t-lead);
     color: var(--color-text-secondary);
 }
