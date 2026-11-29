@@ -616,6 +616,7 @@
 
 .evNews {
     --ev-col: 4rem;
+    --t-list-meta: 0.875rem; /* 부서 이름 14px: 소식 목록의 종류 글자와 같음 (날짜는 16px 그대로) */
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 4rem var(--ev-col);
@@ -702,7 +703,7 @@
 }
 
 .evDept {
-    font-size: var(--t-body);
+    font-size: var(--t-list-meta);
     line-height: 1.5;
     color: var(--color-text-meta);
 }
@@ -742,7 +743,7 @@
 
 /* 휴대폰: 한 줄에 하나, 항목 사이마다 선 */
 @media (max-width: 767px) {
-    .evNews { grid-template-columns: minmax(0, 1fr); row-gap: 3rem; }
+    .evNews { grid-template-columns: minmax(0, 1fr); row-gap: 3rem; --t-list-meta: 1rem; } /* 휴대폰은 16px 아래로 내리지 않는다 */
     .evNews > li:nth-child(n+2)::before { content: ''; position: absolute; left: 0; top: -1.5rem; width: 100%; height: 1px; background-color: rgba(36, 59, 72, 0.12); }
     .poster { border-radius: 12px; }
     .evRow:focus-visible { border-radius: 12px; }
