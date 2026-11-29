@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { doc, getDoc } from 'firebase/firestore';
+import { collection, getDocs, query, where } from 'firebase/firestore';
 import { db } from '../firebase';
 import Footer from '../components/Footer';
 import useNearViewport from '../hooks/useNearViewport';
@@ -117,20 +117,11 @@ const Chevron = ({ dir }) => (
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d={dir < 0 ? 'M15 18l-6-6 6-6' : 'M9 6l6 6-6 6'} /></svg>
 );
 
-// ---------- 행사: 관리자 다음세대 화면(Firestore nextgen/부서)에 올린 행사 ----------
+// ---------- 행사: 교회소식(관리자 > 나눔터)에 '다음세대'로 올린 글 ----------
 const md = (s) => {
     if (!s) return '';
     const [, m, d] = s.split('-');
     return m && d ? `${parseInt(m, 10)}월 ${parseInt(d, 10)}일` : s;
-};
-const eventDate = (ev) => {
-    const start = ev.startDate || ev.date;
-    const end = ev.endDate && ev.endDate !== start ? ev.endDate : '';
-    if (!start) return md(end);
-    if (!end) return md(start);
-    const [, sm] = start.split('-');
-    const [, em, ed] = end.split('-');
-    return sm === em ? `${md(start)} ~ ${parseInt(ed, 10)}일` : `${md(start)} ~ ${md(end)}`;
 };
 const firstImage = (content) => {
     if (!content) return null;
@@ -138,37 +129,40 @@ const firstImage = (content) => {
     return m ? m[1] : null;
 };
 const today = () => new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().split('T')[0];
-const EVENT_DEPTS = DEPTS.map((d) => d.key);
+// 글 날짜는 '2026-11-28'이 기본이고, 예전 글에는 '2026. 11. 28'도 있다
+const isoDate = (s = '') => {
+    const m = String(s).match(/(\d{4})\D+(\d{1,2})\D+(\d{1,2})/);
+    return m ? `${m[1]}-${m[2].padStart(2, '0')}-${m[3].padStart(2, '0')}` : '';
+};
+// 부서는 글 제목 앞의 부서 이름으로 안다 (예: '유치부 여름성경학교')
+const DEPT_NAMES = DEPTS.map((d) => d.name);
+const deptOf = (title = '') => DEPT_NAMES.find((n) => title.startsWith(n)) || '';
 
-// 네 부서 행사 중 끝나지 않은 것(가까운 순). 하나도 없으면 최근에 끝난 행사를 대신 보여 줘 섹션이 비지 않게 한다
-// 날짜를 넣지 않은 글(포스터·전도지만 올린 것 등)은 '다가오는 행사'가 아니라서 넣지 않는다
-// (지금 /nextgen 페이지는 이런 글을 '지금 진행 중인 행사'에 보여 준다)
+// 날짜가 오늘이거나 뒤인 글(가까운 순). 하나도 없으면 최근 글을 대신 보여 줘 섹션이 비지 않게 한다
 const useNextgenEvents = () => {
     const [state, setState] = useState(null);
     useEffect(() => {
         let alive = true;
-        Promise.all(EVENT_DEPTS.map((k) => getDoc(doc(db, 'nextgen', k))))
-            .then((snaps) => {
+        getDocs(query(collection(db, 'posts'), where('category', '==', 'nextgen')))
+            .then((snap) => {
                 const now = today();
                 const upcoming = [];
                 const past = [];
-                snaps.forEach((snap, si) => {
-                    if (!snap.exists()) return;
-                    const data = snap.data();
-                    (data.events || []).forEach((ev, idx) => {
-                        const last = ev.endDate || ev.date || ev.startDate || '';
-                        if (!last) return;
-                        const item = { ...ev, idx, deptKey: EVENT_DEPTS[si], deptName: DEPTS[si].name };
-                        (last < now ? past : upcoming).push(item);
-                    });
+                snap.forEach((d) => {
+                    const p = d.data();
+                    const date = isoDate(p.date);
+                    if (!date) return;
+                    const dept = deptOf(p.title);
+                    const img = (p.imageUrls || []).map((x) => (typeof x === 'string' ? x : x?.url)).find(Boolean) || firstImage(p.content);
+                    const item = { id: d.id, date, dept, title: dept ? p.title.slice(dept.length).trim() : p.title, img };
+                    (date < now ? past : upcoming).push(item);
                 });
-                const start = (e) => e.startDate || e.date || '';
-                upcoming.sort((a, b) => start(a).localeCompare(start(b)));
-                past.sort((a, b) => start(b).localeCompare(start(a)));
+                upcoming.sort((a, b) => a.date.localeCompare(b.date));
+                past.sort((a, b) => b.date.localeCompare(a.date));
                 if (alive) setState(upcoming.length ? { upcoming: true, list: upcoming.slice(0, 4) } : { upcoming: false, list: past.slice(0, 4) });
             })
             .catch((err) => {
-                console.error('다음세대 행사 불러오기 오류:', err);
+                console.error('다음세대 소식 불러오기 오류:', err);
                 if (alive) setState({ upcoming: true, list: [] });
             });
         return () => { alive = false; };
@@ -195,26 +189,7 @@ const Events = () => {
     const location = useLocation();
     const state = useNextgenEvents();
 
-    const open = (ev) => {
-        const when = eventDate(ev);
-        let content = '';
-        if (ev.time) content += `🕒 시간: ${ev.time}  \n`;
-        if (ev.location) content += `🚩 장소: ${ev.location}  \n`;
-        if (content) content += '\n';
-        content += ev.desc || '';
-        const img = ev.img || firstImage(ev.desc);
-        navigate(`/post/nextgen-${ev.deptKey}-${ev.idx}`, {
-            state: {
-                background: location,
-                title: ev.title,
-                author: ev.deptName,
-                date: when,
-                content,
-                imageUrl: img || null,
-                imageUrls: ev.imageUrls?.length ? ev.imageUrls : (img ? [img] : []),
-            },
-        });
-    };
+    const open = (ev) => navigate(`/post/${ev.id}`, { state: { background: location } });
 
     let body = null;
     if (state === null) body = <p className={styles.empty}>행사를 불러오고 있어요.</p>;
@@ -223,13 +198,13 @@ const Events = () => {
         body = (
             <ul className={styles.evNews}>
                 {state.list.map((ev) => (
-                    <li key={`${ev.deptKey}-${ev.idx}`}>
+                    <li key={ev.id}>
                         <button type="button" className={styles.evRow} onClick={() => open(ev)}>
-                            <Poster src={ev.img || firstImage(ev.desc)} />
+                            <Poster src={ev.img} />
                             <span className={styles.evInfo}>
-                                <span className={styles.evDept}>{ev.deptName}</span>
+                                {ev.dept && <span className={styles.evDept}>{ev.dept}</span>}
                                 <span className={styles.evTitle}>{ev.title}</span>
-                                <span className={styles.evMeta}>{[eventDate(ev), ev.time, ev.location].filter(Boolean).join(' · ')}</span>
+                                <span className={styles.evMeta}>{md(ev.date)}</span>
                             </span>
                         </button>
                     </li>

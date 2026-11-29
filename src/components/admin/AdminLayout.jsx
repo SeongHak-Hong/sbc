@@ -1,11 +1,21 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Outlet, NavLink, useNavigate } from 'react-router-dom';
 import { auth } from '../../firebase';
 import { signOut } from 'firebase/auth';
 import styles from './AdminLayout.module.css';
 
+// 다음세대 소식은 이제 나눔터(교회소식)에서 관리한다는 말풍선. 닫으면 이 브라우저에서는 다시 뜨지 않는다
+const TIP_KEY = 'sbc-admin-tip-nextgen-news';
+
 const AdminLayout = () => {
     const navigate = useNavigate();
+    const [showTip, setShowTip] = useState(() => {
+        try { return localStorage.getItem(TIP_KEY) !== 'closed'; } catch { return true; }
+    });
+    const closeTip = () => {
+        setShowTip(false);
+        try { localStorage.setItem(TIP_KEY, 'closed'); } catch { /* 저장이 막혀 있으면 이번에만 닫힌다 */ }
+    };
 
     useEffect(() => {
         // 동적 Noindex 삽입
@@ -82,6 +92,12 @@ const AdminLayout = () => {
                         <span className="material-symbols-outlined" translate="no">forum</span>
                         나눔터 (소식/주보)
                     </NavLink>
+                    {showTip && (
+                        <div className={styles.navTip} role="note">
+                            <p>다음세대 소식도 여기서 올리고 고쳐요. 분류에서 '다음세대'를 고르고, 제목 앞에 부서 이름을 적어 주세요. (예: 유치부 여름성경학교)</p>
+                            <button type="button" onClick={closeTip}>알겠어요</button>
+                        </div>
+                    )}
                     <NavLink 
                         to="/manager-lounge/members-news"
                         className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}

@@ -105,3 +105,45 @@
     overflow-y: auto;
 }
 
+
+/* 나눔터 메뉴 아래 말풍선: 다음세대 소식 안내 */
+.navTip {
+    position: relative;
+    margin: 6px 16px 12px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: #FEF3C7;
+    color: #1F2937;
+    font-size: 14px;
+    line-height: 1.5;
+    word-break: keep-all;
+}
+
+.navTip::before {
+    content: '';
+    position: absolute;
+    top: -6px;
+    left: 30px;
+    width: 12px;
+    height: 12px;
+    background-color: inherit;
+    transform: rotate(45deg);
+}
+
+.navTip p {
+    position: relative;
+    margin: 0;
+}
+
+.navTip button {
+    position: relative;
+    margin-top: 8px;
+    padding: 6px 12px;
+    border: 0;
+    border-radius: 999px;
+    background-color: #1F2937;
+    color: #fff;
+    font: inherit;
+    font-size: 13px;
+    cursor: pointer;
+}
