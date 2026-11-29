@@ -84,6 +84,7 @@
   display: block;
   height: 24px;
   width: auto;
+  transition: filter 200ms ease;
 }
 
 .navLinks {
@@ -137,6 +138,32 @@
   color: #6E6E73;
 }
 
+/* 첫 화면이 사진인 페이지의 맨 위 (Header.jsx PHOTO_HERO_PATHS): 페이지가 사진 위쪽에 짙은 그늘을 깔고 글자는 흰색.
+   지금 메뉴만 또렷하고 나머지는 조금 옅게 (짙은 글자일 때와 같은 차이). 내리거나 메뉴를 열면 이 클래스가 빠진다 */
+.navOnPhoto .navLink {
+  color: var(--color-white);
+  opacity: 0.88;
+}
+
+.navOnPhoto .navLink.currentLink {
+  opacity: 1;
+}
+
+.navOnPhoto .navToggle {
+  color: var(--color-white);
+}
+
+.navOnPhoto .logoImg {
+  filter: brightness(0) invert(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .navOnPhoto .navLink:hover {
+    color: var(--color-white);
+    opacity: 1;
+  }
+}
+
 /* 펼친 메뉴 안의 지금 페이지: 글자 뒤 작은 점 */
 .navFlyoutList a[aria-current="page"]::after,
 .navMobileItem[aria-current] > span::after,
@@ -164,6 +191,7 @@
   background: transparent;
   color: #0E1A28;
   cursor: pointer;
+  transition: color 200ms ease;
 }
 
 .navToggleSvg {

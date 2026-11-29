@@ -3,6 +3,10 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import logoSbc from '../assets/shintanjin-baptist-church-logo.svg';
 import styles from './Header.module.css';
 
+// 첫 화면이 사진인 페이지: 맨 위에서는 Header 글자를 흰색으로 (사진 위쪽 짙은 그늘은 그 페이지가 깐다).
+// 내리거나 메뉴를 열면 흰 유리 판이 깔리면서 원래 짙은 글자로 돌아간다
+const PHOTO_HERO_PATHS = ['/nextgen/depts'];
+
 const Header = () => {
     const [isMenuOpen, setIsMenuOpen] = useState(false);
     const [isDrilled, setIsDrilled] = useState(false);
@@ -117,6 +121,8 @@ const Header = () => {
             lastScrollY.current = currentScrollY;
         };
 
+        // 중간 위치에서 열려도 맨 위 판정(사진 위 흰 글자 여부)이 맞게 지금 위치를 먼저 반영
+        setIsScrolled(window.scrollY > 40);
         window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, [isMenuOpen, activeFlyoutId]);
@@ -234,6 +240,7 @@ const Header = () => {
     };
 
     const isHeaderActuallyVisible = isVisible || isHistoryPage || isMenuOpen || !!activeFlyoutId;
+    const isOnPhoto = PHOTO_HERO_PATHS.includes(location.pathname) && !isScrolled && !isMenuOpen && !activeFlyoutId;
 
     return (
         <>
@@ -243,6 +250,7 @@ const Header = () => {
                     ${styles.nav}
                     ${isHeaderActuallyVisible ? styles.navVisible : styles.navHidden}
                     ${isScrolled ? styles.navScrolled : ''}
+                    ${isOnPhoto ? styles.navOnPhoto : ''}
                     ${activeFlyoutId ? styles.navFlyoutOpen : ''}
                     ${isMenuOpen ? styles.navOpen : ''}
                     ${isDrilled ? styles.navDrilled : ''}

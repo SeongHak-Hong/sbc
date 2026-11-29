@@ -83,17 +83,20 @@
 /* ---------- ① 첫 화면: 애플 초중고 교육 첫 화면처럼 화면 가득 실사 사진, 아래 짙은 갈색 띠 위에 흰 글 ---------- */
 /* 사진은 화면 폭에 깔고, 글은 사진 아래쪽(책상·옷 자리)에 얹어 짙은 갈색 바탕으로 이어진다.
    --hero-text-up: 글이 사진 위로 올라가는 높이(사진 높이 대비). 얼굴을 가리지 않는 값 */
-/* 사이트 Header는 맨 위에서 투명이라 사진 위에 얹으면 짙은 메뉴 글자가 사진에 묻힌다.
-   그래서 사진은 Header 높이만큼 아래에서 시작하고, Header 자리는 흰 바탕으로 둔다 */
+/* 사진은 화면 맨 위, 투명한 사이트 Header 뒤부터 깐다. 사진 위쪽은 밝은 창·짙은 머리카락·게시판이 섞여
+   짙은 글자도 흰 글자도 그대로는 묻힌다. 그래서 위쪽에 아래 띠와 같은 갈색 그늘을 깔고(.heroArt::before),
+   Header는 이 페이지 맨 위에서만 흰 글자로 바뀐다 (Header.jsx PHOTO_HERO_PATHS) */
 /* 높이: 한 화면(100svh, 휴대폰 주소창을 뺀 높이)을 넘지 않게 사진 위쪽(벽)을 잘라 낸다.
    사진 아래쪽은 그대로라 글이 얹히는 자리도 그대로다. 화면이 아주 낮으면(작은 노트북 등)
-   얼굴이 잘리지 않도록 사진 위 20%까지만 자르고, 그때는 첫 화면보다 조금 길어진다.
+   사진 위 20%까지만 잘리거나 Header 밑에 들어가서 얼굴은 Header에 가리지 않고, 그때는 첫 화면보다 조금 길어진다.
    세로 태블릿처럼 사진이 화면보다 짧으면 자르지 않고 제 비율 그대로 둔다.
-   --hero-text-h: 글 묶음(제목 두 줄 + 설명 + 버튼) 높이 어림값 */
+   --hero-text-h: 글 묶음(제목 두 줄 + 설명 + 버튼) 높이 어림값
+   --hero-face: 사진 맨 위에서 선생님 눈썹까지 (사진 높이 대비). 위쪽 그늘이 여기 닿기 전에 걷힌다. 사진을 바꾸면 다시 잰다 */
 .hero {
     --hero-ar: 1.784;
     --hero-text-up: 0.29;
     --hero-text-h: 23rem;
+    --hero-face: 0.22;
     --hero-overlap: calc(100vw / var(--hero-ar) * var(--hero-text-up));
     position: relative;
     display: flex;
@@ -102,13 +105,12 @@
     max-height: max(100vh, calc(var(--header-h) + 100vw / var(--hero-ar) * (0.8 - var(--hero-text-up)) + var(--hero-text-h)));
     max-height: max(100svh, calc(var(--header-h) + 100vw / var(--hero-ar) * (0.8 - var(--hero-text-up)) + var(--hero-text-h)));
     overflow: hidden;
-    padding-top: var(--header-h);
-    background: linear-gradient(to bottom, var(--color-white) var(--header-h), var(--color-surface-dark-warm) var(--header-h));
+    background-color: var(--color-surface-dark-warm);
 }
 
 /* 휴대폰은 3:5 세로 사진. 세로 태블릿은 가로 사진이어야 제목이 첫 화면에 들어온다 */
 @media (max-aspect-ratio: 2/3) {
-    .hero { --hero-ar: 0.5955; --hero-text-up: 0.26; --hero-text-h: 21rem; }
+    .hero { --hero-ar: 0.5955; --hero-text-up: 0.26; --hero-text-h: 21rem; --hero-face: 0.33; }
 }
 
 .heroArt {
@@ -132,6 +134,34 @@
     height: 100%;
     object-fit: cover;
     object-position: 50% 100%;
+}
+
+/* 위쪽 그늘: 흰 Header 글자(로고·메뉴)가 밝은 창 위에서도 읽히게, 아래 띠와 같은 갈색으로 짙게 시작해 걷힌다.
+   길이는 Header 아래 7rem까지. 화면이 낮아 사진 위쪽이 많이 잘리면 선생님 얼굴이 Header 가까이 올라오므로
+   눈썹 높이의 1.25배로 줄여 눈 위에서는 거의 걷히게 한다: 100%(보이는 사진 높이) − 사진 높이 × (1 − --hero-face) = 눈썹 높이.
+   줄어들수록 맨 위 글자 자리(--y0, 최대 2.75rem)는 짙게 붙잡아 두고 그 아래에서 걷힌다.
+   곡선은 끝이 납작한 smoothstep이라 그늘 끝 경계가 보이지 않는다
+   (로고 명암비 4.9:1 이상 · 시안 prototypes/nextgen-depts-options/header-board.html B안) */
+.heroArt::before {
+    --y0: max(0px, 5.5rem - 50%);
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: clamp(calc(var(--header-h) + 1.5rem), (100% - 100vw / var(--hero-ar) * (1 - var(--hero-face))) * 1.25, calc(var(--header-h) + 7rem));
+    pointer-events: none;
+    background: linear-gradient(to bottom,
+        rgba(var(--color-surface-dark-warm-rgb), 0.8) 0,
+        rgba(var(--color-surface-dark-warm-rgb), 0.8) var(--y0),
+        rgba(var(--color-surface-dark-warm-rgb), 0.766) calc(var(--y0) + (100% - var(--y0)) * 0.125),
+        rgba(var(--color-surface-dark-warm-rgb), 0.675) calc(var(--y0) + (100% - var(--y0)) * 0.25),
+        rgba(var(--color-surface-dark-warm-rgb), 0.547) calc(var(--y0) + (100% - var(--y0)) * 0.375),
+        rgba(var(--color-surface-dark-warm-rgb), 0.4) calc(var(--y0) + (100% - var(--y0)) * 0.5),
+        rgba(var(--color-surface-dark-warm-rgb), 0.253) calc(var(--y0) + (100% - var(--y0)) * 0.625),
+        rgba(var(--color-surface-dark-warm-rgb), 0.125) calc(var(--y0) + (100% - var(--y0)) * 0.75),
+        rgba(var(--color-surface-dark-warm-rgb), 0.034) calc(var(--y0) + (100% - var(--y0)) * 0.875),
+        rgba(var(--color-surface-dark-warm-rgb), 0) 100%);
 }
 
 /* 띠는 글이 얹히는 높이(--hero-overlap)에 맞춘다. 사진 위쪽이 잘려도 글 뒤 어둡기는 그대로.
