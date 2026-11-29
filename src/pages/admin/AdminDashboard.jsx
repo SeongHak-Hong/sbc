@@ -19,7 +19,6 @@ const AdminDashboard = () => {
 
     const quickLinks = [
         { title: '나눔터 (소식/주보)', desc: '교회 소식과 주보를 업로드하고 관리합니다.', icon: 'forum', path: '/manager-lounge/posts', color: '#3B82F6', bg: '#EFF6FF' },
-        { title: '다음세대 관리', desc: '주일학교, 학생부 등 부서별 행사와 정보를 관리합니다.', icon: 'child_care', path: '/manager-lounge/nextgen', color: '#10B981', bg: '#ECFDF5' },
         { title: '구역 안내 관리', desc: '구역별 모임 안내 및 교구 정보를 관리합니다.', icon: 'groups', path: '/manager-lounge/cellgroups', color: '#F59E0B', bg: '#FFFBEB' },
         { title: '선교전도 관리', desc: '국내외 선교 현황 및 전도 관련 정보를 관리합니다.', icon: 'public', path: '/manager-lounge/missions', color: '#8B5CF6', bg: '#F5F3FF' },
         { title: '교회 일정 관리', desc: '교회의 주요 행사 및 월별 일정을 관리합니다.', icon: 'event', path: '/manager-lounge/schedule', color: '#EC4899', bg: '#FDF2F8' },

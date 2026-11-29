@@ -26,7 +26,6 @@ import ProtectedRoute from './components/admin/ProtectedRoute';
 import LoginPage from './pages/admin/LoginPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import AdminCellgroups from './pages/admin/AdminCellgroups';
-import AdminNextGen from './pages/admin/AdminNextGen';
 import AdminGallery from './pages/admin/AdminGallery';
 import AdminMissions from './pages/admin/AdminMissions';
 import AdminPosts from './pages/admin/AdminPosts';
@@ -217,7 +216,6 @@ function AppRoutes() {
                 <Route index element={<AdminDashboard />} />
                 <Route path="posts" element={<AdminPosts />} />
                 <Route path="cellgroups" element={<AdminCellgroups />} />
-                <Route path="nextgen" element={<AdminNextGen />} />
                 <Route path="gallery" element={<AdminGallery />} />
                 <Route path="missions" element={<AdminMissions />} />
                 <Route path="schedule" element={<AdminSchedule />} />
