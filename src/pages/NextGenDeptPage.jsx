@@ -42,10 +42,10 @@ const SECTIONS = [
 ];
 
 const DEPTS = [
-    { key: 'kindergarten', name: '유치부', time: `주일 ${kidsTime.time}`, place: '유치부실', img: deptKindergarten, alt: '그림 성경을 펴는 작은 손', title: '유치부, 느려도 괜찮아요.', text: '꼬물꼬물 작은 손으로 처음 성경을 펴요. 7세 이하 아이들이 함께해요.' },
-    { key: 'elementary', name: '초등부', time: `주일 ${kidsTime.time}`, place: '러브키즈예배실', img: deptElementary, alt: '친구들 사이에서 손을 드는 아이', title: '초등부, 쭈뼛거려도 괜찮아요.', text: '친구들과 어울리다 보면 어느 날 먼저 손을 드는 아이가 돼 있어요. 초등학생들이 함께해요.' },
-    { key: 'youth', name: '청소년부', time: `주일 ${kidsTime.time}`, place: '소예배실', img: deptYouth, alt: '소예배실 의자에 나란히 앉은 두 친구의 뒷모습', title: '청소년부, 말수가 줄어도 괜찮아요.', text: '말이 없는 날에도 옆자리는 비어 있지 않아요. 중·고등학생들이 함께해요.' },
-    { key: 'youngadults', name: '청년부', time: '주일 오후 1:30', place: '소예배실', img: deptYoungAdults, alt: '성경과 공책을 함께 펴 놓은 손', title: '청년부, 길을 찾는 중이어도 괜찮아요.', text: '진로도 관계도 고민 많은 때, 또래와 함께 말씀 앞에서 길을 물어요. 고등학교를 졸업한 청년들이 함께해요.' },
+    { key: 'kindergarten', name: '유치부', time: `주일 ${kidsTime.time}`, place: '유치부실', img: deptKindergarten, alt: '그림 성경을 펴는 작은 손', title: '유치부, 느려도 괜찮아요.', text: '꼬물꼬물 작은 손으로 처음 성경을 펴요.' },
+    { key: 'elementary', name: '초등부', time: `주일 ${kidsTime.time}`, place: '러브키즈예배실', img: deptElementary, alt: '친구들 사이에서 손을 드는 아이', title: '초등부, 쭈뼛거려도 괜찮아요.', text: '친구들과 어울리다 보면 어느 날 먼저 손을 드는 아이가 돼 있어요.' },
+    { key: 'youth', name: '청소년부', time: `주일 ${kidsTime.time}`, place: '소예배실', img: deptYouth, alt: '소예배실 의자에 나란히 앉은 두 친구의 뒷모습', title: '청소년부, 말수가 줄어도 괜찮아요.', text: '말이 없는 날에도 옆자리는 비어 있지 않아요.' },
+    { key: 'youngadults', name: '청년부', time: '주일 오후 1:30', place: '소예배실', img: deptYoungAdults, alt: '성경과 공책을 함께 펴 놓은 손', title: '청년부, 길을 찾는 중이어도 괜찮아요.', text: '진로도 관계도 고민 많은 때, 또래와 함께 말씀 앞에서 길을 물어요.' },
 ];
 
 // 주일 아침: 아이를 처음 맡기는 부모님 눈으로 본 순서. 번호 없이 시간으로 순서를 보인다
