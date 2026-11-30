@@ -73,6 +73,12 @@
     }
 }
 
+/* 흰 바탕 위 옅은 버튼: 다음세대 부서 페이지 행사 '모두 보기' 버튼(NextGenDeptPage .btnBand)과 같은 모양 */
+.selectButtonSoft {
+    background-color: var(--color-surface-band);
+    color: var(--color-text-strong);
+}
+
 /* Dropdown Container */
 .dropdownContainer {
     position: relative;

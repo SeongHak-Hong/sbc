@@ -210,7 +210,7 @@ const CommunityPage = () => {
                                             )}
                                     </div>
                                     <button 
-                                        className={styles.selectButton}
+                                        className={`${styles.selectButton} ${styles.selectButtonSoft}`}
                                         onClick={handleResetCellgroup}
                                     >
                                         교구 다시 선택하기
