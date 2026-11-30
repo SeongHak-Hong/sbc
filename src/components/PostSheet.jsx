@@ -4,6 +4,7 @@ import { Viewer } from '@toast-ui/react-editor';
 import '@toast-ui/editor/dist/toastui-editor.css';
 import styles from './PostSheet.module.css';
 import cleanPostContents from '../lib/cleanPostContents';
+import usePinchZoom from '../hooks/usePinchZoom';
 
 // 게시물 팝업 (교회 일정 · 공지사항 · 교회소식 · 주보 · 성도사업): Apple 뉴스룸 '빠르게 보기' 모양.
 // 흐린 배경 위 흰 시트 → 날짜 줄 · 제목 · 정보 줄(시간/장소, 업종/전화/주소) · 사진 또는 주보 · 본문 · 지도.
@@ -53,8 +54,13 @@ const Chevron = ({ dir }) => (
 );
 
 // 주보 한 면: 가로로 긴 원본의 1/3만 보이는 칸. 칸 비율 = (원본 폭 / 3) : 원본 높이
-const SlicedImage = ({ src, slice, ratio, className, onRatio }) => (
-    <span className={`${styles.slice} ${className || ''}`} style={{ aspectRatio: ratio, '--ratio': ratio }}>
+// zoomTarget: 크게 보기에서 이 칸을 통째로 키운다
+const SlicedImage = ({ src, slice, ratio, className, onRatio, zoomTarget }) => (
+    <span
+        className={`${styles.slice} ${className || ''}`}
+        style={{ aspectRatio: ratio, '--ratio': ratio }}
+        data-zoom-target={zoomTarget || undefined}
+    >
         <img
             src={src}
             alt=""
@@ -98,6 +104,7 @@ const PostSheet = ({
 }) => {
     const reduceMotion = useReducedMotion();
     const sheetRef = useRef(null);
+    const zoomRef = useRef(null);
     const zoomCloseRef = useRef(null);
     const textRef = useRef(null);
 
@@ -111,7 +118,14 @@ const PostSheet = ({
     const zoomCount = zoomItems.length;
     const zoomPrev = () => setZoomIndex((i) => (i > 0 ? i - 1 : i));
     const zoomNext = () => setZoomIndex((i) => (i < zoomCount - 1 ? i + 1 : i));
-    const zoomSwipe = useSwipe(zoomPrev, zoomNext);
+    // 크게 보기: 두 손가락·두 번 눌러 사진만 키운다. 처음 크기에선 옆으로 밀어 넘기고, 한 번 누르면 닫는다
+    usePinchZoom(zoomRef, {
+        enabled: zoomIndex !== null,
+        resetKey: zoomIndex,
+        idleTouchAction: 'none',
+        onSwipe: (dir) => (dir > 0 ? zoomNext() : zoomPrev()),
+        onTap: () => setZoomIndex(null),
+    });
 
     const pagePrev = () => setPageIndex((i) => Math.max(0, i - 1));
     const pageNext = () => setPageIndex((i) => Math.min(pages.length - 1, i + 1));
@@ -339,19 +353,24 @@ const PostSheet = ({
             <AnimatePresence>
                 {zoomItem && (
                     <motion.div
+                        ref={zoomRef}
                         className={styles.zoom}
                         role="dialog"
                         aria-modal="true"
                         aria-label={pages.length > 0 ? '주보 크게 보기' : '사진 크게 보기'}
-                        onClick={(e) => { e.stopPropagation(); if (!zoomSwipe.wasSwipe()) setZoomIndex(null); }}
-                        onPointerDown={zoomSwipe.onPointerDown}
-                        onPointerUp={zoomSwipe.onPointerUp}
+                        onClick={(e) => e.stopPropagation()} // 뒤 게시물 팝업까지 닫히지 않게 (누르면 닫기는 usePinchZoom 의 onTap)
                         initial={{ opacity: 0 }}
                         animate={{ opacity: 1 }}
                         exit={{ opacity: 0 }}
                         transition={{ duration: 0.2 }}
                     >
-                        <button ref={zoomCloseRef} type="button" className={`${styles.close} ${styles.zoomClose}`} aria-label="크게 보기 닫기">
+                        <button
+                            ref={zoomCloseRef}
+                            type="button"
+                            className={`${styles.close} ${styles.zoomClose}`}
+                            aria-label="크게 보기 닫기"
+                            onClick={() => setZoomIndex(null)}
+                        >
                             <span className={styles.closeIcon}><CloseIcon /></span>
                         </button>
                         {zoomCount > 1 && (
@@ -367,9 +386,9 @@ const PostSheet = ({
                             transition={reduceMotion ? { duration: 0 } : sheetSpring}
                         >
                             {zoomItem.slice === null ? (
-                                <img src={zoomItem.src} alt="" className={styles.zoomImg} draggable="false" />
+                                <img src={zoomItem.src} alt="" className={styles.zoomImg} draggable="false" data-zoom-target />
                             ) : (
-                                <SlicedImage src={zoomItem.src} slice={zoomItem.slice} ratio={pageRatio} className={styles.zoomSlice} />
+                                <SlicedImage src={zoomItem.src} slice={zoomItem.slice} ratio={pageRatio} className={styles.zoomSlice} zoomTarget />
                             )}
                         </motion.div>
                         {zoomCount > 1 && (

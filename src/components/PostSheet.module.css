@@ -873,11 +873,21 @@
     justify-content: center;
     padding: calc(4.5rem + env(safe-area-inset-top, 0px)) 1rem calc(1.5rem + env(safe-area-inset-bottom, 0px));
     box-sizing: border-box;
+    overflow: hidden; /* 키운 사진은 화면 안에서만 */
     background-color: rgba(var(--color-surface-dark-rgb), 0.96);
     cursor: zoom-out;
-    touch-action: pan-y pinch-zoom;
+    touch-action: none; /* 넘기기·키우기·닫기 모두 usePinchZoom 이 맡는다 (브라우저 화면 확대 대신 사진만) */
     user-select: none;
     -webkit-user-select: none;
+}
+
+/* 사진을 키운 동안: 끌어서 옮긴다 */
+.zoom[data-zoomed='true'] {
+    cursor: grab;
+}
+
+.zoom[data-zoomed='true']:active {
+    cursor: grabbing;
 }
 
 .zoomStage {

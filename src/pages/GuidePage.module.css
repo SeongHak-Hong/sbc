@@ -748,7 +748,7 @@
     scroll-snap-type: x mandatory;
     scrollbar-width: none;
     overscroll-behavior: contain;
-    touch-action: pan-x pinch-zoom;
+    touch-action: pan-x; /* 두 손가락 키우기는 사진 칸(usePinchZoom)이 맡는다 */
     background-color: var(--color-surface-band);
 }
 
@@ -762,8 +762,21 @@
     align-items: center;
     justify-content: center;
     min-width: 0;
+    overflow: hidden; /* 키운 사진은 이 칸 안에서만 */
     scroll-snap-align: center;
     scroll-snap-stop: always;
+    touch-action: pan-x;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+/* 사진을 키운 동안: 끌어서 옮긴다 */
+.photoSlide[data-zoomed='true'] {
+    cursor: grab;
+}
+
+.photoSlide[data-zoomed='true']:active {
+    cursor: grabbing;
 }
 
 .photoSlide img {

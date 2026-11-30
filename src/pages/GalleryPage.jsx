@@ -7,6 +7,7 @@ import Footer from '../components/Footer';
 import Pagination from '../components/ui/Pagination';
 import PickerPopover from '../components/ui/PickerPopover';
 import PageTopGradient from '../components/PageTopGradient';
+import usePinchZoom from '../hooks/usePinchZoom';
 import { GALLERY_CATEGORIES, galleryCategoryLabel, galleryPeriod, galleryImageUrl } from '../lib/gallery';
 // 목록 틀은 미디어룸(예배영상)과 같다
 import styles from './MediaPage.module.css';
@@ -87,7 +88,7 @@ const useModal = (open, onClose, panelRef) => {
 // 게시물 팝업: 왼쪽 큰 사진 넘기기, 오른쪽 글과 작은 사진 모아 보기 (휴대폰은 사진 위, 글 아래)
 const AlbumViewer = ({ album, onClose }) => {
     const panelRef = useRef(null);
-    const swipeStart = useRef(null);
+    const stageRef = useRef(null);
     // 다른 앨범을 열면 첫 사진부터 (닫히는 동안에도 마지막 사진을 그대로 보여 준다)
     const [view, setView] = useState({ albumId: null, index: 0 });
     const reduceMotion = useReducedMotion();
@@ -121,6 +122,13 @@ const AlbumViewer = ({ album, onClose }) => {
 
     const photo = photos[index];
 
+    // 큰 사진: 두 손가락으로 키우기 · 두 번 눌러 키우기, 처음 크기에선 옆으로 밀어 넘기기 (세로로 밀면 글 쪽으로 스크롤)
+    usePinchZoom(stageRef, {
+        enabled: Boolean(album && photo),
+        resetKey: photo?.id,
+        onSwipe: (dir) => go(index + dir),
+    });
+
     return createPortal(
         <AnimatePresence>
             {album && photo && (
@@ -143,18 +151,10 @@ const AlbumViewer = ({ album, onClose }) => {
                         </span>
                     </button>
 
-                    <div
-                        className={gallery.stage}
-                        onPointerDown={(e) => { swipeStart.current = e.clientX; }}
-                        onPointerUp={(e) => {
-                            if (swipeStart.current === null) return;
-                            const dx = e.clientX - swipeStart.current;
-                            swipeStart.current = null;
-                            if (Math.abs(dx) > 50) go(index + (dx < 0 ? 1 : -1));
-                        }}
-                    >
+                    <div ref={stageRef} className={gallery.stage}>
                         <img
                             key={photo.id}
+                            data-zoom-target
                             className={gallery.stageImg}
                             src={galleryImageUrl(photo.full)}
                             width={photo.width}

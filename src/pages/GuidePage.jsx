@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef, useCallback, useMemo, useId } from 'react';
 import useNearViewport from '../hooks/useNearViewport';
+import usePinchZoom from '../hooks/usePinchZoom';
 import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { createPortal } from 'react-dom';
 import { useSearchParams } from 'react-router-dom';
@@ -692,7 +693,19 @@ const FacilityPhotos = ({ photos, onOpen, onShowFloor, reduceMotion }) => {
     );
 };
 
-// 사진 크게 보기: 흰 화면 전체. 손가락으로 옆으로 넘기고, 두 손가락으로 키울 수 있다(브라우저 기본 동작). 키보드는 ←→
+// 사진 한 장: 두 손가락·두 번 눌러 사진만 키운다. 처음 크기에선 옆으로 밀면 줄(스크롤)이 넘어간다
+// 다른 사진으로 넘어가면(index) 키운 것을 처음 크기로
+const ZoomSlide = ({ item, index }) => {
+    const slideRef = useRef(null);
+    usePinchZoom(slideRef, { resetKey: index, idleTouchAction: 'pan-x' });
+    return (
+        <div ref={slideRef} className={styles.photoSlide}>
+            <img src={item.src} alt={`${item.name}, ${item.where}`} draggable="false" data-zoom-target />
+        </div>
+    );
+};
+
+// 사진 크게 보기: 흰 화면 전체. 손가락으로 옆으로 넘기고, 두 손가락으로 사진만 키운다(ZoomSlide). 키보드는 ←→
 const PhotoViewer = ({ photos, startIndex, onClose, reduceMotion }) => {
     const panelRef = useRef(null);
     const trackRef = useRef(null);
@@ -750,9 +763,7 @@ const PhotoViewer = ({ photos, startIndex, onClose, reduceMotion }) => {
             </div>
             <div ref={trackRef} className={styles.photoTrack} onScroll={onScroll}>
                 {photos.map((item) => (
-                    <div key={item.name} className={styles.photoSlide}>
-                        <img src={item.src} alt={`${item.name}, ${item.where}`} draggable="false" />
-                    </div>
+                    <ZoomSlide key={item.name} item={item} index={index} />
                 ))}
             </div>
             <div className={styles.photoViewNav}>

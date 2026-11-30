@@ -135,10 +135,20 @@
     align-items: center;
     justify-content: center;
     padding: 2.5rem 6rem 4.5rem;
+    overflow: hidden; /* 키운 사진은 이 칸 안에서만 */
     background-color: var(--color-surface-band);
-    touch-action: pan-y;
+    touch-action: pan-y; /* 처음 크기: 세로는 스크롤, 가로 밀기·두 손가락은 usePinchZoom 이 맡는다 */
     -webkit-user-select: none;
     user-select: none;
+}
+
+/* 사진을 키운 동안: 끌어서 옮긴다 */
+.stage[data-zoomed='true'] {
+    cursor: grab;
+}
+
+.stage[data-zoomed='true']:active {
+    cursor: grabbing;
 }
 
 .stageImg {
