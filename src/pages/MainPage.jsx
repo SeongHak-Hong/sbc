@@ -277,7 +277,8 @@ const MainPage = () => {
   useEffect(() => {
     const worships = [
       { days: [0], time: '07:00', name: '주일 1부 예배', place: '소예배실', dayLabel: '일요일, 소예배실', timeLabel: '오전 7:00' },
-      { days: [0], time: '11:00', name: '주일 2부 예배', place: '대예배실', dayLabel: '일요일, 대예배실', timeLabel: '오전 11:00' },
+      { days: [0], time: '09:00', name: '주일 2부 예배', place: '대예배실', dayLabel: '일요일, 대예배실', timeLabel: '오전 9:00' },
+      { days: [0], time: '11:00', name: '주일 3부 예배', place: '대예배실', dayLabel: '일요일, 대예배실', timeLabel: '오전 11:00' },
       { days: [0], time: '14:00', name: '주일 오후 예배', place: '대예배실', dayLabel: '일요일, 대예배실', timeLabel: '오후 2:00' },
       { days: [3], time: '19:00', name: '수요 예배', place: '대예배실', dayLabel: '수요일, 대예배실', timeLabel: '오후 7:00' },
       { days: [5], time: '21:00', name: '금요 기도회', place: '소예배실', dayLabel: '금요일, 소예배실', timeLabel: '오후 9:00' },
@@ -478,20 +479,25 @@ const MainPage = () => {
               </li>
               <li className={liveWorship.nextIndex === 1 ? styles.isNext : ''}>
                 <span className={styles.wkN}>주일 2부 예배</span>
-                <span className={styles.wkT}>오전 11:00</span>
+                <span className={styles.wkT}>오전 9:00</span>
                 <span className={styles.wkP}>일요일, 대예배실</span>
               </li>
               <li className={liveWorship.nextIndex === 2 ? styles.isNext : ''}>
+                <span className={styles.wkN}>주일 3부 예배</span>
+                <span className={styles.wkT}>오전 11:00</span>
+                <span className={styles.wkP}>일요일, 대예배실</span>
+              </li>
+              <li className={liveWorship.nextIndex === 3 ? styles.isNext : ''}>
                 <span className={styles.wkN}>주일 오후 예배</span>
                 <span className={styles.wkT}>오후 2:00</span>
                 <span className={styles.wkP}>일요일, 대예배실</span>
               </li>
-              <li className={liveWorship.nextIndex === 3 ? styles.isNext : ''}>
+              <li className={liveWorship.nextIndex === 4 ? styles.isNext : ''}>
                 <span className={styles.wkN}>수요 예배</span>
                 <span className={styles.wkT}>오후 7:00</span>
                 <span className={styles.wkP}>수요일, 대예배실</span>
               </li>
-              <li className={liveWorship.nextIndex === 4 ? styles.isNext : ''}>
+              <li className={liveWorship.nextIndex === 5 ? styles.isNext : ''}>
                 <span className={styles.wkN}>금요 기도회</span>
                 <span className={styles.wkT}>오후 9:00</span>
                 <span className={styles.wkP}>금요일, 소예배실</span>

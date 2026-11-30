@@ -122,7 +122,8 @@ const worshipGroups = [
         label: '모두의 예배',
         items: [
             { id: 'sun1', name: '주일 1부 예배', day: '일요일', time: '오전 7:00', location: '소예배실', days: [0], at: '07:00' },
-            { id: 'sun2', name: '주일 2부 예배', day: '일요일', time: '오전 11:00', location: '대예배실', days: [0], at: '11:00' },
+            { id: 'sun2', name: '주일 2부 예배', day: '일요일', time: '오전 9:00', location: '대예배실', days: [0], at: '09:00' },
+            { id: 'sun3', name: '주일 3부 예배', day: '일요일', time: '오전 11:00', location: '대예배실', days: [0], at: '11:00' },
             { id: 'sunpm', name: '주일 오후 예배', day: '일요일', time: '오후 2:00', location: '대예배실', days: [0], at: '14:00' },
             { id: 'dawn', name: '새벽 기도회', day: '월~금', time: '새벽 5:00', location: '소예배실', days: [1, 2, 3, 4, 5], at: '05:00', skipNext: true },
             { id: 'intercession', name: '중보 기도회', day: '화요일', time: '오전 10:30', location: '소예배실', days: [2], at: '10:30' },
@@ -201,7 +202,7 @@ const tabAlias = { shuttle: 'directions', parking: 'directions' };
 // 차량운행 예배 버튼에 쓰는 짧은 이름 (shuttleData의 id 기준)
 const shuttleLabels = {
     dawn: '새벽예배',
-    sunday2: '주일 2부',
+    sunday2: '주일 3부', // id는 예전 링크(?s=sunday2) 때문에 그대로 둔다
     sundayAfternoon: '주일 오후',
     nextgen: '교회학교',
     wednesday: '수요예배',

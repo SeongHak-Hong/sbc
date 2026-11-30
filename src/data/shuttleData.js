@@ -28,7 +28,7 @@ export const shuttleSchedules = [
     },
     {
         id: 'sunday2',
-        name: '주일2부예배',
+        name: '주일3부예배',
         routes: [
             { id: 'sun2-1', area: '중리동 방향', ...AREA_COORDS['중리동 방향'], carNum: '6937', time: '09:20~09:40', driver: '배정관' },
             { id: 'sun2-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '3522', time: '09:20~09:40', driver: '박희우' },
