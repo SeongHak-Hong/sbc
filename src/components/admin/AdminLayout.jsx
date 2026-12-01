@@ -81,6 +81,7 @@ const AdminLayout = () => {
                         <span className="material-symbols-outlined" translate="no">event</span>
                         교회 일정 관리
                     </NavLink>
+                    <div className={styles.tipAnchor}>
                     <NavLink to="/manager-lounge/posts" className={({ isActive }) => isActive ? `${styles.navItem} ${styles.active}` : styles.navItem}>
                         <span className="material-symbols-outlined" translate="no">forum</span>
                         나눔터 (소식/주보)
@@ -91,6 +92,7 @@ const AdminLayout = () => {
                             <button type="button" onClick={closeTip}>알겠어요</button>
                         </div>
                     )}
+                    </div>
                     <NavLink 
                         to="/manager-lounge/members-news"
                         className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
