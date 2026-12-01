@@ -114,15 +114,6 @@ const AdminLayout = () => {
                         <span className="material-symbols-outlined" translate="no">bug_report</span>
                         개발/수정 요청
                     </NavLink>
-                    {auth.currentUser?.email === 'ing6023@gmail.com' && (
-                        <NavLink 
-                            to="/manager-lounge/migration"
-                            className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ''}`}
-                        >
-                            <span className="material-symbols-outlined" translate="no">upload_file</span>
-                            데이터 마이그레이션
-                        </NavLink>
-                    )}
                 </nav>
                 <div className={styles.sidebarFooter}>
                     <button onClick={handleLogout} className={styles.logoutBtn}>로그아웃</button>
