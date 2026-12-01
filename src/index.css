@@ -270,6 +270,25 @@
   --radius-pill: 28px;
 }
 
+/* 관리자 라운지: 관리자 화면에 이미 쓰는 회색 단계와 방문 통계 차트 색
+   차트 1·2·3 은 dataviz 검사기로 흰 바탕 기준 통과. 3(초록빛)은 3:1 아래라 옆에 글자를 꼭 붙인다 */
+:root {
+  --admin-ink: #1F2937;
+  --admin-ink-2: #4B5563;
+  --admin-muted: #6B7280;
+  --admin-plane: #F9FAFB;
+  --admin-hair: #F3F4F6;
+  --admin-chip: #EEF0F3;
+  --admin-axis: #D1D5DB;
+  --admin-up: #006300;
+  --admin-tip: #111827;
+  --admin-tip-sub: #D1D5DB;
+  --admin-chart-1: #3B82F6;
+  --admin-chart-1-hot: #1D4ED8;
+  --admin-chart-2: #EB6834;
+  --admin-chart-3: #1BAF7A;
+}
+
 @media (max-width: 767px) {
   :root {
     --home-section-gap: 40px;

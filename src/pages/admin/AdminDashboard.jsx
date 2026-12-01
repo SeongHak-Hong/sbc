@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import seedDataToFirestore from '../../utils/seedData';
 import { auth } from '../../firebase';
+import VisitStatsCard from '../../components/admin/VisitStatsCard';
 
 const AdminDashboard = () => {
     const handleSeedData = async () => {
@@ -54,14 +55,18 @@ const AdminDashboard = () => {
                     boxShadow: '0 10px 25px -5px rgba(59, 130, 246, 0.5)'
                 }}
             >
-                <h1 style={{ fontSize: '32px',  marginBottom: '12px'}}>
+                {/* 전역 h1 색(index.css)이 상자의 흰색을 덮지 않도록 물려받게 한다 */}
+                <h1 style={{ fontSize: '32px', marginBottom: '12px', color: 'inherit' }}>
                     환영합니다, 관리자님! 👋
                 </h1>
-                <p style={{ fontSize: '16px', color: '#DBEAFE', opacity: 0.9,  maxWidth: '600px' }}>
+                <p style={{ fontSize: '16px', color: '#DBEAFE', opacity: 0.9, maxWidth: '600px', margin: 0 }}>
                     신탄진침례교회 웹사이트의 모든 콘텐츠를 관리할 수 있는 통합 대시보드입니다.<br/>
                     원하시는 메뉴를 선택하여 데이터를 간편하게 수정하고 업데이트하세요.
                 </p>
             </motion.div>
+
+            {/* 홈페이지 소식 (방문 통계) */}
+            <VisitStatsCard />
 
             {/* Quick Links Grid */}
             <motion.div 

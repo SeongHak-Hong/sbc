@@ -31,6 +31,8 @@
 .logo h2 {
     font-size: 20px;
     margin: 0;
+    /* 전역 h2 색(index.css)이 어두운 메뉴 바탕에서 검게 보이지 않도록 */
+    color: var(--color-white);
 }
 
 .nav {
