@@ -23,7 +23,7 @@ export const shuttleSchedules = [
         name: '새벽예배',
         routes: [
             { id: 'dawn-1', area: '중리동 방향', ...AREA_COORDS['중리동 방향'], carNum: '6937', time: '04:00~05:00', driver: '김정현' },
-            { id: 'dawn-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '4922', time: '04:00~05:00', driver: '김윤섭' }
+            { id: 'dawn-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '4993', time: '04:00~05:00', driver: '김윤섭' }
         ]
     },
     {
@@ -42,7 +42,7 @@ export const shuttleSchedules = [
         name: '주일오후예배',
         routes: [
             { id: 'sunAft-1', area: '중리동 방향', ...AREA_COORDS['중리동 방향'], carNum: '3522', time: '15:00~16:30', driver: '허은준' },
-            { id: 'sunAft-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '4922', time: '15:00~16:30', driver: '김윤섭' },
+            { id: 'sunAft-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '4993', time: '15:00~16:30', driver: '김윤섭' },
             { id: 'sunAft-3', area: '갈마동 방향', ...AREA_COORDS['갈마동 방향'], carNum: '6937', time: '15:00~16:30', driver: '이병구' }
         ]
     },
