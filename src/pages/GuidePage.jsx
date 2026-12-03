@@ -203,12 +203,13 @@ const tabAlias = { shuttle: 'directions', parking: 'directions' };
 // 차량운행 예배 버튼에 쓰는 짧은 이름 (shuttleData의 id 기준)
 const shuttleLabels = {
     dawn: '새벽예배',
-    sunday2: '주일 3부', // id는 예전 링크(?s=sunday2) 때문에 그대로 둔다
+    sunday2: '주일 3부·교회학교', // id는 예전 링크(?s=sunday2) 때문에 그대로 둔다
     sundayAfternoon: '주일 오후',
-    nextgen: '교회학교',
     wednesday: '수요예배',
 };
 const defaultShuttleId = 'dawn';
+// 예전 교회학교 차 링크(?s=nextgen)는 합쳐진 주일 3부·교회학교로 보낸다
+const shuttleAlias = { nextgen: 'sunday2' };
 
 // '09:20~09:40' → '오전 9:20~9:40 사이에 동네를 돌아요' (그 시간 동안 교회 차가 동네를 돈다)
 // 오전·오후가 같으면 뒤쪽은 숫자만 쓴다. '09:30'처럼 하나면 첫 타는 곳에 오는 시간 → '오전 9:30부터 동네를 돌아요'
@@ -788,7 +789,8 @@ const GuidePage = () => {
     const [searchParams, setSearchParams] = useSearchParams();
     const tabParam = searchParams.get('tab');
     const worshipGroup = worshipGroups.find((g) => g.id === searchParams.get('g')) ?? worshipGroups[0];
-    const selectedShuttle = shuttleSchedules.find((s) => s.id === searchParams.get('s'))
+    const shuttleParam = searchParams.get('s');
+    const selectedShuttle = shuttleSchedules.find((s) => s.id === (shuttleAlias[shuttleParam] ?? shuttleParam))
         ?? shuttleSchedules.find((s) => s.id === defaultShuttleId)
         ?? shuttleSchedules[0];
     const floorParam = searchParams.get('floor');
