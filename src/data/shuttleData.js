@@ -29,11 +29,12 @@ export const shuttleSchedules = [
     {
         id: 'sunday2',
         name: '주일3부예배',
+        // time이 하나면 첫 타는 곳에 차가 오는 시간 (2026년 12월에 받은 운행표 기준)
         routes: [
-            { id: 'sun2-1', area: '중리동 방향', ...AREA_COORDS['중리동 방향'], carNum: '6937', time: '09:20~09:40', driver: '배정관' },
-            { id: 'sun2-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '3522', time: '09:20~09:40', driver: '박희우' },
-            { id: 'sun2-3', area: '갈마동 방향', ...AREA_COORDS['갈마동 방향'], carNum: '6709', time: '09:20~09:40', driver: '허은준' },
-            { id: 'sun2-4', area: '신탄진 교회 주변', ...AREA_COORDS['신탄진 교회 주변'], carNum: '4922', time: '09:20~09:40', driver: '안중열' }
+            { id: 'sun2-1', area: '중리동 방향', ...AREA_COORDS['중리동 방향'], carNum: '6937', time: '09:40', driver: '배정관' },
+            { id: 'sun2-2', area: '송강동 방향', ...AREA_COORDS['송강동 방향'], carNum: '3522', time: '09:50', driver: '박희우' },
+            { id: 'sun2-3', area: '갈마동 방향', ...AREA_COORDS['갈마동 방향'], carNum: '6709', time: '09:30', driver: '허은준' },
+            { id: 'sun2-4', area: '신탄진·송강동 방향', ...AREA_COORDS['신탄진 교회 주변'], carNum: '4993', time: '09:40', driver: '안중열' }
         ]
     },
     {

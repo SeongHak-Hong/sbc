@@ -211,13 +211,14 @@ const shuttleLabels = {
 const defaultShuttleId = 'dawn';
 
 // '09:20~09:40' → '오전 9:20~9:40 사이에 동네를 돌아요' (그 시간 동안 교회 차가 동네를 돈다)
-// 오전·오후가 같으면 뒤쪽은 숫자만 쓴다
+// 오전·오후가 같으면 뒤쪽은 숫자만 쓴다. '09:30'처럼 하나면 첫 타는 곳에 오는 시간 → '오전 9:30부터 동네를 돌아요'
 const toClock = (t) => {
     const [h, m] = t.split(':').map(Number);
     return { part: h < 12 ? '오전' : '오후', clock: `${h > 12 ? h - 12 : h}:${String(m).padStart(2, '0')}` };
 };
 const formatRange = (time) => {
     const [from, to] = time.split('~').map(toClock);
+    if (!to) return `${from.part} ${from.clock}부터 동네를 돌아요`;
     const end = from.part === to.part ? to.clock : `${to.part} ${to.clock}`;
     return `${from.part} ${from.clock}~${end} 사이에 동네를 돌아요`;
 };
