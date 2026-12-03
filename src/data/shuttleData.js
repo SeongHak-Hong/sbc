@@ -27,7 +27,7 @@ export const shuttleSchedules = [
     },
     {
         id: 'sunday2',
-        name: '주일3부예배·교회학교', // 교회학교도 이 차를 함께 탄다
+        name: '주일3부예배·다음세대', // 다음세대도 이 차를 함께 탄다
         // time이 하나면 첫 타는 곳에 차가 오는 시간 (2026년 12월에 받은 운행표 기준)
         routes: [
             { id: 'sun2-1', area: '중리동 방향', ...AREA_COORDS['중리동 방향'], carNum: '6937', time: '09:40', driver: '배정관' },

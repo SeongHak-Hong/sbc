@@ -203,12 +203,12 @@ const tabAlias = { shuttle: 'directions', parking: 'directions' };
 // 차량운행 예배 버튼에 쓰는 짧은 이름 (shuttleData의 id 기준)
 const shuttleLabels = {
     dawn: '새벽예배',
-    sunday2: '주일 3부·교회학교', // id는 예전 링크(?s=sunday2) 때문에 그대로 둔다
+    sunday2: '주일 3부·다음세대', // id는 예전 링크(?s=sunday2) 때문에 그대로 둔다
     sundayAfternoon: '주일 오후',
     wednesday: '수요예배',
 };
 const defaultShuttleId = 'dawn';
-// 예전 교회학교 차 링크(?s=nextgen)는 합쳐진 주일 3부·교회학교로 보낸다
+// 예전 다음세대 차 링크(?s=nextgen)는 합쳐진 주일 3부·다음세대로 보낸다
 const shuttleAlias = { nextgen: 'sunday2' };
 
 // '09:20~09:40' → '오전 9:20~9:40 사이에 동네를 돌아요' (그 시간 동안 교회 차가 동네를 돈다)
