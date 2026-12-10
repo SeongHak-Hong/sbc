@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { Suspense, lazy, useEffect } from 'react';
 import { BrowserRouter as Router, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
 import Header from './components/Header';
@@ -19,6 +19,10 @@ import NewsPage from './pages/NewsPage';
 import PostDetailPage from './pages/PostDetailPage';
 import MediaPage from './pages/MediaPage';
 import ScrollToTop from './components/ScrollToTop';
+
+// 중보기도 '기도 정원'(/prayer): 서버 함수(/api/prayer)를 만들기 전까지 개발 화면(npm run dev)에서만 연다.
+// 배포용 빌드에서는 이 줄이 null이 되어 페이지 코드가 아예 들어가지 않는다
+const PrayerPage = import.meta.env.DEV ? lazy(() => import('./pages/PrayerPage')) : null;
 
 // Admin Imports
 import AdminLayout from './components/admin/AdminLayout';
@@ -119,6 +123,7 @@ const PAGE_TITLES = {
   '/news': '소식 · 주보',
   '/events': '교회 일정',
   '/photos': '갤러리',
+  ...(import.meta.env.DEV ? { '/prayer': '중보기도' } : {}),
 };
 
 // 리뉴얼 전 주소 → 새 주소 (예전 링크·검색 결과로 들어와도 맞는 페이지로)
@@ -191,6 +196,9 @@ function AppRoutes() {
             {/* 부서 소개: 네 부서를 한 페이지로 */}
             <Route path="/nextgen/depts" element={<NextGenDeptPage />} />
             <Route path="/groups" element={<CommunityPage />} />
+            {PrayerPage && (
+              <Route path="/prayer" element={<Suspense fallback={null}><PrayerPage /></Suspense>} />
+            )}
             <Route path="/events" element={<EventsPage />} />
             <Route path="/outreach" element={<OutreachPage />} />
             <Route path="/media" element={<MediaPage />} />

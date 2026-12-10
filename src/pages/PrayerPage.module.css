@@ -1,0 +1,471 @@
+/* 중보기도 '기도 정원' (/prayer). 시안 prototypes/prayer-options A안 (2026-12-10 결정).
+   서브페이지 기준(/guide)을 따른다: 글자·여백은 index.css 토큰 (--t-*, --title-top, --pad-sec, --space-head, --wrap, --gutter).
+   시트(팝업) 안 화면 · 버튼 · 알림 모양은 components/prayer/PrayerUI.module.css 에 있다.
+   전역 p · h2 · h3 · button 모양이 따라오지 않게, 글자 칸마다 여백·크기를 네 방향 모두 적는다. */
+
+.page {
+    --color-text-strong: #1d1d1f; /* Apple Ink (교회 안내와 같이) */
+    --color-text-primary: #1d1d1f;
+    position: relative;
+    min-height: 100vh;
+    isolation: isolate; /* 첫 화면 그라디언트가 흰 바탕 위 · 내용 아래에 깔리게 */
+    background-color: var(--color-white);
+    color: var(--color-text-primary);
+    font-size: var(--t-body);
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+}
+
+.wrap {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: 0 var(--gutter);
+    box-sizing: border-box;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- ① 첫 화면 ---------- */
+.hero {
+    position: relative;
+    padding: var(--title-top) 0 var(--space-head);
+    text-align: center;
+}
+
+.heroTitle {
+    margin: 0;
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--color-text-strong);
+    text-wrap: balance;
+}
+
+.heroLead {
+    max-width: 30em;
+    margin: 20px auto 0;
+    font-size: var(--t-lead);
+    line-height: 1.7;
+    color: var(--color-text-meta);
+    text-wrap: pretty;
+}
+
+.heroActions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 32px;
+}
+
+/* ---------- ② 오늘 물 준 화분 ---------- */
+.gardenSec {
+    padding: 0 0 var(--space-head);
+}
+
+.todayWrap {
+    margin: 0 0 16px;
+}
+
+.today {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 12px;
+    font-size: var(--t-lead);
+    font-weight: 500;
+    line-height: 1.5;
+    color: var(--color-text-strong);
+}
+
+.slots {
+    display: flex;
+    gap: 6px;
+}
+
+.slot {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background-color: var(--color-surface-band);
+    color: var(--color-white);
+    transition: background-color 0.24s ease;
+}
+
+.slot svg {
+    width: 16px;
+    height: 16px;
+    opacity: 0;
+    transform: scale(0.9);
+    transition: opacity 0.24s var(--ease-smooth), transform 0.24s var(--ease-smooth);
+}
+
+.slotOn {
+    background-color: #6fb3e6; /* 그림 속 물방울과 같은 하늘색 */
+}
+
+.slotOn svg {
+    opacity: 1;
+    transform: none;
+}
+
+/* 세 화분을 채우면 한 줄 인사. 비어 있을 때는 높이 0 (알림 칸은 늘 있어야 읽어 준다) */
+.todayMsg {
+    margin: 0;
+    font-size: var(--t-body);
+    line-height: 1.6;
+    color: var(--color-text-meta);
+}
+
+.todayMsg:not(:empty) {
+    margin-top: 6px;
+}
+
+/* ---------- ③ 정원 (하늘빛 큰 판 + 줄마다 나무 선반) ---------- */
+.scene {
+    position: relative;
+    padding: 24px 12px 28px;
+    border-radius: 28px;
+    background-color: var(--color-surface-sky);
+}
+
+.scene:focus {
+    outline: none;
+}
+
+.hint {
+    margin: 0 6px 18px;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--color-text-meta);
+}
+
+.garden {
+    display: grid;
+    gap: 28px;
+}
+
+.bed {
+    --art-w: 120px;
+    --art-h: 132px;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(var(--cols, 2), minmax(0, 1fr));
+    gap: 10px;
+}
+
+/* 화분이 올라앉는 선반: 화분 바닥 높이에 줄마다 하나 */
+.bed::before {
+    content: '';
+    position: absolute;
+    left: -4px;
+    right: -4px;
+    top: calc(var(--art-h) * 0.94);
+    height: 14px;
+    border-radius: 7px;
+    background: linear-gradient(#ecc9a1, #d9ad7f);
+}
+
+.plant {
+    composes: btnReset from '../components/prayer/PrayerUI.module.css';
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 0;
+    border-radius: 20px;
+    transition: transform 0.2s ease;
+}
+
+.pot {
+    display: flex;
+    justify-content: center;
+}
+
+.plantArt {
+    position: relative;
+    z-index: 1;
+    display: block;
+    flex: none;
+    width: var(--art-w);
+    height: var(--art-h);
+    transform-origin: 50% 100%;
+}
+
+/* 이름표: 선반에 꽂은 흰 팻말 */
+.tag {
+    position: relative;
+    z-index: 1;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 16px;
+    padding: 10px 12px 12px;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    text-align: left;
+}
+
+.tag::before {
+    content: '';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    width: 4px;
+    height: 12px;
+    margin-left: -2px;
+    border-radius: 2px;
+    background-color: #d3a676;
+}
+
+.tagTitle {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    font-size: var(--t-row);
+    font-weight: 500;
+    line-height: 1.45;
+    color: var(--color-text-strong);
+}
+
+.tagMeta {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--t-body);
+    line-height: 1.45;
+    color: var(--color-text-meta);
+}
+
+.plant:active {
+    transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .plant:hover {
+        transform: translateY(-2px);
+    }
+
+    .plant:active {
+        transform: scale(0.98);
+    }
+}
+
+.plant:focus-visible {
+    outline: 2px solid var(--color-accent-sky);
+    outline-offset: 4px;
+}
+
+.bedTitle {
+    margin: 44px 6px 18px;
+    font-size: var(--t-sub);
+    font-weight: 500;
+    line-height: 1.35;
+    letter-spacing: -0.03em;
+    color: var(--color-text-strong);
+}
+
+/* 불러오는 중 · 빈 정원 · 못 불러옴 */
+.sceneState {
+    display: grid;
+    justify-items: center;
+    gap: 10px;
+    padding: 4px 0;
+    text-align: center;
+}
+
+.sceneState .bed {
+    width: 100%;
+    margin-bottom: 18px;
+}
+
+.stateTitle {
+    margin: 0;
+    font-size: var(--t-sub);
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.03em;
+    color: var(--color-text-strong);
+}
+
+.stateText {
+    max-width: 28em;
+    margin: 0 0 8px;
+    font-size: var(--t-lead);
+    line-height: 1.6;
+    color: var(--color-text-primary);
+}
+
+/* ---------- ④ 화요 중보기도회 · 말씀 ---------- */
+.after {
+    padding: var(--space-head) 0 var(--pad-sec);
+}
+
+.afterInner {
+    display: grid;
+    gap: 40px;
+    max-width: 760px;
+    margin: 0 auto;
+}
+
+.tuesday {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 22px 24px;
+    border-radius: 24px;
+    background-color: var(--color-surface-band);
+}
+
+.tuesday svg {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    margin-top: 1px;
+}
+
+.tuesday p {
+    margin: 0;
+    font-size: var(--t-lead);
+    line-height: 1.6;
+    color: var(--color-text-primary);
+}
+
+/* 말씀: 배경 없이 왼쪽 2px 하늘색 선 (메인 VerseCard와 같은 모양) */
+.verse {
+    margin: 0;
+    padding: 2px 0 2px 18px;
+    border-left: 2px solid var(--color-accent-sky);
+}
+
+.verse p {
+    margin: 0 0 6px;
+    font-size: var(--t-row);
+    line-height: 1.7;
+    color: var(--color-slate-700);
+}
+
+.verse cite {
+    font-size: var(--t-body);
+    font-style: normal;
+    line-height: 1.5;
+    color: var(--color-text-meta);
+}
+
+/* ---------- 아래 버튼 줄: 첫 화면 버튼이 지나가면 올라오고, 페이지 끝(푸터)에서는 내려간다 ---------- */
+.dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 950; /* Header(999) 아래, 시트(2000) 아래 */
+    display: flex;
+    gap: 8px;
+    padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
+    background-color: rgba(255, 255, 255, 0.86);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(100%);
+    transition:
+        transform 0.3s var(--ease-smooth),
+        opacity 0.3s var(--ease-smooth),
+        visibility 0s linear 0.3s;
+}
+
+.dock > :last-child {
+    flex: 1;
+}
+
+.dockOn {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+    transition-delay: 0s;
+}
+
+/* 데스크톱: 화면 아래 가운데 떠 있는 알약 */
+@media (min-width: 768px) {
+    .scene {
+        padding: 32px 40px 40px;
+    }
+
+    .hint {
+        margin: 0 0 22px;
+    }
+
+    .bed {
+        --art-w: 136px;
+        --art-h: 150px;
+        gap: 16px;
+    }
+
+    .bedTitle {
+        margin: 52px 0 20px;
+    }
+
+    .dock {
+        left: 50%;
+        right: auto;
+        bottom: 24px;
+        width: max-content;
+        padding: 8px;
+        border-radius: 999px;
+        transform: translate(-50%, calc(100% + 24px));
+    }
+
+    .dock > :last-child {
+        flex: none;
+    }
+
+    .dockOn {
+        transform: translate(-50%, 0);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .dock {
+        background-color: var(--color-white);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* 움직임 줄이기: 미끄러지지 않고 나타나기만 */
+@media (prefers-reduced-motion: reduce) {
+    .plant:active,
+    .plant:hover {
+        transform: none;
+    }
+
+    .slot svg {
+        transform: none;
+    }
+
+    .dock,
+    .dockOn {
+        transform: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+    .dock,
+    .dockOn {
+        transform: translate(-50%, 0);
+    }
+}

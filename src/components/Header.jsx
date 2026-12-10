@@ -51,7 +51,9 @@ const Header = () => {
             subLabel: "공동체 살펴보기",
             links: [
                 { text: "새가족", path: "/newcomer" },
-                { text: "구역 안내", path: "/groups" }
+                { text: "구역 안내", path: "/groups" },
+                // 중보기도: 서버 함수가 생기기 전까지 개발 화면에서만
+                ...(import.meta.env.DEV ? [{ text: "중보기도", path: "/prayer" }] : []),
             ]
         },
         {

@@ -1,0 +1,273 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { useReducedMotion } from 'framer-motion';
+import { CHURCH_TEL, CRISIS, CRISIS_TEL, DEFAULT_PERIOD, LIMITS, PERIODS } from '../../content/prayer';
+import { toneOf } from '../../lib/prayers';
+import { CheckIcon, Plant } from './PrayerArt';
+import ui from './PrayerUI.module.css';
+
+// 기도 부탁하기 · 기도 고치기 · 보낸 뒤 화면 (시트 안).
+// 고르는 칸은 진짜 radio · checkbox (키보드 화살표·화면 낭독기 그대로), 모양만 알약·카드로 그린다.
+// 연락처는 받지 않는다. 이름은 '이름 보이기'를 고른 분이 적은 글자만 보인다.
+const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
+
+const VIS_OPTIONS = [
+    { id: 'public', title: '교회 식구들과 함께', text: '이 페이지에 올라가요. 홈페이지는 누구나 볼 수 있어요.' },
+    { id: 'team', title: '중보기도팀에게만', text: '홈페이지에는 올리지 않고, 중보기도팀만 읽고 기도해요.' },
+];
+
+const CrisisBox = () => (
+    <div className={ui.crisis}>
+        <p>많이 힘드시죠. 혼자 견디지 않으셔도 돼요. 지금 바로 이야기 나눌 수 있는 곳이 있어요.</p>
+        <div className={ui.actions}>
+            <a className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} href={CRISIS_TEL.href}>{CRISIS_TEL.label}</a>
+            <a className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} href={CHURCH_TEL.href}>교회에 전화하기</a>
+        </div>
+    </div>
+);
+
+const TextField = ({ label, value, onChange, placeholder }) => {
+    const id = useId();
+    return (
+        <div className={ui.field}>
+            <label className={ui.label} htmlFor={id}>{label}</label>
+            <textarea
+                id={id}
+                className={ui.textarea}
+                maxLength={LIMITS.text}
+                value={value}
+                onChange={(e) => onChange(e.target.value)}
+                placeholder={placeholder}
+                aria-describedby={`${id}-help`}
+            />
+            <div className={ui.row} id={`${id}-help`}>
+                <span>다른 분을 위한 기도라면 그분 이름은 빼고 적어 주세요.</span>
+                <span className={ui.counter}>{value.length} / {LIMITS.text}</span>
+            </div>
+            <div aria-live="polite">{CRISIS.test(value) && <CrisisBox />}</div>
+        </div>
+    );
+};
+
+const NameField = ({ anon, name, onAnon, onName }) => {
+    const group = useId();
+    const inputRef = useRef(null);
+    const chosen = useRef(false);
+    useEffect(() => {
+        if (chosen.current && !anon) inputRef.current?.focus();
+    }, [anon]);
+    const pick = (next) => {
+        chosen.current = true;
+        onAnon(next);
+    };
+    return (
+        <fieldset className={ui.field}>
+            <legend className={ui.label}>이름은 어떻게 보일까요?</legend>
+            <div className={ui.seg}>
+                <label className={ui.segOption}>
+                    <input type="radio" className={ui.srInput} name={`${group}-anon`} checked={anon} onChange={() => pick(true)} />
+                    이름 없이
+                </label>
+                <label className={ui.segOption}>
+                    <input type="radio" className={ui.srInput} name={`${group}-anon`} checked={!anon} onChange={() => pick(false)} />
+                    이름 보이기
+                </label>
+            </div>
+            {!anon && (
+                <input
+                    ref={inputRef}
+                    className={ui.input}
+                    type="text"
+                    maxLength={LIMITS.name}
+                    value={name}
+                    onChange={(e) => onName(e.target.value)}
+                    placeholder="예: 홍길동 집사, 은혜 엄마"
+                    aria-label="보일 이름"
+                    autoComplete="off"
+                />
+            )}
+        </fieldset>
+    );
+};
+
+export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
+    const group = useId();
+    const [text, setText] = useState('');
+    const [vis, setVis] = useState('public');
+    const [anon, setAnon] = useState(true);
+    const [name, setName] = useState('');
+    const [period, setPeriod] = useState(DEFAULT_PERIOD);
+    const [consent, setConsent] = useState(false);
+    const [website, setWebsite] = useState('');
+    const isPublic = vis === 'public';
+    const textOk = text.trim().length >= 2;
+    const valid = textOk && (!isPublic || consent);
+
+    const submit = (e) => {
+        e.preventDefault();
+        if (!valid || busy) return;
+        onSubmit({
+            text: text.trim(),
+            vis,
+            name: isPublic && !anon ? name.trim() : '',
+            period,
+            consent: isPublic ? consent : false,
+            website,
+        });
+    };
+
+    return (
+        <form className={ui.body} onSubmit={submit} noValidate>
+            <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>기도 부탁하기</h2>
+            <p className={ui.lead}>적어 주신 기도 제목은 중보기도팀이 먼저 읽고 함께 기도해요.</p>
+
+            <TextField
+                label="어떤 기도가 필요하세요?"
+                value={text}
+                onChange={setText}
+                placeholder="예: 다음 주 어머니 수술이 잘 끝나도록 기도해 주세요."
+            />
+
+            <fieldset className={ui.field}>
+                <legend className={ui.label}>누구와 함께 기도할까요?</legend>
+                {VIS_OPTIONS.map((option) => (
+                    <label key={option.id} className={ui.choice}>
+                        <input
+                            type="radio"
+                            className={ui.srInput}
+                            name={`${group}-vis`}
+                            checked={vis === option.id}
+                            onChange={() => setVis(option.id)}
+                        />
+                        <span className={ui.choiceMark} aria-hidden="true" />
+                        <span className={ui.choiceTitle}>{option.title}</span>
+                        <span className={ui.choiceText}>{option.text}</span>
+                    </label>
+                ))}
+            </fieldset>
+
+            {isPublic && <NameField anon={anon} name={name} onAnon={setAnon} onName={setName} />}
+
+            <fieldset className={ui.field}>
+                <legend className={ui.label}>얼마 동안 기도할까요?</legend>
+                <div className={ui.periods}>
+                    {PERIODS.map((option) => (
+                        <label key={option.id} className={ui.segOption}>
+                            <input
+                                type="radio"
+                                className={ui.srInput}
+                                name={`${group}-period`}
+                                checked={period === option.id}
+                                onChange={() => setPeriod(option.id)}
+                            />
+                            {option.label}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+
+            {isPublic && (
+                <div className={ui.field}>
+                    <label className={ui.consent}>
+                        <input type="checkbox" className={ui.srInput} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
+                        <span className={ui.consentBox} aria-hidden="true"><CheckIcon /></span>
+                        <span>
+                            <span className={ui.consentTitle}>홈페이지에 올리는 데 동의해요</span>
+                            <span className={ui.consentText}>누구나 볼 수 있어요. ‘내 기도’에서 언제든 내릴 수 있어요.</span>
+                        </span>
+                    </label>
+                </div>
+            )}
+
+            {/* 사람에게는 보이지 않는 칸: 자동으로 채워지면 서버가 조용히 버린다 */}
+            <input
+                className={ui.honeypot}
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                value={website}
+                onChange={(e) => setWebsite(e.target.value)}
+            />
+
+            <button type="submit" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} disabled={!valid || Boolean(busy)}>
+                {busy ? '보내는 중…' : '기도 부탁 보내기'}
+            </button>
+            {textOk && isPublic && !consent && (
+                <p className={ui.foot}>홈페이지에 올리는 데 동의해 주시면 보낼 수 있어요.</p>
+            )}
+            <p className={ui.foot}>연락처는 받지 않아요. 이 기기의 ‘내 기도’에서 다시 볼 수 있어요.</p>
+        </form>
+    );
+};
+
+// 고치기: 글과 이름만 고친다 (공개 범위·기간은 그대로, 기간은 '2주 더 부탁하기'로)
+export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
+    const isPublic = item.vis !== 'team';
+    const [text, setText] = useState(item.text || '');
+    const [anon, setAnon] = useState(!item.name);
+    const [name, setName] = useState(item.name || '');
+    const valid = text.trim().length >= 2;
+
+    const submit = (e) => {
+        e.preventDefault();
+        if (!valid || busy) return;
+        onSubmit({ text: text.trim(), name: isPublic && !anon ? name.trim() : '' });
+    };
+
+    return (
+        <form className={ui.body} onSubmit={submit} noValidate>
+            <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>기도 고치기</h2>
+            <p className={ui.lead}>
+                {isPublic && item.status !== 'pending'
+                    ? '고친 글은 중보기도팀이 한 번 더 읽어 본 뒤 정원에 보여요.'
+                    : '고친 글은 중보기도팀에게 바로 전해져요.'}
+            </p>
+            <TextField label="기도 제목" value={text} onChange={setText} />
+            {isPublic && <NameField anon={anon} name={name} onAnon={setAnon} onName={setName} />}
+            <div className={ui.actions}>
+                <button type="submit" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} disabled={!valid || Boolean(busy)}>
+                    {busy ? '보내는 중…' : '고친 내용 보내기'}
+                </button>
+                <button type="button" className={ui.btnText} onClick={onCancel}>고치지 않고 돌아가기</button>
+            </div>
+        </form>
+    );
+};
+
+// 보낸 뒤: 씨앗이 흙에 톡 떨어진다
+export const PrayerDone = ({ item, titleId, onClose, onKeySend }) => {
+    const reduce = useReducedMotion();
+    const plantRef = useRef(null);
+    const team = item.vis === 'team';
+
+    useEffect(() => {
+        if (reduce) return;
+        plantRef.current?.querySelector('[data-growth]')?.animate(
+            [{ transform: 'translateY(-34px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }],
+            { duration: 440, delay: 120, easing: EASE, fill: 'backwards' },
+        );
+    }, [reduce]);
+
+    return (
+        <>
+            <div className={ui.art}>
+                <Plant ref={plantRef} stage={0} tone={toneOf(item.id)} className={ui.plantBig} />
+            </div>
+            <div className={ui.body}>
+                <h2 id={titleId} className={ui.title}>{team ? '중보기도팀에게 전했어요' : '씨앗을 심었어요'}</h2>
+                <p className={ui.text}>
+                    {team
+                        ? '홈페이지에는 올라가지 않아요. 중보기도팀이 읽고, 화요일 중보기도회에서 함께 기도할게요.'
+                        : '중보기도팀이 읽어 보고 하루 안에 정원에 심어요. 화요일 중보기도회에서도 함께 기도할게요.'}
+                </p>
+                <div className={ui.actions}>
+                    <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={onClose}>확인</button>
+                    <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onKeySend}>
+                        PC·휴대폰 다른 기기에서도 보기
+                    </button>
+                </div>
+            </div>
+        </>
+    );
+};
