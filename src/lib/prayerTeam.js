@@ -1,0 +1,160 @@
+// 관리자 라운지 > 중보기도 (중보기도팀 화면, src/pages/admin/AdminPrayer.jsx) 가 쓰는 것.
+// 시안: prototypes/prayer-team-options C안 '화요 기도회 순서지'
+// - 서버: /api/prayer/team-<동작>. 관리자 로그인 표(Firebase ID 토큰)를 붙여 보내면
+//   서버(functions/api/prayer/[action].js)가 admins 목록에 있는 계정인지 확인한 뒤 prayerCore.js 규칙대로 바꾼다.
+// - 개발 화면(npm run dev)에서는 기도 정원처럼 예시 저장소(prayerSample.js)로 돌아간다 (로그인 확인 없이).
+import { auth } from '../firebase';
+import { ANSWERED_DAYS, addDays } from './prayerCore';
+import { PrayerError, formatDay, prayerRequest } from './prayers';
+
+const send = async (action, body = {}) => {
+    const user = auth?.currentUser;
+    if (!user) throw new PrayerError('login', '로그인이 풀렸어요. 다시 로그인해 주세요.');
+    let token;
+    try {
+        token = await user.getIdToken();
+    } catch {
+        throw new PrayerError('network', '인터넷 연결을 확인한 뒤 다시 해 주세요.');
+    }
+    return prayerRequest(`team-${action}`, body, { Authorization: `Bearer ${token}` });
+};
+
+// 돌려받는 기도 하나(prayerCore.js teamView): 기도 정원에 보이는 칸 + vis · pendingEdit · pendingNote · closedAt · createdMs
+//   · review(확인할 것이 있음) · crisis(많이 힘든 마음이 보이는 글). 부탁한 분의 열쇠는 오지 않는다.
+export const teamApi = {
+    list: () => send('list'), // { prayers, today }
+    approve: (id, title) => send('approve', { id, title }), // title 이 없으면 지금 제목 그대로
+    applyEdit: (id) => send('apply-edit', { id }),
+    dropEdit: (id) => send('drop-edit', { id }),
+    applyNote: (id) => send('apply-note', { id }),
+    dropNote: (id) => send('drop-note', { id }),
+    only: (id) => send('only', { id }),
+    edit: (id, fields) => send('edit', { id, ...fields }), // { text, name, title } 가운데 바꿀 것
+    close: (id) => send('close', { id }),
+    remove: (id) => send('delete', { id }),
+    prayed: (ids, date) => send('prayed', { ids, date }), // { prayers }
+    rekey: (id) => send('rekey', { id }), // { key, count }
+};
+
+/* ── 화요 중보기도회: 매주 화요일 오전 10시 30분 · 소예배실 (content/prayer.js 의 TUESDAY 와 같은 때 · 곳) ── */
+export const MEETING = { weekday: 2, time: '오전 10시 30분', place: '소예배실' };
+const WEEKDAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const weekdayOf = (iso) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
+};
+export const isMeetingDay = (iso) => weekdayOf(iso) === MEETING.weekday;
+// 함께 기도한 것을 남기는 기도회: 오늘이 화요일이면 오늘, 아니면 지난 화요일 (늦게 남겨도 그날로)
+export const recordMeeting = (today) => addDays(today, -((weekdayOf(today) - MEETING.weekday + 7) % 7));
+// 순서지 · 종이에 적는 기도회: 오늘이 화요일이면 오늘, 아니면 다음 화요일
+export const nextMeeting = (today) => addDays(today, (MEETING.weekday - weekdayOf(today) + 7) % 7);
+export const dayWithWeekday = (iso) => `${formatDay(iso)} ${WEEKDAYS[weekdayOf(iso)]}요일`;
+
+/* ── 날짜 · 시각 (교회 시간, 한국) ── */
+export const whenDay = (iso, today) => (iso === today ? '오늘' : formatDay(iso));
+const KST = 9 * 3600 * 1000;
+export const clockOf = (ms) => {
+    if (!ms) return '';
+    const d = new Date(ms + KST);
+    const h = d.getUTCHours();
+    const m = d.getUTCMinutes();
+    return `${h < 12 ? '오전' : '오후'} ${h % 12 || 12}시${m ? ` ${m}분` : ''}`;
+};
+
+/* ── 기도 하나를 읽는 말 ── */
+export const needsReview = (p) => p.status === 'pending' || Boolean(p.pendingEdit) || Boolean(p.pendingNote);
+export const reviewKind = (p) => (p.status === 'pending' ? 'new' : p.pendingEdit ? 'edit' : 'note');
+const KIND_ORDER = { new: 0, edit: 1, note: 2 };
+// 많이 힘든 마음이 담긴 글을 가장 먼저, 그다음 새로 온 기도 · 고친 글 · 감사 한 줄
+export const reviewQueue = (prayers) => prayers
+    .filter(needsReview)
+    .sort((a, b) => Number(b.crisis) - Number(a.crisis) || KIND_ORDER[reviewKind(a)] - KIND_ORDER[reviewKind(b)]);
+// '나중에 보기'를 누른 기도는 차례 맨 뒤로 (목사님 답을 기다릴 때)
+export const orderQueue = (queue, later) => [
+    ...queue.filter((p) => !later.includes(p.id)),
+    ...later.map((id) => queue.find((p) => p.id === id)).filter(Boolean),
+];
+
+export const isLive = (p, today) => p.status === 'open' && p.until >= today; // 기간 안에서 기도 중
+export const who = (p) => (p.vis === 'team' ? '중보기도팀만' : p.name || '이름 없이');
+
+// 화요 기도회 순서지. fresh: 이 화면을 연 뒤로 '아직 함께 기도한 적 없던' 기도 (저장해도 자리가 바뀌지 않게)
+// 확인 전(pending) 기도는 넣지 않는다: 먼저 읽고 정원에 심거나 팀만 기도하기로 정한 뒤에 순서지와 종이에 들어간다
+export const meetingLists = (prayers, today, fresh) => {
+    const record = recordMeeting(today);
+    const since = addDays(today, -ANSWERED_DAYS);
+    const open = prayers.filter((p) => isLive(p, today));
+    return {
+        fresh: open.filter((p) => fresh.has(p.id)),
+        keep: open.filter((p) => !fresh.has(p.id)),
+        // 응답을 알려 온 뒤 아직 함께 감사 기도를 드리지 않은 기도
+        thanks: prayers.filter((p) => p.status === 'answered' && p.answeredAt >= since
+            && (!p.teamPrayedAt || p.teamPrayedAt <= p.answeredAt || p.teamPrayedAt === record)),
+    };
+};
+// 그 기도회 날 이미 있던 기도만 '기도했어요'로 남길 수 있다 (화요일 뒤에 들어온 기도는 다음 기도회에서)
+export const canMark = (p, record) => p.teamPrayedAt !== record
+    && (p.status === 'answered' ? p.answeredAt : p.createdAt) <= record;
+
+export const prayedLine = (iso, today) => (iso === today ? '오늘 함께 기도했어요' : `${formatDay(iso)}에 함께 기도했어요`);
+
+// '모든 기도' 줄에 붙는 짧은 말
+export const metaOf = (p, today) => {
+    if (p.status === 'pending') {
+        return p.crisis ? '많이 힘든 마음이 담긴 글 · 먼저 봐 주세요' : `새로 온 기도 · ${whenDay(p.createdAt, today)} ${clockOf(p.createdMs)}`.trim();
+    }
+    if (p.pendingEdit) return '고친 글을 확인해 주세요';
+    if (p.pendingNote) return '감사 한 줄을 확인해 주세요';
+    if (p.status === 'answered') return `응답됐어요 · ${formatDay(p.answeredAt)}`;
+    if (p.status === 'closed') return `마무리했어요 · ${formatDay(p.closedAt)}`;
+    if (!isLive(p, today)) return `기간이 끝났어요 · ${formatDay(p.until)}까지`;
+    const tail = p.teamPrayedAt === recordMeeting(today) ? prayedLine(p.teamPrayedAt, today) : `${formatDay(p.until)}까지`;
+    return p.vis === 'team' ? `중보기도팀만 · ${tail}` : `${who(p)} · 물 ${p.count}번 · ${tail}`;
+};
+
+// 고친 글: 낱말 단위로 맞춰 보고 빠진 말(del) · 새로 쓴 말(add)을 나눈다 (가장 긴 공통 부분, LCS)
+export const wordDiff = (before, after) => {
+    const A = before.split(/(\s+)/);
+    const B = after.split(/(\s+)/);
+    const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+    for (let i = A.length - 1; i >= 0; i -= 1) {
+        for (let j = B.length - 1; j >= 0; j -= 1) {
+            L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+        }
+    }
+    const was = [];
+    const now = [];
+    const space = (t) => /^\s+$/.test(t);
+    let i = 0;
+    let j = 0;
+    while (i < A.length && j < B.length) {
+        if (A[i] === B[j]) {
+            was.push({ t: A[i], k: 'same' });
+            now.push({ t: B[j], k: 'same' });
+            i += 1;
+            j += 1;
+        } else if (L[i + 1][j] >= L[i][j + 1]) {
+            was.push({ t: A[i], k: space(A[i]) ? 'space' : 'del' });
+            i += 1;
+        } else {
+            now.push({ t: B[j], k: space(B[j]) ? 'space' : 'add' });
+            j += 1;
+        }
+    }
+    for (; i < A.length; i += 1) was.push({ t: A[i], k: space(A[i]) ? 'space' : 'del' });
+    for (; j < B.length; j += 1) now.push({ t: B[j], k: space(B[j]) ? 'space' : 'add' });
+    // 칠한 말 사이의 띄어쓰기도 함께 칠해 한 덩어리로 보이게 하고, 같은 종류끼리 잇는다
+    const runs = (tokens) => tokens.reduce((out, tok, n) => {
+        let k = tok.k;
+        if (k === 'space' || (k === 'same' && space(tok.t))) {
+            const prev = tokens[n - 1]?.k;
+            const next = tokens[n + 1]?.k;
+            k = prev && prev === next && prev !== 'same' && prev !== 'space' ? prev : 'same';
+        }
+        const last = out[out.length - 1];
+        if (last && last.k === k) last.t += tok.t;
+        else if (tok.t) out.push({ t: tok.t, k });
+        return out;
+    }, []);
+    return { was: runs(was), now: runs(now) };
+};

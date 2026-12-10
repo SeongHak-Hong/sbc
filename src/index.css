@@ -287,6 +287,16 @@
   --admin-chart-1-hot: #1D4ED8;
   --admin-chart-2: #EB6834;
   --admin-chart-3: #1BAF7A;
+  /* 관리자 > 중보기도 (시안 prototypes/prayer-team-options C안) */
+  --admin-line: #E5E7EB;
+  --admin-field: #D1D5DB;
+  --admin-side: #111827;
+  --admin-badge: #FBCB51;
+  --admin-danger: #B42318;
+  --admin-danger-bg: #FEE2E2;
+  --admin-warm-bg: #FDEEE8;
+  --admin-warm-ink: #8A2C0D;
+  --admin-mark: #FDE68A;
 }
 
 @media (max-width: 767px) {

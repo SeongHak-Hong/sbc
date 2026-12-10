@@ -1,0 +1,1333 @@
+/* 관리자 라운지 > 중보기도 (중보기도팀 화면). 시안: prototypes/prayer-team-options C안 '화요 기도회 순서지'
+   관리자 화면 색(--admin-*)을 쓰고, 기도 정원 화분 그림만 빌려 온다.
+   전역 p · h1~h3 · button 규칙(index.css)을 덮도록 글자 크기 · 색 · 여백을 모두 적는다 (p 는 네 방향 여백 모두).
+   어르신도 쓰시는 화면이라 본문 17~18px, 작은 글도 15px 아래로 내리지 않고, 누르는 칸은 48px 이상.
+   움직임: 누름 0.97배 160ms · 카드 넘김 160ms 나가고 240ms 들어옴 · 아래 시트 320ms(닫힘 220ms) · 가운데 창 200ms · 알림 220ms.
+   마우스로 올렸을 때 모양은 (hover: hover) and (pointer: fine) 에서만 (휴대폰에서 눌린 채 남지 않게). */
+
+.page {
+    max-width: 1200px;
+    margin: 0 auto;
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+}
+
+/* 아래 고정 저장 막대에 마지막 기도가 가리지 않게 */
+.withBar {
+    padding-bottom: 112px;
+}
+
+.content {
+    container-type: inline-size;
+}
+
+.ic {
+    flex: none;
+    font-size: 22px;
+    line-height: 1;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── 머리말 ── */
+.head {
+    margin: 0 0 20px;
+}
+
+.h1 {
+    margin: 0 0 2px;
+    color: var(--admin-ink);
+    font-size: 30px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
+    letter-spacing: -0.03em;
+}
+
+.headLine {
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* ── 단추 ── */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 52px;
+    padding: 0 24px;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--admin-chip);
+    box-shadow: none;
+    color: var(--admin-ink);
+    font-family: inherit;
+    font-size: 17px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 160ms var(--ease-smooth), background-color 160ms ease, opacity 160ms ease;
+}
+
+.btn:active {
+    transform: scale(0.97);
+}
+
+.btn:disabled {
+    opacity: 0.55;
+    cursor: default;
+    transform: none;
+}
+
+.btn:focus-visible,
+.check:focus-visible,
+.row:focus-visible,
+.linkBtn:focus-visible,
+.iconBtn:focus-visible {
+    outline: 2px solid var(--color-accent-sky);
+    outline-offset: 2px;
+}
+
+.primary {
+    background-color: var(--admin-ink);
+    color: var(--color-white);
+}
+
+.ghost {
+    background-color: transparent;
+    color: var(--admin-ink-2);
+}
+
+.danger {
+    background-color: transparent;
+    color: var(--admin-danger);
+}
+
+.armed {
+    background-color: var(--admin-danger-bg);
+}
+
+.sm {
+    min-height: 48px;
+    padding: 0 18px;
+    font-size: 16px;
+}
+
+.iconBtn {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--admin-chip);
+    color: var(--admin-ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 160ms var(--ease-smooth), background-color 160ms ease;
+}
+
+.iconBtn:active {
+    transform: scale(0.95);
+}
+
+.linkBtn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--admin-ink-2);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+    text-align: left;
+    white-space: normal;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .primary:hover:not(:disabled) {
+        background-color: var(--admin-side);
+    }
+
+    .btn:not(.primary, .ghost, .danger):hover:not(:disabled),
+    .iconBtn:hover {
+        background-color: var(--admin-line);
+    }
+
+    .ghost:hover:not(:disabled),
+    .danger:hover:not(:disabled) {
+        background-color: var(--admin-hair);
+    }
+
+    .linkBtn:hover {
+        color: var(--admin-ink);
+        text-decoration: underline;
+        text-underline-offset: 4px;
+    }
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 26px 0 0;
+}
+
+/* 지우기 · 나중에 보기: 큰 단추 아래 한 줄로 조용히 */
+.quiet {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin: 8px 0 0 -8px;
+}
+
+.quiet .btn {
+    padding: 0 16px;
+    white-space: normal;
+}
+
+/* ── 카드 · 글 ── */
+.card {
+    position: relative;
+    padding: 28px;
+    border: 1px solid var(--admin-hair);
+    border-radius: 20px;
+    background-color: var(--color-white);
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+    transition: opacity 160ms ease;
+}
+
+/* 시트 안에서는 테두리 없이 */
+.flat {
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+}
+
+.card[aria-busy='true'] {
+    opacity: 0.7;
+}
+
+.kind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 14px;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.kind .ic {
+    font-size: 20px;
+}
+
+.ptitle {
+    margin: 0 0 12px;
+    color: var(--admin-ink);
+    font-size: 22px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.45;
+    letter-spacing: -0.02em;
+}
+
+.ptext {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 18px;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+.lab {
+    margin: 18px 0 6px;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.lab:first-child {
+    margin-top: 0;
+}
+
+.was {
+    padding: 14px 16px;
+    border-radius: 14px;
+    background-color: var(--admin-plane);
+    color: var(--admin-ink-2);
+}
+
+.now {
+    padding: 14px 16px;
+    border-radius: 14px;
+    box-shadow: inset 0 0 0 1px var(--admin-line);
+}
+
+.add {
+    padding: 1px 2px;
+    border-radius: 4px;
+    background-color: var(--admin-mark);
+    color: inherit;
+}
+
+.del {
+    padding: 1px 2px;
+    border-radius: 4px;
+    background-color: var(--admin-danger-bg);
+    color: inherit;
+    text-decoration: line-through;
+    text-decoration-color: var(--admin-danger);
+}
+
+.hint {
+    margin: 10px 0 0;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
+.quote {
+    margin: 0;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background-color: var(--admin-plane);
+    color: var(--admin-ink);
+    font-size: 18px;
+    line-height: 1.7;
+}
+
+.facts {
+    display: grid;
+    gap: 8px;
+    margin: 20px 0 0;
+    padding: 18px 0 0;
+    border-top: 1px solid var(--admin-hair);
+}
+
+.facts div {
+    display: grid;
+    grid-template-columns: 5.6em minmax(0, 1fr);
+    gap: 12px;
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.facts dt {
+    color: var(--admin-muted);
+}
+
+.facts dd {
+    margin: 0;
+    color: var(--admin-ink);
+}
+
+/* 많이 힘든 마음이 담긴 글 */
+.crisis {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background-color: var(--admin-warm-bg);
+    color: var(--admin-warm-ink);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.crisisTitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--admin-warm-ink);
+    font-size: 17px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+}
+
+.crisisLine {
+    margin: 0;
+    color: var(--admin-warm-ink);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* ── 입력 칸 ── */
+.field {
+    margin: 22px 0 0;
+}
+
+.label {
+    display: block;
+    margin: 0 0 6px;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+.input,
+.textarea {
+    display: block;
+    width: 100%;
+    min-height: 52px;
+    padding: 12px 16px;
+    border: 1px solid var(--admin-field);
+    border-radius: 12px;
+    background-color: var(--color-white);
+    color: var(--admin-ink);
+    font-family: inherit;
+    font-size: 18px;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+}
+
+.textarea {
+    min-height: 150px;
+    resize: vertical;
+}
+
+.input:focus-visible,
+.textarea:focus-visible {
+    outline: 2px solid var(--color-accent-sky);
+    outline-offset: 1px;
+}
+
+.help {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 6px 0 0;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.count {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+}
+
+.error {
+    margin: 10px 0 0;
+    color: var(--admin-danger);
+    font-size: 16px;
+    line-height: 1.5;
+}
+
+/* ── 새 열쇠 · 대신 고치기 ── */
+.panelBox {
+    margin: 22px 0 0;
+    padding: 20px;
+    border-radius: 16px;
+    background-color: var(--admin-plane);
+}
+
+.panelText {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.panelBox .actions {
+    margin-top: 18px;
+}
+
+.key {
+    margin: 8px 0 4px;
+    color: var(--admin-ink);
+    font-size: 40px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.3;
+    letter-spacing: 0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ── 확인할 기도 알림 ── */
+.banner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 4px 14px;
+    margin: 0 0 26px;
+    padding: 18px 20px;
+    border-radius: 20px;
+    background-color: var(--color-white);
+    box-shadow: inset 0 0 0 1px var(--admin-line);
+}
+
+.art {
+    width: 44px;
+    height: 48px;
+}
+
+.bannerTitle {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 18px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.45;
+}
+
+.bannerSub {
+    margin: 2px 0 0;
+    color: var(--admin-ink-2);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.bannerWarm .bannerSub {
+    color: var(--admin-warm-ink);
+}
+
+.banner .btn {
+    grid-column: 1 / -1;
+    margin-top: 10px;
+}
+
+/* ── 다 봤어요 ── */
+.done {
+    display: grid;
+    justify-items: center;
+    gap: 6px;
+    padding: 40px 28px;
+    text-align: center;
+}
+
+.doneArt {
+    width: 96px;
+    height: 106px;
+    margin-bottom: 6px;
+}
+
+.doneTitle {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 22px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.45;
+}
+
+.doneText {
+    margin: 0 0 14px;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+/* ── 컴퓨터: 왼쪽 순서지 · 오른쪽 알림 ── */
+.grid {
+    display: grid;
+    gap: 24px;
+}
+
+.rail {
+    display: grid;
+    gap: 16px;
+    align-content: start;
+}
+
+.rail .banner {
+    margin-bottom: 0;
+}
+
+.rail .card {
+    padding: 22px;
+}
+
+.more {
+    margin: 28px 0 0;
+}
+
+.rail .more {
+    margin: 4px 0 0;
+}
+
+/* 넓은 칸에서는 오른쪽에 알림, 좁은 칸에서는 순서지 위에 알림 (같은 알림이 한 곳에만 보인다) */
+.wideOnly {
+    display: none;
+}
+
+@container (min-width: 880px) {
+    .grid {
+        grid-template-columns: minmax(0, 1fr) 360px;
+        align-items: start;
+    }
+
+    .wideOnly {
+        display: grid;
+    }
+
+    .narrowOnly {
+        display: none;
+    }
+}
+
+/* ── 화요 기도회 순서지 ── */
+.meetHead {
+    display: grid;
+    gap: 2px;
+    margin: 0 0 8px;
+}
+
+.meetKind {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.meetTitle {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 26px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+}
+
+.meetPlace {
+    margin: 0;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.meetNote {
+    margin: 6px 0 0;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.meetTools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 14px 0 0;
+}
+
+.secTitle {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 30px 0 4px;
+    color: var(--admin-ink);
+    font-size: 20px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+
+.secCount {
+    color: var(--admin-muted);
+    font-size: 15px;
+    font-weight: 400;
+}
+
+.secSub {
+    margin: 0 0 12px;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.secTitle + .mitems {
+    margin-top: 12px;
+}
+
+.mitems {
+    display: grid;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.mitem {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    gap: 12px 20px;
+    padding: 20px;
+    border: 1px solid var(--admin-hair);
+    border-radius: 16px;
+    background-color: var(--color-white);
+}
+
+.mitemWarm {
+    border-color: var(--admin-warm-bg);
+    background-color: var(--admin-warm-bg);
+}
+
+.mTitle {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 19px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.45;
+}
+
+.mText {
+    margin: 6px 0 0;
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.75;
+    white-space: pre-line;
+}
+
+.mNote {
+    margin: 10px 0 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background-color: var(--admin-plane);
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.mWarn {
+    margin: 10px 0 0;
+    color: var(--admin-warm-ink);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.mMeta {
+    margin: 8px 0 0;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+/* '기도했어요' 고르기 */
+.check {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    padding: 0 18px 0 14px;
+    border: 1px solid var(--admin-field);
+    border-radius: 999px;
+    background-color: var(--color-white);
+    color: var(--admin-ink-2);
+    font-family: inherit;
+    font-size: 16px;
+    line-height: 1.3;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: transform 160ms var(--ease-smooth), background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+.check:active {
+    transform: scale(0.97);
+}
+
+.check[aria-pressed='true'] {
+    border-color: var(--admin-ink);
+    background-color: var(--admin-ink);
+    color: var(--color-white);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .check[aria-pressed='false']:hover {
+        border-color: var(--admin-ink-2);
+        color: var(--admin-ink);
+    }
+}
+
+.saved {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 48px;
+    margin: 0;
+    padding: 0 4px;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.3;
+    white-space: nowrap;
+}
+
+.saved .ic {
+    color: var(--admin-ink);
+}
+
+.allDone {
+    margin: 24px 0 0;
+    color: var(--admin-ink-2);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.empty {
+    margin: 0;
+    padding: 32px 8px;
+    color: var(--admin-muted);
+    font-size: 16px;
+    line-height: 1.6;
+    text-align: center;
+}
+
+/* 아래 고정 저장 막대: 관리자 화면 본문이 스크롤 칸이라 화면 아래에 고정한다 (왼쪽 메뉴 폭만큼 비켜서) */
+.savebar {
+    position: fixed;
+    right: 0;
+    bottom: 0;
+    left: var(--admin-aside, 0px);
+    z-index: 40;
+    padding: 12px 40px;
+    background-color: rgba(255, 255, 255, 0.92);
+    box-shadow: 0 -1px 0 var(--admin-line), 0 -10px 30px -18px rgba(17, 24, 39, 0.3);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+.savebarInner {
+    display: grid;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.savebarRow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 16px;
+}
+
+.savebarText {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.savebarDay {
+    display: block;
+    color: var(--admin-muted);
+    font-size: 15px;
+}
+
+@media (min-width: 1210px) {
+    .savebarInner {
+        grid-template-columns: minmax(0, 1fr) 360px;
+        gap: 24px;
+    }
+}
+
+@media (max-width: 767px) {
+    .savebar {
+        padding: 10px 12px 10px 20px;
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .savebar {
+        background-color: var(--color-white);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* ── 모든 기도 ── */
+.back {
+    margin: -6px 0 12px;
+}
+
+.search {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 52px;
+    margin: 0 0 14px;
+    padding: 0 14px;
+    border: 1px solid var(--admin-field);
+    border-radius: 14px;
+    background-color: var(--color-white);
+    color: var(--admin-muted);
+}
+
+.search:focus-within {
+    outline: 2px solid var(--color-accent-sky);
+    outline-offset: 2px;
+}
+
+.searchInput {
+    flex: 1;
+    min-width: 0;
+    height: 50px;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--admin-ink);
+    font-family: inherit;
+    font-size: 17px;
+    letter-spacing: -0.02em;
+}
+
+.groupTitle {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    margin: 26px 0 10px;
+    color: var(--admin-ink);
+    font-size: 18px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+
+.groupTitle:first-of-type {
+    margin-top: 0;
+}
+
+.list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 14px 10px 12px;
+    border: 1px solid var(--admin-hair);
+    border-radius: 16px;
+    background-color: var(--color-white);
+    color: var(--admin-ink);
+    font-family: inherit;
+    letter-spacing: -0.02em;
+    text-align: left;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: transform 160ms var(--ease-smooth), border-color 160ms ease;
+}
+
+.row:active {
+    transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .row:hover {
+        border-color: var(--admin-line);
+    }
+}
+
+.rowWarm {
+    border-color: var(--admin-warm-bg);
+    background-color: var(--admin-warm-bg);
+}
+
+.rowTitle {
+    display: block;
+    font-size: 17px;
+    line-height: 1.45;
+}
+
+.rowMeta {
+    display: block;
+    margin-top: 2px;
+    color: var(--admin-muted);
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+.rowWarm .rowMeta {
+    color: var(--admin-warm-ink);
+}
+
+.rowEnd {
+    color: var(--admin-muted);
+}
+
+/* ── 알림 (아래 가운데) ── */
+.toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    z-index: 2100;
+    width: max-content;
+    max-width: calc(100vw - 32px);
+    margin: 0;
+    padding: 14px 20px;
+    border-radius: 16px;
+    background-color: var(--admin-side);
+    color: var(--color-white);
+    font-size: 16px;
+    line-height: 1.5;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+    pointer-events: none;
+    translate: -50% 0;
+}
+
+.toastLifted {
+    bottom: 104px;
+}
+
+/* 시트가 열려 있을 때: 시트 단추를 가리지 않게 화면 위쪽 (시트는 위에 이만큼 비워 둔다).
+   어둡게 덮인 화면 · 휴대폰 위 막대 위에서도 보이도록 시트처럼 흰색 */
+.toastSheet {
+    top: 14px;
+    bottom: auto;
+    background-color: var(--color-white);
+    color: var(--admin-ink);
+    box-shadow: 0 8px 24px rgba(17, 24, 39, 0.18);
+}
+
+/* ── 아래에서 올라오는 시트 (휴대폰) · 가운데 창 (컴퓨터) ── */
+.layer {
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+}
+
+.scrim {
+    position: absolute;
+    inset: 0;
+    background-color: rgba(17, 24, 39, 0.42);
+}
+
+.sheet {
+    position: absolute;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background-color: var(--color-white);
+}
+
+.sheet:focus {
+    outline: none;
+}
+
+.sheetDesk {
+    top: 50%;
+    left: 50%;
+    width: min(720px, calc(100% - 48px));
+    max-height: calc(100% - 152px);
+    padding: 18px 32px 36px;
+    border-radius: 22px;
+    translate: -50% -50%;
+}
+
+.sheetPhone {
+    right: 0;
+    bottom: 0;
+    left: 0;
+    max-height: calc(100% - 76px);
+    padding: 10px 20px 32px;
+    border-radius: 26px 26px 0 0;
+}
+
+.grab {
+    width: 40px;
+    height: 5px;
+    margin: 0 auto 8px;
+    border-radius: 3px;
+    background-color: var(--admin-field);
+}
+
+.sheetTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin: 0 0 12px;
+}
+
+.sheetTitle {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 18px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+
+.sheetBody {
+    container-type: inline-size;
+}
+
+/* ── 좁은 칸 (휴대폰, 좁은 창, 휴대폰 시트 안) ── */
+@container (max-width: 640px) {
+    .h1 {
+        font-size: 26px;
+    }
+
+    .card {
+        padding: 22px 20px;
+    }
+
+    .flat {
+        padding: 0;
+    }
+
+    .ptitle {
+        font-size: 21px;
+    }
+
+    .actions {
+        display: grid;
+    }
+
+    .actions .btn {
+        width: 100%;
+    }
+
+    .quiet {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        margin-left: 0;
+    }
+
+    .quiet .btn:only-child {
+        grid-column: 1 / -1;
+    }
+
+    .mitem {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 18px;
+    }
+
+    .mitem .check,
+    .mitem .saved {
+        justify-self: start;
+    }
+
+    .meetTitle {
+        font-size: 23px;
+    }
+
+    .facts div {
+        grid-template-columns: 5em minmax(0, 1fr);
+    }
+
+    .key {
+        font-size: 36px;
+    }
+}
+
+/* ── 종이로 뽑기: A4 (210 × 297mm), 글자 16px ≈ 12pt ──
+   화면에서는 보이지 않는 곳에 그려 두고(쪽 나누기를 재려고), 인쇄할 때만 이 종이들이 나온다. */
+.print {
+    position: absolute;
+    top: 0;
+    left: -10000px;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.paper {
+    position: relative;
+    width: 210mm;
+    height: 296mm;
+    overflow: hidden;
+    padding: 16mm 18mm 22mm;
+    background-color: #fff;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+}
+
+.paperMeasure {
+    width: 210mm;
+    padding: 0 18mm;
+}
+
+.block {
+    display: flow-root;
+}
+
+.paperHead {
+    margin: 0 0 10px;
+    padding: 0 0 16px;
+    border-bottom: 1px solid #111;
+}
+
+.paperSmall {
+    margin: 0;
+    color: #444;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.paperTitle {
+    margin: 2px 0;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 27px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+
+.paperCont {
+    margin: 0 0 6px;
+    padding: 0 0 12px;
+    border-bottom: 1px solid #ccc;
+    color: #444;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.paperSec {
+    margin: 22px 0 10px;
+    color: #111;
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.4;
+    letter-spacing: -0.02em;
+}
+
+.pitem {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 12px;
+    margin: 0 0 12px;
+}
+
+.box {
+    width: 16px;
+    height: 16px;
+    margin-top: 5px;
+    border: 1px solid #111;
+}
+
+.pitemTitle {
+    margin: 0;
+    color: #111;
+    font-size: 17px;
+    line-height: 1.5;
+}
+
+.pitemTitle b {
+    font-weight: var(--font-weight-medium);
+}
+
+.pitemWho {
+    color: #555;
+}
+
+.pitemText {
+    margin: 1px 0 0;
+    color: #333;
+    font-size: 16px;
+    line-height: 1.6;
+    white-space: pre-line;
+}
+
+.paperFoot {
+    margin: 22px 0 0;
+    padding: 12px 0 0;
+    border-top: 1px solid #ccc;
+    color: #555;
+    font-size: 15px;
+    line-height: 1.5;
+}
+
+.pno {
+    position: absolute;
+    right: 18mm;
+    bottom: 9mm;
+    margin: 0;
+    color: #777;
+    font-size: 13px;
+    line-height: 1;
+}
+
+@media print {
+    .print {
+        position: static;
+        visibility: visible;
+    }
+
+    .paperMeasure {
+        display: none;
+    }
+
+    .paper {
+        break-after: page;
+    }
+
+    .paper:last-of-type {
+        break-after: auto;
+    }
+}
+
+/* 움직임 줄이기: 미끄러짐 없이 나타나기만 (시트 · 카드 넘김은 AdminPrayer · TeamSheet 에서) */
+@media (prefers-reduced-motion: reduce) {
+    .btn,
+    .check,
+    .row,
+    .iconBtn {
+        transition: background-color 160ms ease, opacity 160ms ease, border-color 160ms ease, color 160ms ease;
+    }
+
+    .btn:active,
+    .check:active,
+    .row:active,
+    .iconBtn:active {
+        transform: none;
+    }
+}

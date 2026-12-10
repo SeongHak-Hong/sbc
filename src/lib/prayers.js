@@ -21,7 +21,8 @@ export class PrayerError extends Error {
 // 개발 화면(npm run dev)에서 함수가 없을 때 쓰는 예시 저장소. 한 번 알아내면 계속 쓴다
 let sample = null;
 
-const request = async (action, body) => {
+// headers: 중보기도팀 화면(prayerTeam.js)이 관리자 로그인 표를 붙일 때만 쓴다
+const request = async (action, body, headers) => {
     if (sample) return sample(action, body);
     let response;
     try {
@@ -29,7 +30,7 @@ const request = async (action, body) => {
             ? { headers: { Accept: 'application/json' } }
             : {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+                headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...headers },
                 body: JSON.stringify(body),
             });
     } catch {
@@ -53,6 +54,9 @@ const request = async (action, body) => {
     }
     return result;
 };
+
+// 중보기도팀 화면(src/lib/prayerTeam.js)도 같은 길로 묻는다 (개발 화면의 예시 저장소도 함께 쓴다)
+export { request as prayerRequest };
 
 export const prayerApi = {
     list: () => request('list'),

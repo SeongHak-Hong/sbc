@@ -37,6 +37,8 @@ import AdminSchedule from './pages/admin/AdminSchedule';
 import AdminMembersNews from './pages/admin/AdminMembersNews';
 import AdminMemberBusiness from './pages/admin/AdminMemberBusiness';
 import AdminFeedback from './pages/admin/AdminFeedback';
+// 관리자 라운지 > 중보기도(중보기도팀 화면): 기도 정원과 함께 서버 함수 준비가 끝나기 전까지 개발 화면에서만 연다
+const AdminPrayer = import.meta.env.DEV ? lazy(() => import('./pages/admin/AdminPrayer')) : null;
 
 import Lenis from 'lenis';
 import './App.css';
@@ -223,6 +225,9 @@ function AppRoutes() {
                 <Route index element={<AdminDashboard />} />
                 <Route path="posts" element={<AdminPosts />} />
                 <Route path="cellgroups" element={<AdminCellgroups />} />
+                {AdminPrayer && (
+                    <Route path="prayer" element={<Suspense fallback={null}><AdminPrayer /></Suspense>} />
+                )}
                 <Route path="gallery" element={<AdminGallery />} />
                 <Route path="missions" element={<AdminMissions />} />
                 <Route path="schedule" element={<AdminSchedule />} />

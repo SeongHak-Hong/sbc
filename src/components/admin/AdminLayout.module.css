@@ -1,4 +1,6 @@
 .adminContainer {
+    /* 왼쪽 메뉴 폭: 화면 아래 고정 막대(중보기도 저장 막대 등)가 메뉴를 비켜 가도록 함께 쓴다 */
+    --admin-aside: 250px;
     display: flex;
     min-height: 100vh;
     background-color: #F9FAFB;
@@ -26,6 +28,10 @@
 }
 
 .logo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
     padding: 24px;
     border-bottom: 1px solid #374151;
 }
@@ -52,12 +58,25 @@
     color: #9CA3AF;
     text-decoration: none;
     font-size: 15px;
-    transition: all 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.navItem:hover {
-    background-color: #1F2937;
-    color: var(--color-white);
+/* 마우스로 올렸을 때만 (휴대폰에서 누른 뒤 색이 남지 않게) */
+@media (hover: hover) and (pointer: fine) {
+    .navItem:hover {
+        background-color: #1F2937;
+        color: var(--color-white);
+    }
+
+    .logoutBtn:hover {
+        background-color: #374151;
+        color: var(--color-white);
+    }
+
+    .homeLink:hover {
+        color: var(--color-white);
+        text-decoration: underline;
+    }
 }
 
 .navItem.active {
@@ -82,12 +101,7 @@
     border-radius: 6px;
     cursor: pointer;
     font-size: 14px;
-    transition: all 0.2s;
-}
-
-.logoutBtn:hover {
-    background-color: #374151;
-    color: var(--color-white);
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .homeLink {
@@ -96,11 +110,6 @@
     text-decoration: none;
     font-size: 14px;
     transition: color 0.2s;
-}
-
-.homeLink:hover {
-    color: var(--color-white);
-    text-decoration: underline;
 }
 
 .mainContent {
@@ -164,4 +173,202 @@
     font: inherit;
     font-size: 14px;
     cursor: pointer;
+}
+
+/* ── 확인할 일 숫자 (중보기도: 확인할 기도) ── */
+.count {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 24px;
+    margin-left: auto;
+    padding: 0 7px;
+    border-radius: 999px;
+    background-color: var(--admin-badge);
+    color: var(--admin-side);
+    font-size: 15px;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ── 휴대폰 틀: 위 막대 + 오른쪽에서 나오는 메뉴 (컴퓨터에서는 숨김) ── */
+.topbar,
+.drawerClose,
+.scrim {
+    display: none;
+}
+
+@media (max-width: 767px) {
+    .adminContainer {
+        --admin-aside: 0px;
+        flex-direction: column;
+    }
+
+    .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        min-height: 60px;
+        padding: 6px 8px 6px 20px;
+        background-color: var(--admin-side);
+        color: var(--color-white);
+    }
+
+    .topbarTitle {
+        margin: 0;
+        color: var(--color-white);
+        font-size: 18px;
+        line-height: 1.4;
+        letter-spacing: -0.02em;
+    }
+
+    .menuButton,
+    .drawerClose {
+        display: inline-flex;
+        flex: none;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-width: 48px;
+        height: 48px;
+        padding: 0 12px;
+        border: 0;
+        border-radius: 999px;
+        background-color: transparent;
+        color: var(--color-white);
+        font-family: inherit;
+        cursor: pointer;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: manipulation;
+        -webkit-user-select: none;
+        user-select: none;
+        transition: transform 160ms var(--ease-smooth), background-color 160ms ease;
+    }
+
+    .menuButton:active,
+    .drawerClose:active {
+        transform: scale(0.95);
+        background-color: #1F2937;
+    }
+
+    .menuButton:focus-visible,
+    .drawerClose:focus-visible,
+    .navItem:focus-visible {
+        outline: 2px solid var(--color-accent-sky);
+        outline-offset: -2px;
+    }
+
+    .menuButton .count {
+        margin-left: 0;
+    }
+
+    /* 화면 아래 고정 막대(z-index 40)보다 위, 메뉴(50)보다 아래 */
+    .scrim {
+        position: fixed;
+        inset: 0;
+        z-index: 45;
+        display: block;
+        background-color: rgba(17, 24, 39, 0.42);
+    }
+
+    /* 닫혀 있을 때는 화면 밖 + 보이지 않음 (Tab 으로도 가지 않게) */
+    .sidebar {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        width: min(300px, 86vw);
+        height: 100dvh;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        visibility: hidden;
+        transform: translateX(100%);
+        transition: transform 220ms var(--ease-smooth), visibility 0s linear 220ms;
+    }
+
+    .sidebarOpen {
+        visibility: visible;
+        transform: translateX(0);
+        transition: transform 320ms var(--ease-smooth), visibility 0s;
+    }
+
+    .logo {
+        padding: 6px 8px 6px 24px;
+        min-height: 60px;
+    }
+
+    .drawerClose {
+        display: inline-flex;
+    }
+
+    .navItem {
+        min-height: 52px;
+        font-size: 17px;
+    }
+
+    .navItem .count {
+        margin-left: auto;
+    }
+
+    .logoutBtn {
+        min-height: 48px;
+        font-size: 16px;
+    }
+
+    .homeLink {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        font-size: 16px;
+    }
+
+    .mainContent {
+        min-width: 0;
+        padding: 20px 16px 40px;
+    }
+
+    /* 나눔터 말풍선: 메뉴 오른쪽이 아니라 메뉴 아래에 */
+    .navTip {
+        position: static;
+        width: auto;
+        margin: 4px 16px 8px;
+        transform: none;
+    }
+
+    .navTip::before {
+        display: none;
+    }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: reduce) {
+    .sidebar,
+    .sidebarOpen {
+        transform: none;
+        opacity: 0;
+        transition: opacity 200ms ease, visibility 0s linear 200ms;
+    }
+
+    .sidebarOpen {
+        opacity: 1;
+        transition: opacity 200ms ease, visibility 0s;
+    }
 }
