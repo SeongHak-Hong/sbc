@@ -1,0 +1,435 @@
+// 중보기도 '기도 정원'의 규칙: 무엇을 받아 어떻게 저장하고, 누구에게 무엇을 돌려주는지.
+// 한 곳에만 적고 두 곳이 같이 쓴다.
+//   · 실제 서버  functions/api/prayer/[action].js  (Cloudflare Pages 함수 → Firestore)
+//   · 개발 화면  src/lib/prayerSample.js           (npm run dev 에서 함수가 없을 때, 브라우저 저장소)
+// 둘은 저장소(store)만 다르다. 그래서 개발 화면에서 눌러 본 그대로 서버도 움직인다.
+//
+// store 가 갖출 것 (async 여도 된다. today 만 바로 값을 돌려준다)
+//   today()                          오늘 'YYYY-MM-DD' (서버는 한국 시간)
+//   keyId(digits)                    열쇠 숫자 → 저장할 이름 (서버는 HMAC, 개발 화면은 숫자 그대로)
+//   hasKey(keyId) · addKey(keyId) · dropKey(keyId)     addKey 는 이미 있으면 false
+//   get(id) · getMany(ids)           기도 하나 또는 null · 있는 것만 모아서
+//   listed() · owned(keyId) · all()  정원 후보(listed) · 그 열쇠로 부탁한 기도 · 모든 기도
+//   create(fields)                   새 기도에 id 를 붙여 돌려준다
+//   update(id, fields)               적은 칸만 바꾼다
+//   updateMany([{ id, fields }])     여러 기도를 한 번에 (서버는 요청 하나로: Cloudflare 무료 요금제는 함수 하나가 바깥에 50번까지만 물을 수 있다)
+//   bump(id, field)                  count · joy · cheer0~2 하나를 1 올리고 새 값을 돌려준다 (여럿이 같이 눌러도 빠지지 않게)
+//   remove(id)
+//
+// 저장하는 기도 하나
+//   owner(열쇠 이름) · vis 'public'|'team' · status 'pending'(팀 확인 전)|'open'|'answered'|'closed'(마무리)
+//   title · text · name · count · cheers[3] · joy · answerNote · pendingNote · pendingEdit{ text, name }
+//   createdAt · createdMs · until · answeredAt · closedAt · teamPrayedAt   (날짜는 'YYYY-MM-DD')
+//   listed(정원에 보일 수 있는지) · keepUntil(이날이 지나면 서버가 지운다)
+// 접속한 기기 · 연락처 · IP 는 받지도 저장하지도 않는다.
+import { CHEERS, CRISIS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../content/prayer.js';
+
+export const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
+export const ANSWERED_DAYS = 30; // 응답의 꽃은 응답 뒤 30일까지 정원에 둔다
+export const KEEP_DAYS = 60; // 기도가 끝나고(기간이 지나거나 응답·마무리) 60일이 지나면 지운다
+const TITLE_MAX = 30;
+const KEY_RE = /^\d{8}$/;
+const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
+
+export class PrayerFail extends Error {
+    constructor(code, message, status = 400) {
+        super(message);
+        this.code = code;
+        this.status = status;
+    }
+}
+const fail = (code, message, status = 400) => {
+    throw new PrayerFail(code, message, status);
+};
+
+const NOT_FOUND = '이 기도는 이미 내려갔어요.';
+const NO_KEY = '맞는 열쇠가 없어요. 숫자를 다시 확인해 주세요.';
+const NOT_OWNER = '이 기기에서는 바꿀 수 없는 기도예요. 내 기도 열쇠를 다시 불러와 주세요.';
+
+/* ── 날짜 ('YYYY-MM-DD') ── */
+export const addDays = (iso, days) => {
+    const [y, m, d] = iso.split('-').map(Number);
+    return new Date(Date.UTC(y, m - 1, d + days)).toISOString().slice(0, 10);
+};
+const isDay = (value) => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+/* ── 저장할 때마다 다시 정하는 칸 ── */
+const endOf = (p) => (p.status === 'answered' ? p.answeredAt : p.status === 'closed' ? p.closedAt : p.until);
+export const derive = (p, today) => ({
+    listed: p.vis === 'public' && (p.status === 'open' || p.status === 'answered'),
+    keepUntil: addDays(endOf(p) || today, KEEP_DAYS),
+});
+const cheersOf = (p) => CHEERS.map((_, i) => Number(p.cheers?.[i]) || 0);
+
+/* ── 돌려주는 모양 ── */
+// 모두에게: 누가 부탁했는지(owner)와 팀이 아직 읽지 않은 글은 빼고
+const publicView = (p) => ({
+    id: p.id,
+    title: p.title,
+    text: p.text,
+    name: p.name ?? null,
+    count: p.count || 0,
+    cheers: cheersOf(p),
+    joy: p.joy || 0,
+    status: p.status,
+    answerNote: p.answerNote ?? null,
+    answeredAt: p.answeredAt ?? null,
+    createdAt: p.createdAt,
+    until: p.until,
+    teamPrayedAt: p.teamPrayedAt ?? null,
+});
+// 부탁한 분께: 내가 고친 글 · 남긴 감사 한 줄은 팀이 읽기 전에도 그대로 보인다
+const ownerView = (p) => ({
+    ...publicView(p),
+    text: p.pendingEdit ? p.pendingEdit.text : p.text,
+    name: p.pendingEdit ? p.pendingEdit.name ?? null : p.name ?? null,
+    vis: p.vis,
+    editPending: Boolean(p.pendingEdit),
+    answerNote: p.pendingNote ?? p.answerNote ?? null,
+    notePending: Boolean(p.pendingNote),
+});
+// 중보기도팀에게: 모두
+const teamView = (p) => ({
+    ...publicView(p),
+    vis: p.vis,
+    pendingEdit: p.pendingEdit ?? null,
+    pendingNote: p.pendingNote ?? null,
+    closedAt: p.closedAt ?? null,
+    createdMs: p.createdMs || 0,
+    review: p.status === 'pending' || Boolean(p.pendingEdit) || Boolean(p.pendingNote),
+    // 많이 힘든 마음이 보이는 글은 팀이 먼저 살피도록 표시한다
+    crisis: CRISIS.test(`${p.text} ${p.pendingEdit?.text ?? ''} ${p.pendingNote ?? ''}`),
+});
+
+// 정원에 보이는 것: 공개 · 팀 확인 끝 · 기간 안 (응답된 기도는 응답 뒤 30일까지)
+const shownPublic = (p, today) => {
+    if (p.vis !== 'public') return null;
+    if (p.status === 'open' && p.until >= today) return publicView(p);
+    if (p.status === 'answered' && p.answeredAt >= addDays(today, -ANSWERED_DAYS)) return publicView(p);
+    return null;
+};
+const changed = (p, today) => ({ prayer: ownerView(p), public: shownPublic(p, today) });
+const teamResult = (p) => ({ prayer: teamView(p) });
+
+/* ── 받은 글 확인 ── */
+const cleanText = (value) => {
+    const text = String(value ?? '').trim();
+    if (text.length < 2) fail('invalid', '기도 제목을 두 글자 이상 적어 주세요.');
+    if (text.length > LIMITS.text) fail('invalid', `기도 제목은 ${LIMITS.text}자까지 적을 수 있어요.`);
+    return text;
+};
+const cleanName = (value) => {
+    const name = String(value ?? '').trim();
+    if (name.length > LIMITS.name) fail('invalid', `이름은 ${LIMITS.name}자까지 적을 수 있어요.`);
+    return name || null;
+};
+const cleanTitle = (value) => {
+    const title = String(value ?? '').trim();
+    if (!title || title.length > TITLE_MAX) fail('invalid', `짧은 제목은 1~${TITLE_MAX}자로 적어 주세요.`);
+    return title;
+};
+
+/* ── 열쇠 ── */
+const keyOf = async (store, digits) => (typeof digits === 'string' && KEY_RE.test(digits) ? store.keyId(digits) : null);
+const ownerOf = async (store, digits) => {
+    const keyId = await keyOf(store, digits);
+    if (!keyId || !(await store.hasKey(keyId))) fail('no_key', NO_KEY, 404);
+    return keyId;
+};
+const randomKey = () => {
+    const box = new Uint32Array(1);
+    // 4,200,000,000 아래에서만 뽑아 여덟 자리가 고르게 나오게
+    do {
+        crypto.getRandomValues(box);
+    } while (box[0] >= 4_200_000_000);
+    return String(box[0] % 100_000_000).padStart(8, '0');
+};
+const newKey = async (store) => {
+    for (let i = 0; i < 12; i += 1) {
+        const digits = randomKey();
+        if (await store.addKey(await store.keyId(digits))) return digits;
+    }
+    return fail('busy', '잠시 문제가 생겼어요. 조금 뒤 다시 해 주세요.', 503);
+};
+
+/* ── 기도 찾기 ── */
+const found = async (store, id) => {
+    const p = typeof id === 'string' && ID_RE.test(id) ? await store.get(id) : null;
+    if (!p) fail('not_found', NOT_FOUND, 404);
+    return p;
+};
+const owned = async (store, digits, id) => {
+    const keyId = await keyOf(store, digits);
+    const p = keyId && typeof id === 'string' && ID_RE.test(id) ? await store.get(id) : null;
+    if (!p || p.owner !== keyId || !(await store.hasKey(keyId))) fail('not_owner', NOT_OWNER, 403);
+    return p;
+};
+const save = async (store, p, fields) => {
+    const next = { ...p, ...fields };
+    const all = { ...fields, ...derive(next, store.today()) };
+    await store.update(p.id, all);
+    return { ...next, ...all };
+};
+
+/* ── 누구나 · 부탁한 분 ── */
+const PUBLIC = {
+    async list(store) {
+        const today = store.today();
+        return { prayers: (await store.listed()).map((p) => shownPublic(p, today)).filter(Boolean) };
+    },
+
+    async submit(store, f) {
+        const text = cleanText(f.text);
+        const vis = f.vis === 'team' ? 'team' : 'public';
+        if (vis === 'public' && f.consent !== true) fail('invalid', '홈페이지에 올리는 데 동의해 주세요.');
+        const period = PERIODS.find((x) => x.id === f.period);
+        if (!period) fail('invalid', '기도할 기간을 골라 주세요.');
+        const today = store.today();
+        const p = {
+            vis,
+            status: 'pending',
+            title: makeTitle(text),
+            text,
+            name: vis === 'public' ? cleanName(f.name) : null,
+            count: 0,
+            cheers: CHEERS.map(() => 0),
+            joy: 0,
+            answerNote: null,
+            pendingNote: null,
+            pendingEdit: null,
+            createdAt: today,
+            createdMs: Date.now(),
+            until: addDays(today, period.days),
+            answeredAt: null,
+            closedAt: null,
+            teamPrayedAt: null,
+        };
+        // 사람에게는 보이지 않는 칸(website)이 채워져 왔으면 자동 등록 프로그램으로 보고, 받은 척만 하고 저장하지 않는다
+        if (f.website) {
+            const digits = typeof f.key === 'string' && KEY_RE.test(f.key) ? f.key : randomKey();
+            return { key: digits, prayer: ownerView({ ...p, id: `x${p.createdMs.toString(36)}` }) };
+        }
+        const given = await keyOf(store, f.key);
+        const digits = given && (await store.hasKey(given)) ? f.key : await newKey(store);
+        const owner = await store.keyId(digits);
+        const created = await store.create({ ...p, owner, ...derive(p, today) });
+        return { key: digits, prayer: ownerView(created) };
+    },
+
+    async pray(store, { id }) {
+        const p = await found(store, id);
+        if (p.status !== 'open' || !shownPublic(p, store.today())) fail('not_open', '지금은 물을 줄 수 없는 화분이에요.', 409);
+        return { count: await store.bump(p.id, 'count') };
+    },
+
+    async cheer(store, { id, index }) {
+        const p = await found(store, id);
+        if (!Number.isInteger(index) || index < 0 || index >= CHEERS.length) fail('invalid', '마음 한마디를 골라 주세요.');
+        if (!shownPublic(p, store.today())) fail('not_open', '지금은 마음을 보낼 수 없는 기도예요.', 409);
+        const cheers = cheersOf(p);
+        cheers[index] = await store.bump(p.id, `cheer${index}`);
+        return { cheers };
+    },
+
+    async joy(store, { id }) {
+        const p = await found(store, id);
+        if (p.status !== 'answered' || !shownPublic(p, store.today())) {
+            fail('not_answered', '아직 응답을 나누지 않은 기도예요.', 409);
+        }
+        return { joy: await store.bump(p.id, 'joy') };
+    },
+
+    async mine(store, { key }) {
+        const owner = await ownerOf(store, key);
+        return { prayers: (await store.owned(owner)).filter((p) => p.status !== 'closed').map(ownerView) };
+    },
+
+    async edit(store, { key, id, text, name }) {
+        const p = await owned(store, key, id);
+        if (p.status !== 'pending' && p.status !== 'open') fail('not_open', '지금은 고칠 수 없는 기도예요.', 409);
+        const nextText = cleanText(text);
+        const nextName = p.vis === 'public' ? cleanName(name) : null;
+        let fields;
+        if (p.status === 'pending' || p.vis === 'team') {
+            // 아직 정원에 오르지 않았거나 팀에게만 보이는 기도는 바로 고친다
+            fields = { text: nextText, name: nextName, pendingEdit: null };
+            if (p.status === 'pending') fields.title = makeTitle(nextText);
+        } else {
+            // 정원에 오른 공개 기도는 중보기도팀이 다시 읽은 뒤 바뀐다 (그동안 정원에는 예전 글)
+            const same = nextText === p.text && nextName === (p.name ?? null);
+            fields = { pendingEdit: same ? null : { text: nextText, name: nextName } };
+        }
+        return changed(await save(store, p, fields), store.today());
+    },
+
+    async answer(store, { key, id, note }) {
+        const p = await owned(store, key, id);
+        if (p.status !== 'open') fail('not_open', '지금은 응답을 알릴 수 없는 기도예요.', 409);
+        const text = String(note ?? '').trim().slice(0, LIMITS.note);
+        const today = store.today();
+        const fields = { status: 'answered', answeredAt: today };
+        if (p.vis === 'public' && text) {
+            // 감사 한 줄은 팀이 읽은 뒤 함께 보이고, 그동안 교회 식구들에게는 기본 인사가 보인다
+            Object.assign(fields, { pendingNote: text, answerNote: DEFAULT_THANKS });
+        } else {
+            Object.assign(fields, { answerNote: text || DEFAULT_THANKS, pendingNote: null });
+        }
+        return changed(await save(store, p, fields), today);
+    },
+
+    async extend(store, { key, id }) {
+        const p = await owned(store, key, id);
+        if (p.status !== 'pending' && p.status !== 'open') fail('not_open', '지금은 기간을 늘릴 수 없는 기도예요.', 409);
+        const today = store.today();
+        return changed(await save(store, p, { until: addDays(p.until > today ? p.until : today, EXTEND_DAYS) }), today);
+    },
+
+    async close(store, { key, id }) {
+        const p = await owned(store, key, id);
+        await save(store, p, { status: 'closed', closedAt: store.today() });
+        return { ok: true };
+    },
+
+    async delete(store, { key, id }) {
+        const p = await owned(store, key, id);
+        await store.remove(p.id);
+        return { ok: true };
+    },
+
+    // 이 기기의 열쇠(from)로 부탁한 기도를 불러온 열쇠(to)로 옮겨 하나로 묶는다. from 열쇠는 없어진다.
+    // from 도 있는 열쇠여야 한다: 아니면 남의 열쇠를 차례로 넣어 보는 길이 된다 (서버는 틀린 열쇠로 센다).
+    // 이미 없어진 열쇠(다른 기기에서 묶었거나 새 열쇠를 받았을 때)면 no_old_key 라서 화면은 그냥 넘어간다
+    async merge(store, { from, to }) {
+        const target = await ownerOf(store, to);
+        const source = await keyOf(store, from);
+        if (!source || !(await store.hasKey(source))) fail('no_old_key', '이 기기에 있던 열쇠는 이미 없어졌어요.', 404);
+        if (source !== target) {
+            const moving = await store.owned(source);
+            await store.updateMany(moving.map((p) => ({ id: p.id, fields: { owner: target } })));
+            await store.dropKey(source);
+        }
+        return { ok: true };
+    },
+};
+
+/* ── 중보기도팀 (관리자 확인은 서버가 먼저 한다) ── */
+const TEAM = {
+    async list(store) {
+        const order = { pending: 0, open: 1, answered: 2, closed: 3 };
+        const prayers = (await store.all())
+            .map(teamView)
+            .sort((a, b) => Number(b.review) - Number(a.review)
+                || (order[a.status] ?? 9) - (order[b.status] ?? 9)
+                || b.createdMs - a.createdMs);
+        return { prayers, today: store.today() };
+    },
+
+    // 받은 공개 기도를 정원에 심는다 (짧은 제목을 다듬어서)
+    async approve(store, { id, title }) {
+        const p = await found(store, id);
+        if (p.status !== 'pending') fail('not_pending', '이미 확인한 기도예요.', 409);
+        return teamResult(await save(store, p, { status: 'open', ...(title === undefined ? {} : { title: cleanTitle(title) }) }));
+    },
+
+    async 'apply-edit'(store, { id, title }) {
+        const p = await found(store, id);
+        if (!p.pendingEdit) fail('no_change', '확인할 고친 글이 없어요.', 409);
+        return teamResult(await save(store, p, {
+            text: p.pendingEdit.text,
+            name: p.pendingEdit.name ?? null,
+            pendingEdit: null,
+            ...(title === undefined ? {} : { title: cleanTitle(title) }),
+        }));
+    },
+
+    async 'drop-edit'(store, { id }) {
+        const p = await found(store, id);
+        return teamResult(await save(store, p, { pendingEdit: null }));
+    },
+
+    async 'apply-note'(store, { id }) {
+        const p = await found(store, id);
+        if (!p.pendingNote) fail('no_change', '확인할 감사 한 줄이 없어요.', 409);
+        return teamResult(await save(store, p, { answerNote: p.pendingNote, pendingNote: null }));
+    },
+
+    async 'drop-note'(store, { id }) {
+        const p = await found(store, id);
+        return teamResult(await save(store, p, { pendingNote: null }));
+    },
+
+    // 열쇠를 잊은 분이 전화로 부탁하면 대신 고친다 (짧은 제목만 다듬을 때도)
+    async edit(store, { id, text, name, title }) {
+        const p = await found(store, id);
+        const fields = {};
+        if (text !== undefined) fields.text = cleanText(text);
+        if (name !== undefined) fields.name = p.vis === 'public' ? cleanName(name) : null;
+        if (title !== undefined) fields.title = cleanTitle(title);
+        if (!Object.keys(fields).length) fail('invalid', '고칠 내용이 없어요.');
+        return teamResult(await save(store, p, fields));
+    },
+
+    // 정원에 올리기 어려운 글: 홈페이지에서는 내리고 중보기도팀만 기도한다
+    async only(store, { id }) {
+        const p = await found(store, id);
+        return teamResult(await save(store, p, {
+            vis: 'team',
+            name: null,
+            ...(p.status === 'pending' ? { status: 'open' } : {}),
+            ...(p.pendingEdit ? { text: p.pendingEdit.text, pendingEdit: null } : {}),
+            ...(p.pendingNote ? { answerNote: p.pendingNote, pendingNote: null } : {}),
+        }));
+    },
+
+    async close(store, { id }) {
+        const p = await found(store, id);
+        return teamResult(await save(store, p, { status: 'closed', closedAt: store.today() }));
+    },
+
+    async delete(store, { id }) {
+        const p = await found(store, id);
+        await store.remove(p.id);
+        return { ok: true };
+    },
+
+    // 화요 중보기도회에서 함께 기도한 기도 제목에 날짜를 남긴다
+    async prayed(store, { ids, date }) {
+        if (!Array.isArray(ids) || !ids.length || ids.length > 300) fail('invalid', '기도한 기도 제목을 골라 주세요.');
+        if (date !== undefined && !isDay(date)) fail('invalid', '날짜 모양이 맞지 않아요.');
+        const day = date ?? store.today();
+        const wanted = [...new Set(ids.filter((id) => typeof id === 'string' && ID_RE.test(id)))];
+        const prayers = wanted.length ? await store.getMany(wanted) : [];
+        // 기도한 날짜는 정원에 보일지 · 지울 날에 영향이 없어 그 칸만 바꾼다
+        await store.updateMany(prayers.map((p) => ({ id: p.id, fields: { teamPrayedAt: day } })));
+        return { prayers: prayers.map((p) => teamView({ ...p, teamPrayedAt: day })) };
+    },
+
+    // 열쇠를 잊은 분께 새 열쇠를 드린다: 그분 기도를 모두 새 열쇠로 옮기고, 잃어버린 열쇠는 없앤다
+    async rekey(store, { id }) {
+        const p = await found(store, id);
+        const digits = await newKey(store);
+        const owner = await store.keyId(digits);
+        const items = p.owner ? await store.owned(p.owner) : [p];
+        await store.updateMany(items.map((x) => ({ id: x.id, fields: { owner } })));
+        if (p.owner && p.owner !== owner) await store.dropKey(p.owner);
+        return { key: digits, count: items.length };
+    },
+};
+
+// action: list · submit · pray · cheer · joy · mine · edit · answer · extend · close · delete · merge
+//         team-list · team-approve · team-apply-edit · team-drop-edit · team-apply-note · team-drop-note
+//         team-edit · team-only · team-close · team-delete · team-prayed · team-rekey
+// team: 서버가 중보기도팀(관리자) 로그인을 확인했을 때만 true
+export const runPrayerAction = async (store, action, body, { team = false } = {}) => {
+    const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    const name = String(action ?? '');
+    if (name.startsWith('team-')) {
+        if (!team) fail('forbidden', '중보기도팀 계정으로 로그인해 주세요.', 403);
+        const run = Object.hasOwn(TEAM, name.slice(5)) ? TEAM[name.slice(5)] : null;
+        if (!run) fail('unknown', '알 수 없는 요청이에요.', 404);
+        return run(store, input);
+    }
+    const run = Object.hasOwn(PUBLIC, name) ? PUBLIC[name] : null;
+    if (!run) fail('unknown', '알 수 없는 요청이에요.', 404);
+    return run(store, input);
+};

@@ -1,5 +1,6 @@
 // 중보기도 '기도 정원' (src/pages/PrayerPage.jsx) 의 데이터.
-// - 서버: Cloudflare Pages 함수 /api/prayer/<동작> (서비스 계정으로 Firestore에 쓴다. 다음 단계에서 만든다)
+// - 서버: Cloudflare Pages 함수 /api/prayer/<동작> (functions/api/prayer/[action].js, 서비스 계정으로 Firestore에 쓴다)
+//         규칙은 src/lib/prayerCore.js 한 곳에 있고, 개발 화면의 예시 저장소(prayerSample.js)도 같은 규칙을 쓴다
 // - 이 기기: 내 기도 열쇠 · 오늘 물 준 화분 · 보낸 마음 한마디 · 함께 기뻐한 기도 (localStorage)
 // 로그인·연락처·기기 정보는 받지 않는다. 열쇠는 서버가 알아볼 수 없게 바꿔(HMAC) 저장한다.
 //

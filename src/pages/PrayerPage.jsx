@@ -448,8 +448,13 @@ const PrayerPage = () => {
             let result = await prayerApi.mine(digits);
             const oldKey = deviceStore.getKey();
             if (oldKey && oldKey !== digits) {
-                await prayerApi.merge(oldKey, digits);
-                result = await prayerApi.mine(digits);
+                try {
+                    await prayerApi.merge(oldKey, digits);
+                    result = await prayerApi.mine(digits);
+                } catch (e) {
+                    // 이 기기에 있던 열쇠가 이미 없어졌으면(다른 기기에서 묶었거나 새 열쇠를 받았으면) 옮길 기도가 없다
+                    if (e.code !== 'no_old_key') throw e;
+                }
             }
             deviceStore.setKey(digits);
             setKey(digits);
