@@ -1,0 +1,1229 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>중보기도팀 화면 시안</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,300..500,0..1,0">
+<style>
+@font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Regular.woff') format('woff'); font-weight: 400; }
+@font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Medium.woff') format('woff'); font-weight: 500; }
+
+/* 관리자 화면(관리자 라운지)에 이미 있는 색을 그대로 쓰고, 기도 정원 화분 그림만 빌려 온다 */
+:root {
+  --page: #EDEFF2;
+  --ink: #1F2937;
+  --ink-2: #4B5563;
+  --muted: #6B7280;
+  --plane: #F9FAFB;
+  --hair: #F3F4F6;
+  --line: #E5E7EB;
+  --side: #111827;
+  --focus: #37ABEA;
+  --danger: #B42318;
+  --warm-bg: #FDEEE8;
+  --warm-ink: #8A2C0D;
+  --mark: #FDE68A;
+  --del-bg: #FEE2E2;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 40px 24px 96px;
+  background: var(--page); color: var(--ink);
+  font-family: 'JayeonSans', system-ui, sans-serif;
+  font-size: 17px; line-height: 1.6; letter-spacing: -0.02em; word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+@media (max-width: 520px) { body { padding: 24px 12px 64px; } }
+button, input, textarea { font: inherit; letter-spacing: inherit; color: inherit; -webkit-tap-highlight-color: transparent; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.material-symbols-outlined { font-size: 22px; line-height: 1; font-variation-settings: 'FILL' 0; }
+.fill { font-variation-settings: 'FILL' 1; }
+
+/* ── 시안 바깥 틀 ── */
+.intro, .tabs, .panel { max-width: 1320px; margin-left: auto; margin-right: auto; }
+.intro { margin-bottom: 24px; }
+.intro h1 { margin: 0 0 6px; font-size: 28px; font-weight: 500; line-height: 1.3; letter-spacing: -0.03em; }
+.intro p { margin: 0; max-width: 820px; color: var(--ink-2); font-size: 16px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.tab { min-height: 48px; padding: 0 22px; border: 0; border-radius: 999px; background: #fff; font-size: 16px; cursor: pointer; transition: transform .2s ease; }
+@media (hover: hover) and (pointer: fine) { .tab:hover { transform: translateY(-2px); } }
+.tab[aria-selected="true"] { background: var(--ink); color: #fff; }
+.optdesc { max-width: 860px; margin: 0 0 6px; color: var(--ink-2); font-size: 16px; }
+.try { max-width: 860px; margin: 0 0 24px; color: var(--muted); font-size: 15px; }
+.stage { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 32px; align-items: start; }
+@media (max-width: 1180px) { .stage { grid-template-columns: minmax(0, 1fr); } .phone-col { justify-self: center; width: 100%; max-width: 390px; } }
+.cap { margin: 0 0 8px 4px; font-size: 14px; color: var(--muted); }
+
+/* 컴퓨터 화면: 1280px 로 그리고 칸 너비에 맞춰 줄인다 */
+.desk-viewport { position: relative; overflow: hidden; border-radius: 14px; background: var(--plane); box-shadow: 0 24px 48px -24px rgba(17, 24, 39, .35); }
+.desk { position: relative; width: 1280px; height: 960px; display: flex; align-items: stretch; overflow: hidden; transform-origin: 0 0; background: var(--plane); }
+.side { width: 250px; flex: none; display: flex; flex-direction: column; background: var(--side); color: #fff; }
+.side .logo { padding: 24px; border-bottom: 1px solid #374151; font-size: 20px; }
+.side nav { flex: 1; display: flex; flex-direction: column; padding: 24px 0; }
+.side .item { display: flex; align-items: center; gap: 12px; padding: 12px 24px; color: #9CA3AF; font-size: 15px; }
+.side .item.on { padding-left: 20px; border-left: 4px solid #FBCB51; background: #374151; color: #fff; }
+.side .item .count { margin-left: auto; min-width: 26px; padding: 1px 8px; border-radius: 999px; background: #FBCB51; color: #111827; font-size: 13px; text-align: center; }
+.side .item .count[hidden] { display: none; }
+.side-foot { display: flex; flex-direction: column; gap: 12px; padding: 24px; border-top: 1px solid #374151; color: #9CA3AF; font-size: 14px; text-align: center; }
+.side-foot span:first-child { padding: 9px; border: 1px solid #4B5563; border-radius: 6px; color: #D1D5DB; }
+.desk .main { flex: 1; min-width: 0; padding: 36px 40px 48px; overflow-y: auto; }
+
+/* 휴대폰 화면 */
+.phone { position: relative; width: 390px; max-width: 100%; height: 800px; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 36px; background: var(--plane); box-shadow: 0 24px 48px -24px rgba(17, 24, 39, .35); }
+.pbar { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 60px; padding: 8px 20px; background: var(--side); color: #fff; font-size: 18px; }
+.pmenu { display: inline-flex; align-items: center; gap: 10px; }
+.pbar .count { min-width: 26px; padding: 1px 8px; border-radius: 999px; background: #FBCB51; color: #111827; font-size: 13px; line-height: 1.5; text-align: center; }
+.pbar .count[hidden] { display: none; }
+.phone .main { flex: 1; min-height: 0; padding: 20px 16px 40px; overflow-y: auto; }
+
+/* ── 중보기도 화면 안 ── */
+.main { container-type: inline-size; container-name: main; }
+.pg-head { margin-bottom: 20px; }
+.pg-head h1 { margin: 0 0 2px; font-size: 30px; font-weight: 500; line-height: 1.3; letter-spacing: -0.03em; }
+.pg-head p { margin: 0; color: var(--muted); font-size: 16px; }
+
+/* 맨 위 칸 바꾸기 */
+.seg { display: flex; gap: 4px; margin-bottom: 20px; padding: 4px; border-radius: 999px; background: #E6E9ED; }
+.seg button { flex: 1; min-width: 0; min-height: 48px; padding: 0 8px; border: 0; border-radius: 999px; background: transparent; color: var(--ink-2); font-size: 16px; white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.seg button:active { transform: scale(0.97); }
+.seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(17, 24, 39, .14); }
+.seg .n { margin-left: 4px; color: var(--muted); font-variant-numeric: tabular-nums; }
+.seg button[aria-pressed="true"] .n { color: var(--ink); }
+
+/* 카드 · 글 */
+.card { position: relative; padding: 28px; border: 1px solid var(--hair); border-radius: 20px; background: #fff; box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .05), 0 2px 4px -1px rgba(0, 0, 0, .03); }
+.kind { display: flex; align-items: center; gap: 6px; margin: 0 0 14px; color: var(--muted); font-size: 15px; }
+.kind .material-symbols-outlined { font-size: 20px; }
+.ptitle { margin: 0 0 12px; font-size: 22px; font-weight: 500; line-height: 1.45; }
+.ptext { margin: 0; font-size: 18px; line-height: 1.75; }
+.lab { margin: 18px 0 6px; color: var(--ink-2); font-size: 16px; }
+.lab:first-child { margin-top: 0; }
+.was { padding: 14px 16px; border-radius: 14px; background: var(--plane); color: var(--ink-2); }
+.now { padding: 14px 16px; border-radius: 14px; box-shadow: inset 0 0 0 1px var(--line); }
+mark { padding: 1px 2px; border-radius: 4px; background: var(--mark); color: inherit; }
+del { padding: 1px 2px; border-radius: 4px; background: var(--del-bg); text-decoration-color: var(--danger); }
+.hint { margin: 10px 0 0; color: var(--muted); font-size: 15px; }
+.quote { margin: 0; padding: 16px 18px; border-radius: 14px; background: var(--plane); font-size: 18px; line-height: 1.7; }
+.facts { display: grid; gap: 8px; margin: 20px 0 0; padding: 18px 0 0; border-top: 1px solid var(--hair); }
+.facts div { display: grid; grid-template-columns: 5.6em minmax(0, 1fr); gap: 12px; font-size: 16px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; }
+.left { margin: 0 0 12px; color: var(--ink-2); font-size: 16px; }
+
+/* 많이 힘든 마음이 담긴 글 */
+.crisis { display: grid; gap: 4px; margin: 0 0 18px; padding: 16px 18px; border-radius: 14px; background: var(--warm-bg); color: var(--warm-ink); font-size: 16px; line-height: 1.6; }
+.crisis b { display: flex; align-items: center; gap: 6px; font-size: 17px; font-weight: 500; }
+
+/* 입력 칸 */
+.field { margin-top: 22px; }
+.field label { display: block; margin: 0 0 6px; color: var(--ink-2); font-size: 16px; }
+.field input, .field textarea { display: block; width: 100%; min-height: 52px; padding: 12px 16px; border: 1px solid #D1D5DB; border-radius: 12px; background: #fff; font-size: 18px; line-height: 1.6; }
+.field textarea { min-height: 150px; resize: vertical; }
+.field .help { display: flex; justify-content: space-between; gap: 12px; margin: 6px 0 0; color: var(--muted); font-size: 15px; }
+.field .help span:last-child { flex: none; font-variant-numeric: tabular-nums; }
+
+/* 단추 */
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 26px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 24px; border: 0; border-radius: 999px; font-size: 17px; white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease-out), background-color 160ms ease; }
+.btn:active { transform: scale(0.97); }
+.btn .material-symbols-outlined { font-size: 22px; }
+.btn.primary { background: var(--ink); color: #fff; }
+.btn.secondary { background: #EEF0F3; color: var(--ink); }
+.btn.ghost { background: transparent; color: var(--ink-2); }
+.btn.danger { background: transparent; color: var(--danger); }
+.btn.danger.armed { background: var(--del-bg); }
+.quiet { display: flex; flex-wrap: wrap; gap: 4px; margin: 8px 0 0 -8px; }
+.quiet .btn { padding: 0 16px; white-space: normal; line-height: 1.3; }
+.rail .actions { display: grid; }
+.rail .actions .btn { width: 100%; }
+.rail .quiet { display: grid; grid-template-columns: 1fr 1fr; margin-left: 0; }
+.btn.sm { min-height: 48px; padding: 0 18px; font-size: 16px; }
+@media (hover: hover) and (pointer: fine) {
+  .btn.primary:hover { background: #111827; }
+  .btn.secondary:hover { background: #E3E6EA; }
+  .btn.ghost:hover, .btn.danger:hover { background: #F3F4F6; }
+}
+.iconbtn { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 0; border-radius: 999px; background: #EEF0F3; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.iconbtn:active { transform: scale(0.95); }
+.linkbtn { display: inline-flex; align-items: center; gap: 4px; min-height: 48px; padding: 0 4px; border: 0; background: none; color: var(--ink-2); font-size: 16px; cursor: pointer; }
+
+/* 목록 */
+.list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 10px 14px 10px 12px; border: 1px solid var(--hair); border-radius: 16px; background: #fff; text-align: left; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.row:active { transform: scale(0.98); }
+.row .art { width: 44px; height: 48px; }
+.row .t { display: block; font-size: 17px; line-height: 1.45; }
+.row .m { display: block; margin-top: 2px; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.row.on { box-shadow: inset 0 0 0 2px var(--ink); }
+.row.warm { background: var(--warm-bg); border-color: var(--warm-bg); }
+.row.warm .m { color: var(--warm-ink); }
+.row .end { color: var(--muted); }
+.row .tick { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; border-radius: 999px; box-shadow: inset 0 0 0 2px #9CA3AF; color: transparent; }
+.row[aria-pressed="true"] .tick { background: var(--ink); box-shadow: none; color: #fff; }
+.group-h { display: flex; align-items: baseline; gap: 8px; margin: 26px 0 10px; font-size: 18px; font-weight: 500; }
+.group-h:first-child { margin-top: 0; }
+.group-h small { color: var(--muted); font-size: 15px; font-weight: 400; }
+.search { display: flex; align-items: center; gap: 8px; min-height: 52px; margin-bottom: 14px; padding: 0 14px; border: 1px solid #D1D5DB; border-radius: 14px; background: #fff; color: var(--muted); }
+.search input { flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: transparent; color: var(--ink); font-size: 17px; }
+.search:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
+.tools { margin: 0 0 14px; }
+.empty { margin: 0; padding: 32px 8px; color: var(--muted); font-size: 16px; text-align: center; }
+
+/* 다 봤어요 */
+.done { display: grid; justify-items: center; gap: 6px; padding: 40px 28px; text-align: center; }
+.done .art { width: 96px; height: 106px; margin-bottom: 6px; }
+.done h3 { margin: 0; font-size: 22px; font-weight: 500; }
+.done p { margin: 0 0 14px; color: var(--ink-2); font-size: 16px; }
+
+/* 옆 칸 (컴퓨터) */
+.rail { display: grid; gap: 16px; align-content: start; }
+.rail .card { padding: 22px; }
+.rail h3 { margin: 0 0 12px; font-size: 18px; font-weight: 500; }
+.queue { display: grid; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.queue li { display: grid; gap: 0; padding: 10px 12px; border-radius: 12px; font-size: 16px; line-height: 1.45; }
+.queue li small { color: var(--muted); font-size: 14px; }
+.queue li.now { background: #EEF0F3; }
+.queue li.warm small { color: var(--warm-ink); }
+.week { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: 16px; }
+.week b { font-weight: 500; }
+
+.a-grid { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 24px; align-items: start; }
+.b-grid { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 24px; align-items: start; }
+.b-detail { position: sticky; top: 0; }
+.c-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 24px; align-items: start; }
+.c-grid .rail { position: sticky; top: 0; }
+.rail .banner { margin-bottom: 0; }
+.rail .more { margin: 4px 0 0; }
+
+/* 화요 기도회 순서지 */
+.meet-head { display: grid; gap: 2px; margin-bottom: 8px; }
+.meet-head .kind { margin: 0; }
+.meet-head h2 { margin: 0; font-size: 26px; font-weight: 500; line-height: 1.35; }
+.meet-head p { margin: 0; color: var(--ink-2); font-size: 16px; }
+.meet-tools { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.meet-sec h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin: 30px 0 4px; font-size: 20px; font-weight: 500; }
+.meet-sec h3 small { color: var(--muted); font-size: 15px; font-weight: 400; }
+.meet-sec .sub { margin: 0 0 12px; color: var(--muted); font-size: 15px; }
+.mitems { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mitem { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 20px; align-items: start; padding: 20px; border: 1px solid var(--hair); border-radius: 16px; background: #fff; }
+.mitem .t { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.45; }
+.mitem .x { margin: 6px 0 0; font-size: 17px; line-height: 1.75; }
+.mitem .m { margin: 8px 0 0; color: var(--muted); font-size: 15px; }
+.mitem .note { margin: 10px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--plane); font-size: 17px; }
+.mitem.warm { background: var(--warm-bg); border-color: var(--warm-bg); }
+.mitem.warm .m { color: var(--warm-ink); }
+.check { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px 0 14px; border: 1px solid #D1D5DB; border-radius: 999px; background: #fff; color: var(--ink-2); font-size: 16px; white-space: nowrap; cursor: pointer; transition: transform 160ms var(--ease-out); }
+.check:active { transform: scale(0.97); }
+.check[aria-pressed="true"] { border-color: var(--ink); background: var(--ink); color: #fff; }
+.saved { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 4px; color: var(--ink-2); font-size: 16px; white-space: nowrap; }
+.saved .material-symbols-outlined { color: var(--ink); }
+.savebar { position: sticky; bottom: -1px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; margin: 24px -4px 0; padding: 14px 16px; border-radius: 20px; background: rgba(255, 255, 255, .92); box-shadow: 0 -1px 0 var(--line), 0 10px 30px -12px rgba(17, 24, 39, .3); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.savebar p { margin: 0; font-size: 17px; }
+.savebar .btns { display: flex; gap: 8px; }
+.banner { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4px 14px; margin-bottom: 26px; padding: 18px 20px; border-radius: 20px; background: #fff; box-shadow: inset 0 0 0 1px var(--line); }
+.banner .art { width: 44px; height: 48px; }
+.banner b { display: block; font-size: 18px; font-weight: 500; line-height: 1.45; }
+.banner span { display: block; color: var(--ink-2); font-size: 15px; }
+.banner.warm span { color: var(--warm-ink); }
+.banner .btn { grid-column: 1 / -1; margin-top: 10px; }
+.back { margin: -6px 0 12px; }
+.more { margin: 28px 0 0; }
+
+/* 새 열쇠 · 대신 고치기 */
+.panel-box { margin-top: 22px; padding: 20px; border-radius: 16px; background: var(--plane); }
+.panel-box p { margin: 0; font-size: 17px; }
+.panel-box .actions { margin-top: 18px; }
+.panel-box .key { margin: 8px 0 4px; font-size: 40px; font-weight: 500; line-height: 1.3; letter-spacing: 0.04em; font-variant-numeric: tabular-nums; }
+.panel-box .hint { margin: 10px 0 0; font-size: 15px; }
+
+/* 아래에서 올라오는 시트 (휴대폰) · 가운데 창 (컴퓨터) */
+.scrim { position: absolute; inset: 0; z-index: 20; background: rgba(17, 24, 39, .42); opacity: 0; transition: opacity 200ms ease; }
+.scrim.on { opacity: 1; }
+.sheet { position: absolute; z-index: 21; overflow-y: auto; background: #fff; container-type: inline-size; container-name: main; }
+.phone .sheet { left: 0; right: 0; bottom: 0; max-height: 90%; padding: 10px 20px 32px; border-radius: 26px 26px 0 0; transform: translateY(100%); transition: transform 320ms var(--ease-drawer); }
+.phone .sheet.on { transform: translateY(0); }
+.phone .sheet.out { transition-duration: 220ms; }
+.desk .sheet { left: 50%; top: 50%; width: 720px; margin-left: 125px; max-height: 82%; padding: 18px 32px 36px; border-radius: 22px; opacity: 0; transform: translate(-50%, -50%) scale(0.97); transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out); }
+.desk .sheet.on { opacity: 1; transform: translate(-50%, -50%); }
+.sheet .grab { width: 40px; height: 5px; margin: 0 auto 8px; border-radius: 3px; background: #D1D5DB; }
+.desk .sheet .grab { display: none; }
+.sheet-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.sheet-title { margin: 0; font-size: 18px; font-weight: 500; line-height: 1.4; }
+.sheet .card { padding: 0; border: 0; box-shadow: none; }
+
+/* 알림 */
+.toast { position: absolute; left: 50%; bottom: 28px; z-index: 40; width: max-content; max-width: calc(100% - 32px); padding: 14px 20px; border-radius: 16px; background: #111827; color: #fff; font-size: 16px; line-height: 1.5; opacity: 0; transform: translate(-50%, 12px); transition: opacity 220ms var(--ease-out), transform 220ms var(--ease-out); pointer-events: none; }
+.toast.on { opacity: 1; transform: translate(-50%, 0); }
+.desk .toast { bottom: 36px; margin-left: 125px; }
+
+/* 종이로 뽑으면: A4 를 640px 너비로 그린다 (13px ≈ 실제 종이 12pt) */
+.paper-wrap { margin-top: 40px; }
+.pages { display: flex; gap: 24px; overflow-x: auto; padding: 4px 4px 28px; }
+.paper { position: relative; flex: none; width: 640px; height: 905px; overflow: hidden; padding: 48px 56px 64px; border-radius: 4px; background: #fff; color: #111; font-size: 13px; line-height: 1.6; box-shadow: 0 24px 48px -24px rgba(17, 24, 39, .35); }
+.paper-measure { position: absolute; left: -10000px; top: 0; visibility: hidden; }
+.paper header { margin-bottom: 8px; padding-bottom: 14px; border-bottom: 1px solid #111; }
+.paper header p { margin: 0; color: #444; font-size: 12px; }
+.paper header h2 { margin: 2px 0; font-size: 22px; font-weight: 500; line-height: 1.4; }
+.paper .cont { margin: 0 0 4px; padding-bottom: 10px; border-bottom: 1px solid #ccc; color: #444; font-size: 12px; }
+.paper h3 { margin: 18px 0 8px; font-size: 15px; font-weight: 500; }
+.pitem { display: grid; grid-template-columns: 14px minmax(0, 1fr); gap: 10px; margin: 0 0 10px; }
+.pitem .box { width: 13px; height: 13px; margin-top: 4px; border: 1px solid #111; }
+.pitem b { font-size: 14px; font-weight: 500; }
+.pitem i { font-style: normal; color: #555; }
+.pitem p { margin: 1px 0 0; color: #333; }
+.paper footer { margin-top: 18px; padding-top: 10px; border-top: 1px solid #ccc; color: #555; font-size: 12px; }
+.paper .pno { position: absolute; right: 56px; bottom: 28px; margin: 0; color: #777; font-size: 11px; }
+.paper-wrap.flash .paper { animation: flash 900ms var(--ease-out); }
+@keyframes flash { 0% { box-shadow: 0 0 0 6px rgba(55, 171, 234, .55); } 100% { box-shadow: 0 24px 48px -24px rgba(17, 24, 39, .35); } }
+
+/* 좁은 화면 (휴대폰 틀 안) */
+@container main (max-width: 640px) {
+  .pg-head h1 { font-size: 26px; }
+  .card { padding: 22px 20px; }
+  .ptitle { font-size: 21px; }
+  .actions { display: grid; }
+  .actions .btn { width: 100%; }
+  .quiet { display: grid; grid-template-columns: 1fr 1fr; margin-left: 0; }
+  .quiet .btn:only-child { grid-column: 1 / -1; }
+  .a-grid, .b-grid, .c-grid { grid-template-columns: minmax(0, 1fr); }
+  .mitem { grid-template-columns: minmax(0, 1fr); padding: 18px; }
+  .mitem .check { justify-self: start; }
+  .meet-head h2 { font-size: 23px; }
+  .savebar { margin: 20px -6px 0; padding: 10px 10px 10px 16px; }
+  .facts div { grid-template-columns: 5em minmax(0, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .phone .sheet { transform: none; opacity: 0; transition: opacity 200ms ease; }
+  .phone .sheet.on { opacity: 1; }
+  .desk .sheet, .desk .sheet.on { transform: translate(-50%, -50%); }
+  .toast, .toast.on { transform: translate(-50%, 0); }
+  .paper-wrap.flash .paper { animation: none; }
+}
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>중보기도팀 화면 시안</h1>
+  <p>기도 정원에 들어온 기도를 중보기도팀이 읽고 정원에 심는 화면이에요. 화요 중보기도회에서 함께 기도한 것도 여기서 남겨요. 관리자 라운지 메뉴의 ‘중보기도’로 들어가요. 예시 날짜는 중보기도회가 있는 12월 15일 화요일 아침이에요. 기도 글은 모두 예시이고, 단추는 눌러 볼 수 있지만 저장되지는 않아요.</p>
+</header>
+<div class="tabs" role="tablist" aria-label="시안 고르기">
+  <button class="tab" type="button" role="tab" id="tab-a" aria-controls="panel-a" data-key="a">A안 · 한 장씩 확인</button>
+  <button class="tab" type="button" role="tab" id="tab-b" aria-controls="panel-b" data-key="b">B안 · 목록과 자세히</button>
+  <button class="tab" type="button" role="tab" id="tab-c" aria-controls="panel-c" data-key="c">C안 · 화요 기도회 순서지</button>
+</div>
+<section class="panel" id="panel-a" role="tabpanel" aria-labelledby="tab-a" hidden></section>
+<section class="panel" id="panel-b" role="tabpanel" aria-labelledby="tab-b" hidden></section>
+<section class="panel" id="panel-c" role="tabpanel" aria-labelledby="tab-c" hidden></section>
+
+<script>
+(() => {
+'use strict';
+
+/* ── 작은 도구 ── */
+const RM = matchMedia('(prefers-reduced-motion: reduce)');
+const EASE_OUT = 'cubic-bezier(0.23, 1, 0.32, 1)';
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ic = (name, cls = '') => `<span class="material-symbols-outlined ${cls}" aria-hidden="true" translate="no">${name}</span>`;
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const day = (iso) => { const [, m, d] = iso.split('-').map(Number); return `${m}월 ${d}일`; };
+const when = (iso) => (iso === TODAY ? '오늘' : day(iso));
+
+/* ── 예시 기도 (오늘은 12월 15일 화요일 아침 · 오전 10시 30분에 화요 중보기도회) ── */
+const TODAY = '2026-12-15';
+const LAST_MEETING = '2026-12-08';
+const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
+const DATA = [
+  { id: 'k1', owner: 'A', tone: 1, status: 'pending', vis: 'public', crisis: true, name: null,
+    title: '요즘 너무 지쳐서 사라지고 싶다는…', text: '요즘 너무 지쳐서 사라지고 싶다는 생각까지 들어요. 다시 힘을 낼 수 있도록 기도해 주세요.',
+    createdAt: '2026-12-15', time: '오전 7시 40분', until: '2027-01-14', period: '한 달', count: 0, cheers: 0, teamPrayedAt: null },
+  { id: 'q1', owner: 'B', tone: 2, status: 'pending', vis: 'public', name: '이모',
+    title: '조카가 시험을 잘 치르도록', text: '조카가 다음 주에 자격증 시험을 봐요. 떨지 않고 준비한 만큼 풀 수 있도록 기도해 주세요.',
+    createdAt: '2026-12-15', time: '오전 9시 12분', until: '2027-01-14', period: '한 달', count: 0, cheers: 0, teamPrayedAt: null },
+  { id: 'p1', owner: 'C', tone: 0, status: 'open', vis: 'public', name: null,
+    title: '어머니 무릎 수술이 잘 끝나도록', text: '다음 주 화요일에 어머니가 무릎 수술을 받으세요. 수술이 잘 끝나고, 회복하시는 동안 덜 아프시도록 기도해 주세요.',
+    pendingEdit: { text: '수술 날짜가 다음 주 목요일로 바뀌었어요. 수술이 잘 끝나고, 회복하시는 동안 덜 아프시도록 기도해 주세요.', name: null },
+    createdAt: '2026-12-04', until: '2027-01-03', count: 14, cheers: 6, teamPrayedAt: '2026-12-08' },
+  { id: 'p10', owner: 'D', tone: 1, status: 'answered', vis: 'public', name: '박 권사',
+    title: '아버지가 무사히 퇴원하시도록', text: '아버지가 폐렴으로 입원하셨어요. 숨쉬기 편해지고 무사히 퇴원하시도록 기도해 주세요.',
+    pendingNote: '아버지가 어제 퇴원하셨어요. 함께 기도해 주셔서 정말 고마워요.', answerNote: DEFAULT_THANKS,
+    createdAt: '2026-11-26', answeredAt: '2026-12-14', until: '2026-12-26', count: 21, cheers: 9, joy: 4, teamPrayedAt: '2026-12-08' },
+  { id: 'p2', owner: 'E', tone: 2, status: 'open', vis: 'public', name: '김○○ 성도',
+    title: '옮긴 회사에 잘 적응하도록', text: '이번 달에 회사를 옮겼어요. 새 일을 잘 배우고 좋은 동료들을 만나도록 기도 부탁드려요.',
+    createdAt: '2026-12-14', until: '2026-12-28', count: 5, cheers: 2, teamPrayedAt: null },
+  { id: 'p9', owner: 'F', tone: 0, status: 'open', vis: 'public', name: '한 집사',
+    title: '오래 다투던 동생과 화해하도록', text: '몇 년째 연락하지 않던 동생과 이번 겨울에는 마음을 열고 만나고 싶어요. 용기를 주시도록 기도해 주세요.',
+    createdAt: '2026-12-12', until: '2026-12-26', count: 1, cheers: 1, teamPrayedAt: null },
+  { id: 'q2', owner: 'G', tone: 1, status: 'open', vis: 'team', name: null,
+    title: '남편 건강 검진 결과가 좋도록', text: '남편이 건강 검진에서 다시 검사를 받으라는 말을 들었어요. 결과가 좋게 나오도록 기도해 주세요.',
+    createdAt: '2026-12-13', until: '2027-01-12', count: 0, cheers: 0, teamPrayedAt: null },
+  { id: 'p4', owner: 'H', tone: 2, status: 'open', vis: 'public', name: '은혜 엄마',
+    title: '이사 온 동네에서 좋은 이웃을 만나도록', text: '지난달 신탄진으로 이사 왔어요. 아이들과 함께 마음 나눌 이웃을 만나고, 교회에도 잘 스며들고 싶어요.',
+    createdAt: '2026-12-03', until: '2027-01-02', count: 9, cheers: 4, teamPrayedAt: '2026-12-08' },
+  { id: 'p8', owner: 'I', tone: 0, status: 'open', vis: 'public', name: null,
+    title: '항암 치료를 잘 견디도록', text: '친구가 항암 치료를 시작했어요. 몸이 잘 견디고 마음도 지치지 않도록 함께 기도해 주세요.',
+    createdAt: '2026-12-01', until: '2027-03-01', count: 11, cheers: 8, teamPrayedAt: '2026-12-08' },
+  { id: 'p7', owner: 'J', tone: 1, status: 'open', vis: 'public', name: null,
+    title: '첫 아이를 건강하게 만나도록', text: '다음 달에 첫 아이가 태어나요. 엄마와 아기 모두 건강하게 만날 수 있도록 기도해 주세요.',
+    createdAt: '2026-12-07', until: '2027-01-06', count: 7, cheers: 5, teamPrayedAt: '2026-12-08' },
+  { id: 'p6', owner: 'K', tone: 2, status: 'open', vis: 'public', name: null,
+    title: '고3 아들이 진로를 잘 정하도록', text: '수능을 마친 아들이 어느 학과로 갈지 고민하고 있어요. 하고 싶은 일을 찾고 마음에 확신을 얻도록 기도해 주세요.',
+    createdAt: '2026-12-05', until: '2027-01-04', count: 3, cheers: 2, teamPrayedAt: '2026-12-08' },
+  { id: 'p3', owner: 'L', tone: 0, status: 'open', vis: 'public', name: null,
+    title: '오랜 불면이 나아지도록', text: '몇 달째 밤에 잠을 잘 못 자요. 몸과 마음이 쉬고, 다시 푹 잘 수 있도록 기도해 주세요.',
+    createdAt: '2026-12-06', until: '2027-01-05', count: 2, cheers: 1, teamPrayedAt: '2026-12-08' },
+  { id: 'r2', owner: 'C', tone: 1, status: 'open', vis: 'team', name: null,
+    title: '가게 형편이 나아지도록', text: '작은 가게를 하는데 요즘 손님이 많이 줄었어요. 버틸 힘과 지혜를 주시도록 기도해 주세요.',
+    createdAt: '2026-12-07', until: '2027-01-06', count: 0, cheers: 0, teamPrayedAt: '2026-12-08' },
+  { id: 'p5', owner: 'M', tone: 2, status: 'answered', vis: 'public', name: null,
+    title: '딸이 일할 곳을 찾도록', text: '졸업한 딸이 반년째 일자리를 찾고 있어요. 지치지 않고 맞는 곳을 만나도록 기도해 주세요.',
+    answerNote: '딸이 12월부터 새 직장에 출근해요. 함께 기도해 주셔서 고마워요.',
+    createdAt: '2026-11-04', answeredAt: '2026-12-02', until: '2026-12-04', count: 32, cheers: 11, joy: 18, teamPrayedAt: '2026-12-01' },
+  { id: 'c1', owner: 'N', tone: 0, status: 'closed', vis: 'public', name: null,
+    title: '허리 디스크 수술 뒤 잘 회복하도록', text: '허리 디스크 수술을 받았어요. 잘 회복해서 다시 걸을 수 있도록 기도해 주세요.',
+    createdAt: '2026-11-10', closedAt: '2026-12-05', until: '2026-12-10', count: 8, cheers: 3, teamPrayedAt: '2026-12-01' },
+];
+// 화면을 열 때 한 번: 아직 기도회에서 함께 기도한 적 없는 기도에 표시 (‘처음 기도해요’). 저장해도 자리가 바뀌지 않게
+const prep = (d) => structuredClone(d).map((p) => ({ ...p, fresh: !p.teamPrayedAt }));
+
+/* ── 화분 그림 (기도 정원과 같은 그림) ── */
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+<linearGradient id="g-coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9b4a0"/><stop offset="1" stop-color="#ea8165"/></linearGradient>
+<linearGradient id="g-sky" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6daf3"/><stop offset="1" stop-color="#74ade0"/></linearGradient>
+<linearGradient id="g-butter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9e0a1"/><stop offset="1" stop-color="#e9bb5b"/></linearGradient>
+<linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#acd8a0"/><stop offset="1" stop-color="#67a870"/></linearGradient>
+<filter id="grain" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+  <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="7" result="n"/>
+  <feColorMatrix in="n" type="matrix" values="0 0 0 0 0.36  0 0 0 0 0.25  0 0 0 0 0.16  0 0 0 -2.2 1.32" result="s"/>
+  <feComposite in="s" in2="SourceAlpha" operator="in" result="si"/>
+  <feComponentTransfer in="si" result="ss"><feFuncA type="linear" slope="0.16"/></feComponentTransfer>
+  <feMerge><feMergeNode in="SourceGraphic"/><feMergeNode in="ss"/></feMerge>
+</filter></defs></svg>`);
+const TONES = [
+  { grad: 'g-coral', light: '#f8b9a5' },
+  { grad: 'g-sky', light: '#c6e2f6' },
+  { grad: 'g-butter', light: '#fae3ad' },
+];
+const LEAF = 'M0 0C4 -8 15 -10 23 -3C15 3 6 4 0 0Z';
+const TULIP = '<path d="M0 4C-4.5 4 -10.5 .8 -11 -6.2C-11.4 -11.5 -9.4 -16 -7 -18.2C-5 -13.4 -2.6 -12.2 0 -16.4C2.6 -12.2 5 -13.4 7 -18.2C9.4 -16 11.4 -11.5 11 -6.2C10.5 .8 4.5 4 0 4Z" fill="url(#g-coral)"/><path d="M0 -16.4C-2.2 -12 -3 -6.6 0 1.4C3 -6.6 2.2 -12 0 -16.4Z" fill="#fccab9" opacity=".9"/>';
+const leaf = (y, s, dir, rot) => `<path d="${LEAF}" fill="url(#g-leaf)" transform="translate(60 ${y})${dir < 0 ? ' scale(-1 1)' : ''} rotate(${rot}) scale(${s})"/>`;
+const pair = (y, s, rot) => leaf(y, s, 1, rot) + leaf(y, s, -1, rot);
+function stageOf(p) {
+  if (p.status === 'answered') return 5;
+  if (p.status === 'pending') return 0;
+  const n = p.count || 0;
+  return n >= 12 ? 4 : n >= 6 ? 3 : n >= 3 ? 2 : n >= 1 ? 1 : 0;
+}
+function growth(stage) {
+  if (stage === 0) return '<ellipse cx="60" cy="86.5" rx="6.5" ry="4.2" fill="#b98563"/><path d="M60 83.5c0-4 1.6-6.6 4.6-7.6" stroke="#7db679" stroke-width="2.6" fill="none" stroke-linecap="round"/>';
+  const top = { 1: 66, 2: 52, 3: 40, 4: 30, 5: 31 }[stage];
+  let s = `<path d="M60 88C60 ${top + 18} 59 ${top + 8} 60 ${top}" stroke="#6aab73" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+  if (stage === 1) s += pair(68, 0.62, -35);
+  if (stage === 2) s += pair(72, 0.72, -15) + pair(55, 0.6, -35);
+  if (stage === 3) s += pair(76, 0.8, -10) + pair(60, 0.72, -20) + pair(44, 0.58, -38);
+  if (stage >= 4) s += pair(78, 0.86, -8) + pair(64, 0.8, -16) + pair(50, 0.7, -26) + pair(38, 0.52, -40);
+  if (stage === 4) s += '<path d="M60 17C55.6 22 55 28.5 60 32.5C65 28.5 64.4 22 60 17Z" fill="url(#g-leaf)"/><path d="M60 17C58.4 19.2 58 21.4 60 23.6C62 21.4 61.6 19.2 60 17Z" fill="#f4a58d"/>';
+  if (stage === 5) s += `<g transform="translate(60 27)">${TULIP}</g>`;
+  return s;
+}
+function plant(p, cls = 'art') {
+  const t = TONES[(p.tone || 0) % 3];
+  return `<svg class="${cls}" viewBox="0 0 120 132" aria-hidden="true"><g filter="url(#grain)">
+    <ellipse cx="60" cy="128.6" rx="30" ry="3" fill="#5a3a20" opacity=".1"/>
+    <path d="M31 92h58l-5.4 30.6a6 6 0 0 1-5.9 4.9H42.3a6 6 0 0 1-5.9-4.9Z" fill="url(#${t.grad})"/>
+    <rect x="27" y="84" width="66" height="12" rx="6" fill="${t.light}"/>
+    <ellipse cx="60" cy="88" rx="27" ry="3.2" fill="#8a5b43"/>
+    <g>${growth(typeof p.stage === 'number' ? p.stage : stageOf(p))}</g>
+  </g></svg>`;
+}
+
+/* ── 기도 하나를 읽는 말 ── */
+const needs = (p) => p.status === 'pending' || Boolean(p.pendingEdit) || Boolean(p.pendingNote);
+const kindOf = (p) => (p.status === 'pending' ? 'new' : p.pendingEdit ? 'edit' : 'note');
+const KIND_ORDER = { new: 0, edit: 1, note: 2 };
+// 많이 힘든 마음이 담긴 글을 가장 먼저, 그다음 새로 온 기도 · 고친 글 · 감사 한 줄
+const reviewQueue = (d) => d.filter(needs).sort((a, b) => Number(Boolean(b.crisis)) - Number(Boolean(a.crisis)) || KIND_ORDER[kindOf(a)] - KIND_ORDER[kindOf(b)]);
+// 한 장씩 볼 때(A안 · C안): ‘나중에 보기’를 누른 기도는 차례 맨 뒤로 (목사님 답을 기다릴 때)
+const queueOf = (ctx) => {
+  const q = reviewQueue(ctx.data);
+  return [...q.filter((p) => !ctx.later.includes(p.id)), ...ctx.later.map((id) => q.find((p) => p.id === id)).filter(Boolean)];
+};
+const putLater = (ctx, p) => { ctx.later = ctx.later.filter((id) => id !== p.id).concat(p.id); };
+const inGarden = (d) => d.filter((p) => p.vis === 'public' && p.status === 'open');
+const teamOnly = (d) => d.filter((p) => p.vis === 'team' && p.status === 'open');
+const praying = (d) => d.filter((p) => p.status === 'open');
+const past = (d) => d.filter((p) => p.status === 'answered' || p.status === 'closed');
+const who = (p) => (p.vis === 'team' ? '중보기도팀만' : p.name || '이름 없이');
+
+function metaOf(p) {
+  if (p.status === 'pending') return p.crisis ? '많이 힘든 마음이 담긴 글 · 먼저 봐 주세요' : `새로 온 기도 · ${when(p.createdAt)} ${p.time}`;
+  if (p.pendingEdit) return '고친 글을 확인해 주세요';
+  if (p.pendingNote) return '감사 한 줄을 확인해 주세요';
+  if (p.status === 'answered') return `응답됐어요 · ${day(p.answeredAt)}`;
+  if (p.status === 'closed') return `마무리했어요 · ${day(p.closedAt)}`;
+  const tail = p.teamPrayedAt === TODAY ? '오늘 함께 기도했어요' : `${day(p.until)}까지`;
+  return p.vis === 'team' ? `중보기도팀만 · ${tail}` : `${who(p)} · 물 ${p.count}번 · ${tail}`;
+}
+
+// 고친 글: 빠진 말은 옅은 빨강에 줄, 새로 쓴 말은 노란색
+function wordDiff(a, b) {
+  const A = a.split(/(\s+)/), B = b.split(/(\s+)/);
+  const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
+  for (let i = A.length - 1; i >= 0; i -= 1) for (let j = B.length - 1; j >= 0; j -= 1) {
+    L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  }
+  const was = [], now = [];
+  const wrap = (tag, t) => (/^\s+$/.test(t) ? t : `<${tag}>${esc(t)}</${tag}>`);
+  let i = 0, j = 0;
+  while (i < A.length && j < B.length) {
+    if (A[i] === B[j]) { was.push(esc(A[i])); now.push(esc(B[j])); i += 1; j += 1; }
+    else if (L[i + 1][j] >= L[i][j + 1]) { was.push(wrap('del', A[i])); i += 1; }
+    else { now.push(wrap('mark', B[j])); j += 1; }
+  }
+  while (i < A.length) { was.push(wrap('del', A[i])); i += 1; }
+  while (j < B.length) { now.push(wrap('mark', B[j])); j += 1; }
+  const join = (arr, tag) => arr.join('').replace(new RegExp(`</${tag}>(\\s+)<${tag}>`, 'g'), '$1');
+  return { was: join(was, 'del'), now: join(now, 'mark') };
+}
+
+/* ── 함께 쓰는 조각 ── */
+const crisisBox = () => `<div class="crisis" role="note">
+  <b>${ic('volunteer_activism')}많이 힘든 마음이 담긴 글이에요</b>
+  <span>정원에 올리기 전에 담당 목사님께 먼저 알려 주세요. 이런 글은 ‘중보기도팀만 기도하기’를 권해요.</span>
+  <span>부탁하신 분 화면에는 24시간 상담 전화(109)가 함께 안내되었어요.</span>
+</div>`;
+
+function reviewBody(p, ctx) {
+  const k = kindOf(p);
+  if (k === 'new') {
+    const fid = `${ctx.id}-title-${p.id}`;
+    const main = p.crisis
+      ? `<button class="btn primary" type="button" data-act="only">중보기도팀만 기도하기</button><button class="btn secondary" type="button" data-act="approve">${ic('potted_plant')}정원에 심기</button>`
+      : `<button class="btn primary" type="button" data-act="approve">${ic('potted_plant')}정원에 심기</button><button class="btn secondary" type="button" data-act="only">중보기도팀만 기도하기</button>`;
+    return {
+      kind: `${ic('potted_plant')}새로 온 기도 · ${when(p.createdAt)} ${p.time}`,
+      body: `${p.crisis ? crisisBox() : ''}
+        <p class="ptext">${esc(p.text)}</p>
+        <dl class="facts">
+          <div><dt>이름</dt><dd>${p.name ? esc(p.name) : '쓰지 않았어요'}</dd></div>
+          <div><dt>보이는 곳</dt><dd>홈페이지 기도 정원 (공개에 동의했어요)</dd></div>
+          <div><dt>기간</dt><dd>${day(p.until)}까지 · ${p.period}</dd></div>
+        </dl>
+        <div class="field">
+          <label for="${fid}">정원에 보일 짧은 제목</label>
+          <input id="${fid}" type="text" value="${esc(p.title)}" maxlength="30" data-title>
+          <p class="help"><span>글에서 저절로 만들었어요. 고쳐도 돼요.</span><span data-count>${p.title.length}/30</span></p>
+        </div>`,
+      acts: main,
+      quiet: '<button class="btn danger" type="button" data-act="remove">지우기</button>',
+    };
+  }
+  if (k === 'edit') {
+    const d = wordDiff(p.text, p.pendingEdit.text);
+    return {
+      kind: `${ic('edit_note')}고친 글 · 정원에 있는 기도`,
+      body: `<h3 class="ptitle">${esc(p.title)}</h3>
+        <p class="lab">지금 정원에 있는 글</p>
+        <p class="ptext was">${d.was}</p>
+        <p class="lab">새로 고친 글</p>
+        <p class="ptext now">${d.now}</p>
+        <p class="hint">새로 쓴 말은 노란색, 빠진 말은 옅은 빨간색으로 칠해 두었어요.</p>`,
+      acts: '<button class="btn primary" type="button" data-act="apply-edit">고친 글로 바꾸기</button><button class="btn secondary" type="button" data-act="drop-edit">지금 글 그대로 두기</button>',
+    };
+  }
+  return {
+    kind: `${ic('local_florist')}감사 한 줄 · 응답을 알려 왔어요`,
+    body: `<h3 class="ptitle">${esc(p.title)}</h3>
+      <p class="quote">${esc(p.pendingNote)}</p>
+      <p class="hint">확인하기 전까지 정원에는 기본 인사 ‘${DEFAULT_THANKS}’가 보여요.</p>`,
+    acts: '<button class="btn primary" type="button" data-act="apply-note">감사 한 줄도 보이기</button><button class="btn secondary" type="button" data-act="drop-note">기본 인사만 두기</button>',
+  };
+}
+function reviewCard(p, ctx, more = false) {
+  const r = reviewBody(p, ctx);
+  const quiet = (more ? '<button class="btn ghost" type="button" data-act="later">나중에 보기</button>' : '') + (r.quiet || '');
+  return `<article class="card rcard" data-id="${p.id}">
+    <p class="kind">${r.kind}</p>
+    ${r.body}
+    <div class="actions">${r.acts}</div>
+    ${quiet ? `<div class="quiet">${quiet}</div>` : ''}
+  </article>`;
+}
+const doneCard = (more = '') => `<div class="card done">
+  ${plant({ stage: 5, tone: 0 })}
+  <h3>확인할 기도를 다 봤어요</h3>
+  <p>새 기도가 오면 메뉴의 ‘중보기도’ 옆에 숫자로 알려 드려요.</p>
+  ${more}
+</div>`;
+
+function row(p, { on = false, pick = null } = {}) {
+  const warm = p.status === 'pending' && p.crisis;
+  const end = pick === null ? ic('chevron_right') : `<span class="tick">${ic('check')}</span>`;
+  const pressed = pick === null ? '' : ` aria-pressed="${pick}"`;
+  return `<button class="row${on ? ' on' : ''}${warm ? ' warm' : ''}" type="button" data-row="${p.id}" data-find="${esc(`${p.title} ${p.name || ''} ${p.text}`)}"${pressed}>
+    ${plant(p)}
+    <span><span class="t">${esc(p.title)}</span><span class="m">${esc(metaOf(p))}</span></span>
+    <span class="end">${end}</span>
+  </button>`;
+}
+const listOf = (items, opts) => (items.length
+  ? `<ul class="list">${items.map((p) => `<li>${row(p, opts?.(p))}</li>`).join('')}</ul>`
+  : '<p class="empty">여기에는 기도가 없어요.</p>');
+
+// 기도 하나 자세히 (B안, 그리고 A·C안의 ‘모든 기도’)
+function detail(p, ctx) {
+  if (needs(p)) {
+    const r = reviewBody(p, ctx);
+    return `<article class="card rcard" data-id="${p.id}">
+      <p class="kind">${r.kind}</p>
+      ${kindOf(p) === 'new' ? `<h3 class="ptitle">${esc(p.title)}</h3>` : ''}
+      ${r.body}
+      <div class="actions">${r.acts}</div>
+      ${r.quiet ? `<div class="quiet">${r.quiet}</div>` : ''}
+    </article>`;
+  }
+  const facts = [
+    ['이름', p.vis === 'team' ? '중보기도팀만 보여요' : p.name ? esc(p.name) : '쓰지 않았어요'],
+    ['보이는 곳', p.vis === 'team' ? '중보기도팀만' : '홈페이지 기도 정원'],
+    p.status === 'open' ? ['기간', `${day(p.until)}까지`] : null,
+    p.vis === 'public' ? ['함께한 마음', `물 ${p.count}번 · 마음 한마디 ${p.cheers || 0}번${p.joy ? ` · 함께 기뻐함 ${p.joy}번` : ''}`] : null,
+    ['화요 기도회', p.teamPrayedAt === TODAY ? '오늘 함께 기도했어요' : p.teamPrayedAt ? `${day(p.teamPrayedAt)}에 함께 기도했어요` : '아직 함께 기도하기 전이에요'],
+    ['부탁한 날', day(p.createdAt)],
+  ].filter(Boolean);
+  const kindLine = p.status === 'answered' ? `${ic('local_florist')}응답됐어요 · ${day(p.answeredAt)}`
+    : p.status === 'closed' ? `${ic('inventory_2')}마무리했어요 · ${day(p.closedAt)}`
+      : `${ic('potted_plant')}${p.vis === 'team' ? '중보기도팀만 기도하는 기도' : '정원에서 기도 중'}`;
+  let extra = '';
+  if (ctx.editing === p.id) {
+    extra = `<form class="panel-box" data-form="${p.id}">
+      <p>전화로 부탁받았을 때 대신 고쳐 드려요.</p>
+      <div class="field"><label for="${ctx.id}-et-${p.id}">기도 글</label><textarea id="${ctx.id}-et-${p.id}" maxlength="300" data-edit-text>${esc(p.text)}</textarea></div>
+      <div class="field"><label for="${ctx.id}-ti-${p.id}">짧은 제목</label><input id="${ctx.id}-ti-${p.id}" type="text" maxlength="30" value="${esc(p.title)}" data-edit-title></div>
+      <div class="actions"><button class="btn primary" type="button" data-act="save-edit">고친 것 저장</button><button class="btn ghost" type="button" data-act="cancel-edit">그만두기</button></div>
+    </form>`;
+  } else if (ctx.rekey?.id === p.id && ctx.rekey.key) {
+    extra = `<div class="panel-box" role="status">
+      <p>새 열쇠예요. 전화로 천천히 불러 드리세요.</p>
+      <p class="key">${ctx.rekey.key}</p>
+      <p class="hint">이 창을 닫으면 다시 볼 수 없어요. 예전 열쇠는 이제 쓸 수 없어요.</p>
+      <div class="actions"><button class="btn primary" type="button" data-act="rekey-done">다 불러 드렸어요</button></div>
+    </div>`;
+  } else if (ctx.rekey?.id === p.id) {
+    const n = ctx.data.filter((x) => x.owner === p.owner).length;
+    extra = `<div class="panel-box">
+      <p>열쇠를 잃어버리신 분께 새 열쇠를 드려요. 이분이 부탁한 기도 ${n}개가 새 열쇠로 옮겨 가고, 예전 열쇠는 더는 쓸 수 없어요.</p>
+      <div class="actions"><button class="btn primary" type="button" data-act="rekey-make">${ic('key')}새 열쇠 만들기</button><button class="btn ghost" type="button" data-act="rekey-cancel">그만두기</button></div>
+    </div>`;
+  }
+  const acts = [];
+  if (!extra) {
+    if (p.status === 'open') acts.push(`<button class="btn secondary" type="button" data-act="edit">${ic('edit')}대신 고치기</button>`);
+    acts.push(`<button class="btn secondary" type="button" data-act="rekey">${ic('key')}새 열쇠 드리기</button>`);
+    if (p.status !== 'closed') acts.push('<button class="btn secondary" type="button" data-act="close">마무리하기</button>');
+
+  }
+  return `<article class="card rcard" data-id="${p.id}">
+    <p class="kind">${kindLine}</p>
+    <h3 class="ptitle">${esc(p.title)}</h3>
+    <p class="ptext">${esc(p.text)}</p>
+    ${p.status === 'answered' && p.answerNote ? `<p class="lab">감사 한 줄</p><p class="quote">${esc(p.answerNote)}</p>` : ''}
+    <dl class="facts">${facts.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>
+    ${extra}
+    ${acts.length ? `<div class="actions">${acts.join('')}</div><div class="quiet"><button class="btn danger" type="button" data-act="remove">지우기</button></div>` : ''}
+  </article>`;
+}
+
+// 화요 중보기도회 순서지 (C안 첫 화면, A안 ‘화요 기도회’ 칸)
+function meetingLists(d) {
+  const open = d.filter((p) => p.status === 'open' || p.status === 'pending');
+  return {
+    fresh: open.filter((p) => p.fresh),
+    keep: open.filter((p) => !p.fresh),
+    thanks: d.filter((p) => p.status === 'answered' && p.answeredAt > LAST_MEETING),
+  };
+}
+const unsaved = (d) => { const L = meetingLists(d); return [...L.fresh, ...L.keep, ...L.thanks].filter((p) => p.teamPrayedAt !== TODAY); };
+function mitem(p, ctx) {
+  const saved = p.teamPrayedAt === TODAY;
+  const on = ctx.checked.has(p.id);
+  const bits = [who(p)];
+  if (p.status === 'pending') bits.push('정원에 심기 전');
+  if (p.vis === 'public' && p.status === 'open') bits.push(`물 ${p.count}번`);
+  if (p.teamPrayedAt && !saved) bits.push(`${day(p.teamPrayedAt)}에 함께 기도했어요`);
+  const end = saved
+    ? `<span class="saved">${ic('check_circle', 'fill')}오늘 함께 기도했어요</span>`
+    : `<button class="check" type="button" data-act="check" aria-pressed="${on}">${ic(on ? 'check_circle' : 'radio_button_unchecked', on ? 'fill' : '')}기도했어요</button>`;
+  const note = p.status === 'answered' ? `<p class="note">${esc(p.pendingNote || p.answerNote)}</p>` : '';
+  return `<li class="mitem${p.crisis && p.status === 'pending' ? ' warm' : ''}" data-id="${p.id}">
+    <div>
+      <p class="t">${esc(p.title)}</p>
+      <p class="x">${esc(p.text)}</p>
+      ${note}
+      <p class="m">${esc(bits.join(' · '))}</p>
+    </div>
+    ${end}
+  </li>`;
+}
+function meeting(ctx) {
+  const L = meetingLists(ctx.data);
+  const total = L.fresh.length + L.keep.length + L.thanks.length;
+  const left = unsaved(ctx.data).length;
+  const bar = left
+    ? `<p>고른 기도 <b data-picked>${ctx.checked.size}</b>개</p><button class="btn primary sm" type="button" data-act="save-checks">저장하기</button>`
+    : '<p>오늘 함께 기도한 것을 모두 남겼어요</p>';
+  const sec = (title, sub, items) => (items.length ? `<section class="meet-sec">
+    <h3>${title} <small>${items.length}개</small></h3>
+    ${sub ? `<p class="sub">${sub}</p>` : ''}
+    <ul class="mitems">${items.map((p) => mitem(p, ctx)).join('')}</ul>
+  </section>` : '');
+  return `<div class="meet">
+    <div class="meet-head">
+      <p class="kind">${ic('event')}오늘 화요 중보기도회</p>
+      <h2>12월 15일 화요일 오전 10시 30분</h2>
+      <p>소예배실 · 기도 제목 ${total}개</p>
+      <div class="meet-tools">
+        ${left ? `<button class="btn secondary sm" type="button" data-act="check-all">${ic('done_all')}모두 고르기</button>` : ''}
+        <button class="btn secondary sm" type="button" data-act="print">${ic('print')}종이로 뽑기</button>
+      </div>
+    </div>
+    ${sec('처음 기도해요', '아직 중보기도회에서 함께 기도하지 않은 기도예요.', L.fresh)}
+    ${sec('계속 기도해요', '', L.keep)}
+    ${sec('감사해요', '응답을 알려 온 기도예요. 함께 감사 기도를 드려요.', L.thanks)}
+    <div class="savebar">${bar}</div>
+  </div>`;
+}
+
+/* ── 누르면 바뀌는 것 (시안이라 이 화면 안에서만) ── */
+function review(ctx, p, act, btn) {
+  if (act === 'remove' && ctx.armed !== p.id) {
+    ctx.armed = p.id;
+    btn.textContent = '한 번 더 누르면 지워져요';
+    btn.classList.add('armed');
+    clearTimeout(ctx.armTimer);
+    ctx.armTimer = setTimeout(() => { if (btn.isConnected) { btn.textContent = '지우기'; btn.classList.remove('armed'); } ctx.armed = null; }, 4000);
+    return null;
+  }
+  ctx.armed = null;
+  const card = btn.closest('.rcard');
+  switch (act) {
+    case 'approve': {
+      const t = card?.querySelector('[data-title]')?.value.trim();
+      if (t) p.title = t;
+      p.status = 'open';
+      return '정원에 심었어요. 이제 교회 식구들이 물을 줄 수 있어요.';
+    }
+    case 'only':
+      p.vis = 'team'; p.name = null;
+      if (p.status === 'pending') p.status = 'open';
+      return '중보기도팀만 기도하도록 두었어요. 정원에는 보이지 않아요.';
+    case 'remove':
+      ctx.data.splice(ctx.data.indexOf(p), 1);
+      return '기도를 지웠어요.';
+    case 'apply-edit': p.text = p.pendingEdit.text; p.pendingEdit = null; return '고친 글로 바꿨어요.';
+    case 'drop-edit': p.pendingEdit = null; return '지금 글을 그대로 두었어요.';
+    case 'apply-note': p.answerNote = p.pendingNote; p.pendingNote = null; return '감사 한 줄이 정원에 보여요.';
+    case 'drop-note': p.pendingNote = null; return '기본 인사만 보이게 두었어요.';
+    case 'close': p.status = 'closed'; p.closedAt = TODAY; return '마무리했어요. 정원에서 내려갔어요.';
+    default: return undefined;
+  }
+}
+const REVIEW_ACTS = new Set(['approve', 'only', 'remove', 'apply-edit', 'drop-edit', 'apply-note', 'drop-note', 'close']);
+
+// 대신 고치기 · 새 열쇠 (B안 자세히)
+function manage(ctx, p, act, btn) {
+  switch (act) {
+    case 'edit': ctx.editing = p.id; ctx.rekey = null; return 'stay';
+    case 'cancel-edit': ctx.editing = null; return 'stay';
+    case 'save-edit': {
+      const form = btn.closest('[data-form]');
+      const text = form.querySelector('[data-edit-text]').value.trim();
+      const title = form.querySelector('[data-edit-title]').value.trim();
+      if (text.length >= 2) p.text = text;
+      if (title) p.title = title;
+      ctx.editing = null;
+      ctx.toast('대신 고쳤어요. 정원에도 바로 바뀌어요.');
+      return 'stay';
+    }
+    case 'rekey': ctx.rekey = { id: p.id }; ctx.editing = null; return 'stay';
+    case 'rekey-cancel': ctx.rekey = null; return 'stay';
+    case 'rekey-make': {
+      const n = String(Math.floor(Math.random() * 1e8)).padStart(8, '0');
+      ctx.rekey = { id: p.id, key: `${n.slice(0, 4)}-${n.slice(4)}` };
+      return 'stay';
+    }
+    case 'rekey-done': ctx.rekey = null; ctx.toast('새 열쇠를 드렸어요.'); return 'stay';
+    default: return null;
+  }
+}
+
+function toggleCheck(ctx, btn) {
+  const id = btn.closest('[data-id]').dataset.id;
+  if (ctx.checked.has(id)) ctx.checked.delete(id); else ctx.checked.add(id);
+  const on = ctx.checked.has(id);
+  btn.setAttribute('aria-pressed', String(on));
+  btn.innerHTML = `${ic(on ? 'check_circle' : 'radio_button_unchecked', on ? 'fill' : '')}기도했어요`;
+  ctx.root.querySelectorAll('[data-picked]').forEach((n) => { n.textContent = ctx.checked.size; });
+}
+function saveChecks(ctx) {
+  const n = ctx.checked.size;
+  if (!n) { ctx.toast('함께 기도한 것을 먼저 골라 주세요.'); return; }
+  ctx.data.forEach((p) => { if (ctx.checked.has(p.id)) p.teamPrayedAt = TODAY; });
+  ctx.checked.clear();
+  ctx.render();
+  ctx.toast(`함께 기도한 ${n}개를 남겼어요. 정원 화분에도 오늘 함께 기도했다고 보여요.`);
+}
+function printSheet(ctx) {
+  const wrap = ctx.opt === 'c' ? document.querySelector('#panel-c .paper-wrap') : null;
+  if (!wrap) { ctx.toast('A4 한 장으로 뽑혀요. 모양은 C안 맨 아래에 있어요.'); return; }
+  wrap.scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth', block: 'start' });
+  wrap.classList.remove('flash');
+  void wrap.offsetWidth;
+  wrap.classList.add('flash');
+}
+
+/* ── 카드 넘기기 (A안 · C안 확인) ── */
+function swap(ctx, scope, draw, msg) {
+  const card = scope().querySelector('.rcard');
+  const go = () => {
+    draw();
+    const next = scope().querySelector('.rcard, .done');
+    if (next) next.animate(RM.matches ? [{ opacity: 0 }, { opacity: 1 }] : [{ opacity: 0, transform: 'translateX(16px)' }, { opacity: 1, transform: 'none' }], { duration: 240, easing: EASE_OUT });
+    if (msg) ctx.toast(msg);
+  };
+  if (!card) { go(); return; }
+  card.animate(RM.matches ? [{ opacity: 1 }, { opacity: 0 }] : [{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateX(-16px)' }], { duration: 160, easing: EASE_OUT, fill: 'forwards' }).finished.then(go, go);
+}
+
+/* ── 시트 (휴대폰은 아래에서, 컴퓨터는 가운데) ── */
+function openSheet(ctx, label, draw, title = () => label) {
+  closeSheet(ctx, true);
+  const scrim = el('div', 'scrim');
+  const sheet = el('div', 'sheet');
+  sheet.setAttribute('role', 'dialog');
+  sheet.setAttribute('aria-modal', 'true');
+  sheet.setAttribute('aria-label', label);
+  sheet.innerHTML = `<div class="grab"></div><div class="sheet-top"><p class="sheet-title" data-sheet-title></p><button class="iconbtn" type="button" data-act="close-sheet" aria-label="닫기">${ic('close')}</button></div><div class="sheet-body"></div>`;
+  ctx.root.append(scrim, sheet);
+  ctx.sheet = { scrim, sheet, draw, title, back: document.activeElement };
+  ctx.drawSheet();
+  scrim.addEventListener('click', () => closeSheet(ctx));
+  requestAnimationFrame(() => { scrim.classList.add('on'); sheet.classList.add('on'); sheet.querySelector('[data-act="close-sheet"]').focus({ preventScroll: true }); });
+}
+function closeSheet(ctx, instant = false) {
+  const s = ctx.sheet;
+  if (!s) return;
+  ctx.sheet = null;
+  ctx.editing = null;
+  ctx.rekey = null;
+  if (instant) { s.scrim.remove(); s.sheet.remove(); return; }
+  s.sheet.classList.add('out');
+  s.scrim.classList.remove('on');
+  s.sheet.classList.remove('on');
+  setTimeout(() => { s.scrim.remove(); s.sheet.remove(); }, 240);
+  if (s.back?.isConnected) s.back.focus({ preventScroll: true });
+}
+
+/* ── 위쪽 머리말 · 칸 ── */
+function head(ctx) {
+  const g = inGarden(ctx.data).length, t = teamOnly(ctx.data).length;
+  return `<header class="pg-head"><h1>중보기도</h1><p>정원에 있는 기도 ${g}개 · 중보기도팀만 ${t}개 · 오늘 오전 10시 30분 화요 기도회</p></header>`;
+}
+const seg = (items, cur) => `<div class="seg" role="group" aria-label="볼 것 고르기">${items.map(([key, label, n]) => `<button type="button" data-tab="${key}" aria-pressed="${key === cur}">${label}${n ? `<span class="n">${n}</span>` : ''}</button>`).join('')}</div>`;
+
+/* ───────── A안: 한 장씩 확인 ───────── */
+const A = {
+  firstTab: 'review',
+  render(ctx) {
+    const q = queueOf(ctx);
+    const tabs = seg([['review', '확인할 기도', q.length], ['meet', '화요 기도회'], ['all', '모든 기도']], ctx.tab);
+    let body;
+    if (ctx.tab === 'review') {
+      const main = q.length
+        ? `<p class="left">확인할 기도가 ${q.length}개 남았어요</p>${reviewCard(q[0], ctx, q.length > 1)}`
+        : doneCard('<button class="btn secondary" type="button" data-tab="meet">화요 기도회 목록 보기</button>');
+      if (ctx.kind === 'desk') {
+        const rail = `<aside class="rail">
+          ${q.length ? `<div class="card"><h3>차례</h3><ol class="queue">${q.map((p, i) => `<li class="${i === 0 ? 'now' : ''}${p.crisis ? ' warm' : ''}">${esc(p.title)}<small>${esc(metaOf(p))}</small></li>`).join('')}</ol></div>` : ''}
+          <div class="card"><h3>이번 주 정원</h3><ul class="week">
+            <li>정원에 있는 기도 <b>${inGarden(ctx.data).length}</b>개</li>
+            <li>중보기도팀만 기도하는 기도 <b>${teamOnly(ctx.data).length}</b>개</li>
+            <li>이번 주에 응답된 기도 <b>${ctx.data.filter((p) => p.status === 'answered' && p.answeredAt > LAST_MEETING).length}</b>개</li>
+          </ul></div>
+        </aside>`;
+        body = `<div class="a-grid"><div class="a-main">${main}</div>${rail}</div>`;
+      } else {
+        body = `<div class="a-main">${main}</div>`;
+      }
+    } else if (ctx.tab === 'meet') {
+      body = meeting(ctx);
+    } else {
+      body = allList(ctx);
+    }
+    return head(ctx) + tabs + body;
+  },
+  act(ctx, act, p, btn) {
+    // 다음 카드는 맨 위부터 보이게
+    const next = (msg) => swap(ctx, () => ctx.main, () => { ctx.render(); ctx.main.scrollTop = 0; }, msg);
+    if (act === 'later') { putLater(ctx, p); next(); return; }
+    if (REVIEW_ACTS.has(act) && ctx.tab === 'review' && !ctx.sheet) {
+      const msg = review(ctx, p, act, btn);
+      if (msg === null) return;
+      next(msg);
+      return;
+    }
+    sharedAct(ctx, act, p, btn);
+  },
+};
+
+// ‘모든 기도’ 칸 (A안 · C안)
+function allList(ctx) {
+  const d = ctx.data;
+  const groups = [
+    ['확인할 기도', reviewQueue(d)],
+    ['기도 중', praying(d).filter((p) => !needs(p))],
+    ['응답 · 마무리', past(d).filter((p) => !needs(p))],
+  ];
+  return `<label class="search">${ic('search')}<input type="search" placeholder="제목이나 이름으로 찾기" aria-label="기도 찾기" data-search></label>
+    ${groups.map(([t, items]) => (items.length ? `<h3 class="group-h">${t} <small>${items.length}개</small></h3>${listOf(items)}` : '')).join('')}
+    <p class="hint">기도를 누르면 대신 고치기 · 마무리하기 · 새 열쇠 드리기를 할 수 있어요.</p>`;
+}
+
+/* ───────── B안: 목록과 자세히 ───────── */
+const B = {
+  firstTab: 'review',
+  render(ctx) {
+    const d = ctx.data;
+    const lists = { review: reviewQueue(d), open: praying(d), past: past(d) };
+    const items = lists[ctx.tab];
+    const tabs = seg([['review', '확인할 것', lists.review.length], ['open', '기도 중', lists.open.length], ['past', '응답·마무리', lists.past.length]], ctx.tab);
+    const marking = ctx.tab === 'open' && ctx.marking;
+    const tools = ctx.tab === 'open' && !marking
+      ? `<div class="tools"><button class="btn secondary sm" type="button" data-act="mark">${ic('checklist')}화요 기도회에서 기도한 것 표시</button></div>` : '';
+    const search = marking ? '' : `<label class="search">${ic('search')}<input type="search" placeholder="제목이나 이름으로 찾기" aria-label="기도 찾기" data-search></label>`;
+    const desk = ctx.kind === 'desk';
+    if (desk && (!ctx.sel || !items.some((p) => p.id === ctx.sel))) ctx.sel = items[0]?.id ?? null;
+    const list = ctx.tab === 'review' && !items.length
+      ? doneCard()
+      : listOf(items, (p) => ({ on: desk && !marking && p.id === ctx.sel, pick: marking ? ctx.checked.has(p.id) : null }));
+    const markbar = marking ? `<div class="savebar">
+      <p>고른 기도 <b data-picked>${ctx.checked.size}</b>개</p>
+      <div class="btns"><button class="btn ghost sm" type="button" data-act="mark-cancel">그만두기</button><button class="btn primary sm" type="button" data-act="save-checks">저장하기</button></div>
+    </div>` : '';
+    const left = `${tabs}${marking ? '<p class="left">오늘 함께 기도한 기도를 눌러 골라 주세요.</p>' : ''}${search}${tools}${list}${markbar}`;
+    if (!desk) return head(ctx) + left;
+    const sel = d.find((p) => p.id === ctx.sel);
+    const right = marking ? '<div class="card"><p class="empty">왼쪽에서 오늘 함께 기도한 기도를 골라 주세요.</p></div>'
+      : sel ? detail(sel, ctx) : '<div class="card"><p class="empty">왼쪽에서 기도를 골라 주세요.</p></div>';
+    return `${head(ctx)}<div class="b-grid"><section>${left}</section><section class="b-detail">${right}</section></div>`;
+  },
+  row(ctx, id) {
+    if (ctx.tab === 'open' && ctx.marking) {
+      if (ctx.checked.has(id)) ctx.checked.delete(id); else ctx.checked.add(id);
+      ctx.render();
+      return;
+    }
+    if (ctx.kind === 'desk') { ctx.sel = id; ctx.editing = null; ctx.rekey = null; ctx.render(); return; }
+    openDetail(ctx, id);
+  },
+  act(ctx, act, p, btn) {
+    if (act === 'mark') { ctx.marking = true; ctx.checked.clear(); ctx.render(); return; }
+    if (act === 'mark-cancel') { ctx.marking = false; ctx.checked.clear(); ctx.render(); return; }
+    if (act === 'save-checks') { ctx.marking = false; saveChecks(ctx); return; }
+    if (REVIEW_ACTS.has(act)) {
+      const msg = review(ctx, p, act, btn);
+      if (msg === null) return;
+      if (ctx.sheet) closeSheet(ctx);
+      ctx.editing = null; ctx.rekey = null;
+      ctx.render();
+      ctx.toast(msg);
+      return;
+    }
+    sharedAct(ctx, act, p, btn);
+  },
+};
+function openDetail(ctx, id) {
+  ctx.editing = null; ctx.rekey = null;
+  openSheet(ctx, '기도 자세히', () => {
+    const p = ctx.data.find((x) => x.id === id);
+    return p ? detail(p, ctx) : '<p class="empty">이 기도는 지워졌어요.</p>';
+  });
+}
+
+/* ───────── C안: 화요 기도회 순서지 ───────── */
+const C = {
+  firstTab: 'meet',
+  render(ctx) {
+    if (ctx.tab === 'all') {
+      return `${head(ctx)}<div class="back"><button class="linkbtn" type="button" data-tab="meet">${ic('arrow_back')}순서지로 돌아가기</button></div>${allList(ctx)}`;
+    }
+    const q = queueOf(ctx);
+    const crisis = q.some((p) => p.crisis);
+    const more = `<p class="more"><button class="linkbtn" type="button" data-tab="all">${ic('list')}모든 기도 보기 · 열쇠를 잃어버린 분 돕기</button></p>`;
+    const banner = q.length ? `<div class="banner${crisis ? ' warm' : ''}">
+      ${plant({ stage: 0, tone: 1 })}
+      <div><b>정원에 심기 전에 확인할 기도가 ${q.length}개 있어요</b><span>${crisis ? '많이 힘든 마음이 담긴 글이 있어요. 먼저 봐 주세요.' : '하나씩 읽고 정원에 심어 주세요.'}</span></div>
+      <button class="btn primary" type="button" data-act="open-review">확인하기</button>
+    </div>` : '';
+    if (ctx.kind === 'desk') {
+      const rail = `<aside class="rail">${banner || doneCard()}${more}</aside>`;
+      return `${head(ctx)}<div class="c-grid"><div>${meeting(ctx)}</div>${rail}</div>`;
+    }
+    return head(ctx) + banner + meeting(ctx) + more;
+  },
+  act(ctx, act, p, btn) {
+    const next = (msg) => (ctx.sheet
+      ? swap(ctx, () => ctx.sheet.sheet, () => { ctx.render(); ctx.drawSheet(); ctx.sheet.sheet.scrollTop = 0; }, msg)
+      : (ctx.render(), msg && ctx.toast(msg)));
+    if (act === 'open-review') { openReview(ctx); return; }
+    if (act === 'later') { putLater(ctx, p); next(); return; }
+    if (REVIEW_ACTS.has(act) && ctx.tab === 'meet') {
+      const msg = review(ctx, p, act, btn);
+      if (msg === null) return;
+      next(msg);
+      return;
+    }
+    sharedAct(ctx, act, p, btn);
+  },
+};
+function openReview(ctx) {
+  openSheet(ctx, '확인할 기도', () => {
+    const q = queueOf(ctx);
+    return q.length
+      ? reviewCard(q[0], ctx, q.length > 1)
+      : doneCard('<button class="btn secondary" type="button" data-act="close-sheet">순서지로 돌아가기</button>');
+  }, () => {
+    const n = reviewQueue(ctx.data).length;
+    return n ? `확인할 기도 ${n}개 남았어요` : '확인할 기도';
+  });
+}
+
+/* ── 세 안이 같이 쓰는 동작 ── */
+function sharedAct(ctx, act, p, btn) {
+  if (act === 'close-sheet') { closeSheet(ctx); return; }
+  if (act === 'check') { toggleCheck(ctx, btn); return; }
+  if (act === 'check-all') {
+    unsaved(ctx.data).forEach((x) => ctx.checked.add(x.id));
+    ctx.render();
+    return;
+  }
+  if (act === 'save-checks') { saveChecks(ctx); return; }
+  if (act === 'print') { printSheet(ctx); return; }
+  if (!p) return;
+  if (REVIEW_ACTS.has(act)) {
+    // ‘모든 기도’에서 연 자세히 창
+    const msg = review(ctx, p, act, btn);
+    if (msg === null) return;
+    if (ctx.sheet) closeSheet(ctx);
+    ctx.render();
+    ctx.toast(msg);
+    return;
+  }
+  if (manage(ctx, p, act, btn)) {
+    if (ctx.sheet) ctx.drawSheet(); else ctx.render();
+  }
+}
+
+/* ── 화면 틀 ── */
+const NAV = [
+  ['dashboard', '대시보드 홈'], ['photo_library', '갤러리 관리'], ['groups', '구역 안내 관리'],
+  ['volunteer_activism', '중보기도', true],
+  ['public', '선교전도 관리'], ['event', '교회 일정 관리'], ['forum', '나눔터 (소식/주보)'],
+  ['diversity_1', '공지사항 관리'], ['storefront', '성도 사업체 관리'], ['bug_report', '개발/수정 요청'],
+];
+function deskFrame() {
+  const vp = el('div', 'desk-viewport'), desk = el('div', 'desk'), side = el('aside', 'side'), main = el('div', 'main');
+  side.innerHTML = `<div class="logo">관리자 라운지</div><nav>${NAV.map(([icn, label, on]) => `<div class="item${on ? ' on' : ''}">${ic(icn)}${label}${on ? '<span class="count" data-badge></span>' : ''}</div>`).join('')}</nav><div class="side-foot"><span>로그아웃</span><span>홈페이지 보기</span></div>`;
+  desk.append(side, main);
+  vp.append(desk);
+  deskRO.observe(vp);
+  return { vp, root: desk, main, badge: side.querySelector('[data-badge]') };
+}
+function phoneFrame() {
+  const ph = el('div', 'phone'), bar = el('div', 'pbar'), main = el('div', 'main');
+  bar.innerHTML = `<span>관리자 라운지</span><span class="pmenu"><span class="count" data-badge></span>${ic('menu')}</span>`;
+  ph.append(bar, main);
+  return { vp: ph, root: ph, main, badge: bar.querySelector('[data-badge]') };
+}
+const deskRO = new ResizeObserver((entries) => entries.forEach((e) => fitDesk(e.target)));
+function fitDesk(vp) {
+  if (!vp || !vp.clientWidth) return;
+  const desk = vp.firstElementChild;
+  const k = Math.min(1, vp.clientWidth / 1280);
+  desk.style.transform = `scale(${k})`;
+  vp.style.height = `${Math.ceil(desk.offsetHeight * k)}px`;
+}
+
+function mount(optKey, kind) {
+  const opt = { a: A, b: B, c: C }[optKey];
+  const f = kind === 'desk' ? deskFrame() : phoneFrame();
+  const ctx = {
+    opt: optKey, kind, root: f.root, main: f.main, badge: f.badge,
+    id: `${optKey}-${kind}`, data: prep(DATA), tab: opt.firstTab, checked: new Set(), later: [],
+    sel: null, sheet: null, editing: null, rekey: null, armed: null, marking: false,
+  };
+  ctx.render = () => {
+    const top = ctx.main.scrollTop;
+    ctx.main.innerHTML = opt.render(ctx);
+    ctx.main.scrollTop = top;
+    if (ctx.badge) {
+      const n = reviewQueue(ctx.data).length;
+      ctx.badge.textContent = String(n);
+      ctx.badge.hidden = !n;
+    }
+  };
+  ctx.drawSheet = () => {
+    if (!ctx.sheet) return;
+    ctx.sheet.sheet.querySelector('[data-sheet-title]').textContent = ctx.sheet.title();
+    ctx.sheet.sheet.querySelector('.sheet-body').innerHTML = ctx.sheet.draw();
+  };
+  let toastTimer = 0;
+  ctx.toast = (text) => {
+    let t = ctx.root.querySelector(':scope > .toast');
+    if (!t) { t = el('div', 'toast'); t.setAttribute('role', 'status'); ctx.root.append(t); }
+    t.textContent = text;
+    requestAnimationFrame(() => t.classList.add('on'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('on'), 2600);
+  };
+  ctx.root.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-act], [data-tab], [data-row]');
+    if (!t || !ctx.root.contains(t)) return;
+    if (t.dataset.tab) {
+      closeSheet(ctx, true);
+      ctx.tab = t.dataset.tab; ctx.marking = false; ctx.checked.clear();
+      ctx.main.scrollTop = 0;
+      ctx.render();
+      return;
+    }
+    if (t.dataset.row) {
+      if (opt.row) opt.row(ctx, t.dataset.row);
+      else openDetail(ctx, t.dataset.row);
+      return;
+    }
+    const holder = t.closest('[data-id]');
+    const p = holder ? ctx.data.find((x) => x.id === holder.dataset.id) : null;
+    opt.act(ctx, t.dataset.act, p, t);
+  });
+  ctx.root.addEventListener('input', (e) => {
+    const t = e.target;
+    if (t.matches('[data-title]')) {
+      const c = t.closest('.field').querySelector('[data-count]');
+      if (c) c.textContent = `${t.value.length}/30`;
+    }
+    if (t.matches('[data-search]')) {
+      const q = t.value.trim();
+      ctx.main.querySelectorAll('[data-find]').forEach((r) => { r.closest('li').hidden = Boolean(q) && !r.dataset.find.includes(q); });
+    }
+  });
+  ctx.root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && ctx.sheet) closeSheet(ctx); });
+  ctx.render();
+  return f.vp;
+}
+
+/* ── 종이로 뽑으면 (C안): A4 를 640px 너비로 그리고, 넘치는 기도는 다음 장으로 ── */
+function paper() {
+  const L = meetingLists(prep(DATA));
+  const item = (p) => `<div class="pitem"><span class="box"></span><div><b>${esc(p.title)}</b> <i>· ${esc(who(p))}</i><p>${esc(p.status === 'answered' ? (p.pendingNote || p.answerNote) : p.text)}</p></div></div>`;
+  const sec = (t, items) => (items.length ? [`<h3>${t} (${items.length})</h3>`, ...items.map(item)] : []);
+  const blocks = [
+    '<header><p>신탄진침례교회 중보기도팀</p><h2>화요 중보기도회 · 12월 15일</h2><p>오전 10시 30분 · 소예배실</p></header>',
+    ...sec('처음 기도해요', L.fresh), ...sec('계속 기도해요', L.keep), ...sec('감사해요', L.thanks),
+    '<footer>부탁하신 분들의 마음이 담긴 종이예요. 기도회가 끝나면 모아서 파쇄해 주세요.</footer>',
+  ];
+  const wrap = el('div', 'paper-wrap');
+  const cap = el('p', 'cap', '‘종이로 뽑기’를 누르면 · A4');
+  const pages = el('div', 'pages');
+  wrap.append(cap, pages);
+  // 글꼴이 다 온 뒤에 재야 줄 수가 맞는다
+  document.fonts.ready.then(() => {
+    const host = el('div', 'paper-measure');
+    document.body.append(host);
+    let page = null;
+    const start = () => {
+      page = el('div', 'paper');
+      if (host.children.length) page.append(el('p', 'cont', '화요 중보기도회 · 12월 15일 · 이어서'));
+      host.append(page);
+    };
+    start();
+    blocks.forEach((html) => {
+      const t = document.createElement('template');
+      t.innerHTML = html;
+      const node = t.content.firstElementChild;
+      page.append(node);
+      if (page.scrollHeight <= page.clientHeight) return;
+      node.remove();
+      const prev = page.lastElementChild;
+      const carry = prev && prev.tagName === 'H3' ? prev : null; // 제목만 홀로 남지 않게
+      if (carry) carry.remove();
+      start();
+      if (carry) page.append(carry);
+      page.append(node);
+    });
+    const all = [...host.children];
+    all.forEach((pg, i) => pg.append(el('p', 'pno', `${i + 1} / ${all.length}`)));
+    cap.textContent = `‘종이로 뽑기’를 누르면 · A4 ${all.length}장`;
+    pages.append(...all);
+    host.remove();
+  });
+  return wrap;
+}
+
+/* ── 시안 판 ── */
+const PANELS = {
+  a: {
+    desc: '들어온 기도를 한 장씩 보여 드려요. 글을 읽고 ‘정원에 심기’나 ‘중보기도팀만 기도하기’ 중 하나를 누르면 다음 기도로 넘어가요. 목사님 답을 기다릴 기도는 ‘나중에 보기’로 미뤄 둘 수 있어요. 한 번에 하나만 보여서 헷갈리지 않아요. 화요 기도회 목록과 모든 기도는 맨 위 칸을 바꿔서 봐요.',
+    try: '눌러 보세요: ‘정원에 심기’나 ‘중보기도팀만 기도하기’를 누르면 다음 기도가 나와요. 맨 위 칸에서 ‘화요 기도회’와 ‘모든 기도’로 바꿔 볼 수 있어요.',
+  },
+  b: {
+    desc: '기도를 ‘확인할 것 · 기도 중 · 응답·마무리’ 세 칸에 목록으로 모아요. 하나를 누르면 글 전체와 할 수 있는 일이 열려요. 찾기, 대신 고치기, 새 열쇠 드리기까지 한곳에서 해서 관리하기는 가장 편해요. 다만 처음 보면 누를 곳이 많아 보여요.',
+    try: '눌러 보세요: 목록에서 기도를 누르면 자세히 열려요. ‘기도 중’ 칸에서 기도를 열고 ‘새 열쇠 드리기’를 눌러 보거나, ‘화요 기도회에서 기도한 것 표시’를 눌러 보세요.',
+  },
+  c: {
+    desc: '첫 화면이 화요 중보기도회 순서지예요. 처음 기도할 것, 계속 기도할 것, 감사 제목이 차례로 놓이고, 함께 기도한 것을 골라 저장해요. 종이로 뽑아 들고 기도할 수도 있어요. 확인할 기도는 맨 위에 한 줄로 알려 드리고, 누르면 한 장씩 확인해요.',
+    try: '눌러 보세요: 맨 위 ‘확인하기’로 한 장씩 확인하고, 순서지의 ‘기도했어요’를 고른 뒤 ‘저장하기’를 눌러 보세요. 맨 아래에 종이로 뽑은 모양도 있어요.',
+  },
+};
+Object.entries(PANELS).forEach(([key, o]) => {
+  const panel = document.getElementById(`panel-${key}`);
+  panel.append(el('p', 'optdesc', esc(o.desc)), el('p', 'try', esc(o.try)));
+  const stage = el('div', 'stage');
+  const left = el('div'), right = el('div', 'phone-col');
+  left.append(el('p', 'cap', '컴퓨터 · 관리자 라운지 ‘중보기도’'), mount(key, 'desk'));
+  right.append(el('p', 'cap', '휴대폰 · 관리자 틀을 휴대폰에 맞게 고친 모습'), mount(key, 'phone'));
+  stage.append(left, right);
+  panel.append(stage);
+  if (key === 'c') panel.append(paper());
+});
+
+const tabs = [...document.querySelectorAll('.tab')];
+function select(key, focus) {
+  tabs.forEach((t) => {
+    const on = t.dataset.key === key;
+    t.setAttribute('aria-selected', String(on));
+    t.tabIndex = on ? 0 : -1;
+    document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+    if (on && focus) t.focus();
+  });
+  document.querySelectorAll(`#panel-${key} .desk-viewport`).forEach(fitDesk);
+  if (location.hash.slice(1) !== key) history.replaceState(null, '', `#${key}`);
+}
+tabs.forEach((t, i) => {
+  t.addEventListener('click', () => select(t.dataset.key));
+  t.addEventListener('keydown', (e) => {
+    const k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!k) return;
+    e.preventDefault();
+    select(tabs[(i + k + tabs.length) % tabs.length].dataset.key, true);
+  });
+});
+const fromHash = () => (['a', 'b', 'c'].includes(location.hash.slice(1)) ? location.hash.slice(1) : 'a');
+addEventListener('hashchange', () => select(fromHash()));
+select(fromHash());
+})();
+</script>
+</body>
+</html>
