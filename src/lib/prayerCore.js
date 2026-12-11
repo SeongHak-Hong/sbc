@@ -7,7 +7,8 @@
 // store 가 갖출 것 (async 여도 된다. today 만 바로 값을 돌려준다)
 //   today()                          오늘 'YYYY-MM-DD' (서버는 한국 시간)
 //   keyId(digits)                    열쇠 숫자 → 저장할 이름 (서버는 HMAC, 개발 화면은 숫자 그대로)
-//   hasKey(keyId) · addKey(keyId) · dropKey(keyId)     addKey 는 이미 있으면 false
+//   hasKey(keyId) · addKey(keyId) · dropKey(keyId)     addKey 는 이미 있으면 false (만들 때 다음 확인 날도 잡는다)
+//   dueKeys(limit) · settleKeys({ drop, keep })        확인 날이 지난 열쇠 이름들 · 지우거나(drop) 다음 확인 날을 다시 잡는다(keep)
 //   get(id) · getMany(ids)           기도 하나 또는 null · 있는 것만 모아서
 //   listed() · owned(keyId) · all()  정원 후보(listed) · 그 열쇠로 부탁한 기도 · 모든 기도
 //   create(fields)                   새 기도에 id 를 붙여 돌려준다
@@ -27,6 +28,8 @@ import { CHEERS, CRISIS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../cont
 export const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
 export const ANSWERED_DAYS = 30; // 응답의 꽃은 응답 뒤 30일까지 정원에 둔다
 export const KEEP_DAYS = 60; // 기도가 끝나고(기간이 지나거나 응답·마무리) 60일이 지나면 지운다
+// 열쇠 기록은 열쇠마다 한 달에 한 번, 그 열쇠로 부탁한 기도가 남아 있는지 본다. 하나도 없으면 지운다 (sweepKeys)
+export const KEY_CHECK_DAYS = 30;
 const TITLE_MAX = 30;
 const KEY_RE = /^\d{8}$/;
 const ID_RE = /^[A-Za-z0-9_-]{1,40}$/;
@@ -43,7 +46,7 @@ const fail = (code, message, status = 400) => {
 };
 
 const NOT_FOUND = '이 기도는 이미 내려갔어요.';
-const NO_KEY = '맞는 열쇠가 없어요. 숫자를 다시 확인해 주세요.';
+const NO_KEY = '맞는 열쇠가 없어요. 숫자를 다시 확인해 주세요. 부탁한 기도가 모두 지워지면 열쇠도 한 달 안에 없어져요.';
 const NOT_OWNER = '이 기기에서는 바꿀 수 없는 기도예요. 내 기도 열쇠를 다시 불러와 주세요.';
 
 /* ── 날짜 ('YYYY-MM-DD') ── */
@@ -150,6 +153,20 @@ const newKey = async (store) => {
         if (await store.addKey(await store.keyId(digits))) return digits;
     }
     return fail('busy', '잠시 문제가 생겼어요. 조금 뒤 다시 해 주세요.', 503);
+};
+
+// 열쇠 기록 정리 (서버는 정원을 정리할 때, 개발 화면은 정원 · 팀 화면을 열 때 부른다).
+// 확인 날이 지난 열쇠를 몇 개씩 보고, 그 열쇠로 부탁한 기도가 하나도 없으면 지우고 아니면 한 달 뒤 다시 본다.
+// 기도를 모두 지운 뒤 곧 다시 부탁하면 대개 확인 날 전이라 같은 열쇠를 그대로 쓴다
+export const sweepKeys = async (store, limit = 5) => {
+    const drop = [];
+    const keep = [];
+    for (const keyId of await store.dueKeys(limit)) {
+        if ((await store.owned(keyId)).length) keep.push(keyId);
+        else drop.push(keyId);
+    }
+    if (drop.length || keep.length) await store.settleKeys({ drop, keep });
+    return { dropped: drop.length, kept: keep.length };
 };
 
 /* ── 기도 찾기 ── */

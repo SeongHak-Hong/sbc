@@ -8,11 +8,11 @@
 //   PRAYER_KEY_SECRET        열쇠를 바꿔 저장할 때 섞는 긴 비밀 문자열 (32자 이상) — Secret 으로.
 //                            바꾸면 그동안 나눠 드린 열쇠가 모두 맞지 않게 되니, 한 번 정하면 그대로 둔다
 //   VITE_FIREBASE_PROJECT_ID 이미 있음 (Firestore 프로젝트 · 관리자 로그인 확인)
-// Firestore 컬렉션: prayers(기도) · prayerKeys(열쇠, 문서 이름이 HMAC) · prayerLimits(횟수 세기, 한 시간 단위)
+// Firestore 컬렉션: prayers(기도) · prayerKeys(열쇠, 문서 이름이 HMAC. 만든 시각과 다음 확인 시각만) · prayerLimits(횟수 세기, 한 시간 단위)
 // 브라우저는 이 세 컬렉션을 직접 읽거나 쓰지 않는다. Firestore 규칙에서 열어 두지 않는다.
 // 접속한 곳(IP)은 저장하지 않는다: 횟수를 셀 때만 비밀 문자열과 섞어 알아볼 수 없는 이름으로 바꿔 두 시간 쓴다.
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose';
-import { PrayerFail, runPrayerAction } from '../../../src/lib/prayerCore.js';
+import { KEY_CHECK_DAYS, PrayerFail, runPrayerAction, sweepKeys } from '../../../src/lib/prayerCore.js';
 
 const FIRESTORE = 'https://firestore.googleapis.com/v1';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -37,7 +37,7 @@ const HOURLY = {
 const KEYED = new Set(['mine', 'merge', 'edit', 'answer', 'extend', 'close', 'delete']);
 const MISS_CODES = new Set(['no_key', 'not_owner', 'no_old_key']);
 const MISS_MAX = 20;
-// 지울 날이 지난 기도 · 다 쓴 횟수 칸은 누군가 기도 정원을 쓸 때 10분에 한 번쯤 (팀 화면은 열 때마다) 정리한다
+// 지울 날이 지난 기도 · 다 쓴 횟수 칸 · 기도가 하나도 없는 열쇠 기록은 누군가 기도 정원을 쓸 때 10분에 한 번쯤 (팀 화면은 열 때마다) 정리한다
 const SWEEP_EVERY = 10 * 60000;
 let lastSweep = 0;
 
@@ -48,6 +48,8 @@ const limited = () => new PrayerFail('limited', '여러 번 보내셨어요. 한
 /* ── 날짜 ── */
 const kstToday = () => new Date(Date.now() + KST).toISOString().slice(0, 10);
 const kstMidnight = (day) => new Date(`${day}T00:00:00+09:00`);
+// 열쇠 기록을 다시 볼 시각 (그 열쇠로 부탁한 기도가 남아 있는지)
+const nextKeyCheck = (from) => new Date(from.getTime() + KEY_CHECK_DAYS * 24 * HOUR);
 
 /* ── HMAC (열쇠 · 횟수 칸 이름) ── */
 const utf8 = new TextEncoder();
@@ -174,11 +176,28 @@ const prayerStore = (db, secret) => {
         keyId: (digits) => hmacHex(secret, `prayer-key:${digits}`),
         hasKey: async (keyId) => Boolean(await db.call('GET', keyDoc(keyId), undefined, { allow404: true })),
         addKey: async (keyId) => {
-            const result = await db.call('POST', `${db.root}/prayerKeys?documentId=${keyId}`, { fields: { createdAt: encode(new Date()) } }, { allow409: true });
+            const now = new Date();
+            const fields = { createdAt: encode(now), checkAt: encode(nextKeyCheck(now)) };
+            const result = await db.call('POST', `${db.root}/prayerKeys?documentId=${keyId}`, { fields }, { allow409: true });
             return !result.conflict;
         },
         dropKey: async (keyId) => {
             await db.call('DELETE', keyDoc(keyId), undefined, { allow404: true });
+        },
+        dueKeys: async (limit) => (await db.query('prayerKeys', ['checkAt', 'LESS_THAN', new Date()], limit))
+            .map((d) => d.name.slice(d.name.lastIndexOf('/') + 1)),
+        // 한 번에 함께: 기도가 없는 열쇠는 지우고, 아직 있는 열쇠는 다음 확인 시각만 바꾼다.
+        // 그사이 다른 일(새 열쇠 드리기 등)로 없어진 열쇠가 있으면 아무것도 바뀌지 않고 다음 정리 때 다시 본다
+        settleKeys: async ({ drop, keep }) => {
+            const next = encode(nextKeyCheck(new Date()));
+            await db.commit([
+                ...drop.map((keyId) => ({ delete: keyDoc(keyId) })),
+                ...keep.map((keyId) => ({
+                    update: { name: keyDoc(keyId), fields: { checkAt: next } },
+                    updateMask: { fieldPaths: ['checkAt'] },
+                    currentDocument: { exists: true },
+                })),
+            ], { allow404: true });
         },
         get: async (id) => {
             const found = await db.call('GET', doc(id), undefined, { allow404: true });
@@ -246,14 +265,16 @@ const limiter = (db, secret, ip) => {
     };
 };
 
-/* ── 지울 날이 지난 기도 · 다 쓴 횟수 칸 지우기 ── */
-const sweep = async (db) => {
+/* ── 지울 날이 지난 기도 · 다 쓴 횟수 칸 · 기도가 없는 열쇠 기록 지우기 ── */
+const sweep = async (db, secret) => {
     const now = new Date();
     const old = [
         ...(await db.query('prayers', ['deleteAt', 'LESS_THAN', now], 200)),
         ...(await db.query('prayerLimits', ['expiresAt', 'LESS_THAN', now], 200)),
     ];
     if (old.length) await db.commit(old.map((d) => ({ delete: d.name })));
+    // 기도를 먼저 지운 뒤에 본다: 방금 마지막 기도가 지워진 열쇠도 확인 시각이 지났으면 함께 지운다 (바깥 요청 7번 안쪽)
+    await sweepKeys(prayerStore(db, secret));
 };
 
 /* ── 중보기도팀(관리자) 확인: gallery/_middleware.js 와 같은 방법 ── */
@@ -335,7 +356,7 @@ export async function onRequest(context) {
         // 정리는 응답을 기다리게 하지 않는다
         if (action === 'team-list' || Date.now() - lastSweep > SWEEP_EVERY) {
             lastSweep = Date.now();
-            const cleanup = sweep(db).catch((error) => console.error('기도 정원 정리 실패', error));
+            const cleanup = sweep(db, secret).catch((error) => console.error('기도 정원 정리 실패', error));
             if (context.waitUntil) context.waitUntil(cleanup);
         }
         return reply(200, result);

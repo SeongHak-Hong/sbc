@@ -7,8 +7,9 @@
 // 다른 기기 흉내: '불러오기'에 4827-1956 을 넣으면 'PC에서 부탁한' 기도 2개(공개 1 · 팀에게만 1)가 들어온다.
 // 중보기도팀 화면(관리자 라운지 > 중보기도)용 예시도 있다: 확인 전 기도 2개(그중 1개는 많이 힘든 마음이 담긴 글),
 // 고친 글 1개, 감사 한 줄 1개, 지지난 화요일에 함께 기도하고 지난 화요일 기도회는 아직 남기지 않은 기도들.
+// 기도가 하나도 남지 않은 열쇠 기록은 서버처럼 한 달에 한 번 확인해서 지운다 (정원 · 팀 화면을 열 때).
 // 처음 상태로: 브라우저 저장소(localStorage)에서 sbc-prayer-demo 와 sbc-prayer-key 를 지운다.
-import { DEFAULT_THANKS, addDays, derive, runPrayerAction } from './prayerCore.js';
+import { DEFAULT_THANKS, KEY_CHECK_DAYS, addDays, derive, runPrayerAction, sweepKeys } from './prayerCore.js';
 import { dayKey } from './prayers.js';
 
 const DB_NAME = 'sbc-prayer-demo';
@@ -39,6 +40,8 @@ const seed = () => {
         v: VERSION,
         // 열쇠 이름. 실제 서버는 숫자를 HMAC 으로 바꿔 저장하고, 여기서는 숫자 그대로 쓴다
         keys: ['48271956', '35192740'],
+        // 열쇠마다 다음 확인 날 (이날이 되면 그 열쇠로 부탁한 기도가 남아 있는지 보고, 없으면 지운다)
+        keyChecks: { '48271956': addDays(today, KEY_CHECK_DAYS), '35192740': addDays(today, KEY_CHECK_DAYS) },
         prayers: [
             // 부탁한 분이 고친 글을 중보기도팀이 아직 읽지 않았다
             prayer('p1', { owner: '48271956', title: '어머니 무릎 수술이 잘 끝나도록', text: '다음 주 화요일에 어머니가 무릎 수술을 받으세요. 수술이 잘 끝나고, 회복하시는 동안 덜 아프시도록 기도해 주세요.', count: 14, cheers: [3, 2, 1], createdAt: before(1), until: day(21),
@@ -85,6 +88,11 @@ const copy = (value) => (value == null ? null : structuredClone(value));
 // prayerCore.js 가 바라는 저장소 모양 (서버의 Firestore 저장소와 같은 이름)
 const memoryStore = (db) => {
     const at = (id) => db.prayers.find((p) => p.id === id);
+    // 예전(확인 날을 적기 전) 저장소에도 칸을 만든다
+    const checks = () => {
+        db.keyChecks ??= {};
+        return db.keyChecks;
+    };
     return {
         today: () => dayKey(),
         keyId: (digits) => digits,
@@ -92,10 +100,21 @@ const memoryStore = (db) => {
         addKey: (keyId) => {
             if (db.keys.includes(keyId)) return false;
             db.keys.push(keyId);
+            checks()[keyId] = addDays(dayKey(), KEY_CHECK_DAYS);
             return true;
         },
         dropKey: (keyId) => {
             db.keys = db.keys.filter((k) => k !== keyId);
+            delete checks()[keyId];
+        },
+        dueKeys: (limit) => Object.entries(checks())
+            .filter(([keyId, day]) => day <= dayKey() && db.keys.includes(keyId))
+            .slice(0, limit)
+            .map(([keyId]) => keyId),
+        settleKeys: ({ drop, keep }) => {
+            db.keys = db.keys.filter((k) => !drop.includes(k));
+            for (const keyId of drop) delete checks()[keyId];
+            for (const keyId of keep) checks()[keyId] = addDays(dayKey(), KEY_CHECK_DAYS);
         },
         get: (id) => copy(at(id)),
         getMany: (ids) => db.prayers.filter((p) => ids.includes(p.id)).map(copy),
@@ -139,8 +158,11 @@ const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 export const handlePrayerSample = async (action, body = {}) => {
     await wait(220 + Math.random() * 180); // 실제 서버처럼 조금 기다린다
     const db = load();
+    const store = memoryStore(db);
     // 개발 화면에서는 중보기도팀 동작도 로그인 없이 해 볼 수 있다
-    const result = await runPrayerAction(memoryStore(db), action, body, { team: true });
+    const result = await runPrayerAction(store, action, body, { team: true });
+    // 서버처럼 정원 · 팀 화면을 열 때 기도가 하나도 없는 열쇠 기록을 정리한다
+    if (action === 'list' || action === 'team-list') await sweepKeys(store);
     save(db);
     return JSON.parse(JSON.stringify(result));
 };
