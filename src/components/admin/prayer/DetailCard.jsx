@@ -2,7 +2,7 @@ import React, { useId, useState } from 'react';
 import { LIMITS, makeTitle } from '../../../content/prayer';
 import { cheerTotal, formatDay, formatKey } from '../../../lib/prayers';
 import { canShow, isHeld, isLive, prayedLine } from '../../../lib/prayerTeam';
-import { CrisisBox, DeleteButton, Icon } from './TeamParts';
+import { AutoCheckBox, CrisisBox, DeleteButton, Icon } from './TeamParts';
 import s from './PrayerTeam.module.css';
 
 // '모든 기도'에서 누른 기도 하나 자세히 (확인할 것이 없는 기도).
@@ -11,7 +11,10 @@ import s from './PrayerTeam.module.css';
 // onAct(동작, 기도, 더 보낼 것) 은 서버 결과를 돌려준다 (실패하면 null).
 const TITLE_MAX = 30;
 
-const EditForm = ({ prayer: p, busy, onSave, onCancel }) => {
+// 글 고치기: '모든 기도'의 대신 고치기(전화로 부탁받았을 때) · 확인 카드의 글 고치기(정원에 심기 전에, ReviewCard).
+// note: 맨 위 안내 · withTitle: 짧은 제목 칸도 (확인 카드에는 제목 칸이 따로 있어 뺀다)
+const PHONE_NOTE = '전화로 부탁받았을 때 대신 고쳐 드려요. 고친 글은 정원에도 바로 바뀌어요.';
+export const EditForm = ({ prayer: p, busy, onSave, onCancel, note = PHONE_NOTE, withTitle = true }) => {
     const [text, setText] = useState(p.text);
     const [name, setName] = useState(p.name || '');
     const [title, setTitle] = useState(p.title);
@@ -26,13 +29,13 @@ const EditForm = ({ prayer: p, busy, onSave, onCancel }) => {
         setError('');
         onSave({
             text: clean,
-            title: title.trim() || makeTitle(clean),
+            ...(withTitle ? { title: title.trim() || makeTitle(clean) } : {}),
             ...(p.asked === 'public' ? { name: name.trim() } : {}),
         });
     };
     return (
         <form className={s.panelBox} onSubmit={(e) => { e.preventDefault(); save(); }}>
-            <p className={s.panelText}>전화로 부탁받았을 때 대신 고쳐 드려요. 고친 글은 정원에도 바로 바뀌어요.</p>
+            <p className={s.panelText}>{note}</p>
             <div className={s.field}>
                 <label className={s.label} htmlFor={ids.text}>기도 글</label>
                 <textarea
@@ -52,10 +55,12 @@ const EditForm = ({ prayer: p, busy, onSave, onCancel }) => {
                     <input id={ids.name} className={s.input} type="text" value={name} maxLength={LIMITS.name} onChange={(e) => setName(e.target.value)} />
                 </div>
             )}
-            <div className={s.field}>
-                <label className={s.label} htmlFor={ids.title}>짧은 제목</label>
-                <input id={ids.title} className={s.input} type="text" value={title} maxLength={TITLE_MAX} enterKeyHint="done" onChange={(e) => setTitle(e.target.value)} />
-            </div>
+            {withTitle && (
+                <div className={s.field}>
+                    <label className={s.label} htmlFor={ids.title}>짧은 제목</label>
+                    <input id={ids.title} className={s.input} type="text" value={title} maxLength={TITLE_MAX} enterKeyHint="done" onChange={(e) => setTitle(e.target.value)} />
+                </div>
+            )}
             {error && <p className={s.error} id={ids.error} role="alert">{error}</p>}
             <div className={s.actions}>
                 <button type="submit" className={`${s.btn} ${s.primary}`} disabled={busy}>고친 것 저장</button>
@@ -87,6 +92,12 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
     else if (p.status === 'closed') kindLine = <><Icon name="inventory_2" />마무리했어요 · {formatDay(p.closedAt)}</>;
     else if (p.vis === 'team') kindLine = <><Icon name="potted_plant" />중보기도팀만 기도하는 기도</>;
     else kindLine = <><Icon name="potted_plant" />{live ? '정원에서 기도 중' : '기간이 끝난 기도'}</>;
+
+    // 자동 검사가 표시한 글이 정원에 있거나 올릴 수 있을 때 다시 알린다 (확인할 때 이미 읽은 글이어도)
+    let checkTip = null;
+    if (p.vis === 'public' && p.status === 'open') checkTip = '‘대신 고치기’로 고치거나 ‘정원에서 내리기’를 고를 수 있어요.';
+    else if (p.vis === 'public' && p.status === 'answered') checkTip = '‘정원에서 내리기’를 고를 수 있어요.';
+    else if (canShow(p)) checkTip = p.status === 'open' ? '정원에 올리기 전에 ‘대신 고치기’로 고쳐 주세요.' : '';
 
     const save = async (fields) => {
         const done = await onAct('edit', p, fields);
@@ -135,6 +146,7 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
         <article className={`${s.card} ${s.flat}`} aria-busy={busy}>
             <p className={s.kind}>{kindLine}</p>
             {held && p.crisis && p.status !== 'closed' && <CrisisBox mode="held" />}
+            {checkTip !== null && <AutoCheckBox flags={p.flags} tip={checkTip} />}
             <h3 className={s.ptitle}>{p.title}</h3>
             <p className={s.ptext}>{p.text}</p>
             {p.status === 'answered' && p.answerNote && (

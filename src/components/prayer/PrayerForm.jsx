@@ -17,7 +17,8 @@ const VIS_OPTIONS = [
     { id: 'team', title: '중보기도팀에게만', text: '홈페이지에는 올리지 않고, 중보기도팀만 읽고 기도해요.' },
 ];
 
-const CrisisBox = ({ className = '' }) => (
+// 많이 힘든 마음이 보이는 글: 109 상담 전화와 교회 전화 (보내기 전 · 보낸 뒤 · 고친 뒤 PrayerDetail)
+export const CrisisBox = ({ className = '' }) => (
     <div className={`${ui.crisis} ${className}`}>
         <p>많이 힘드시죠. 혼자 견디지 않으셔도 돼요. 지금 바로 이야기 나눌 수 있는 곳이 있어요.</p>
         <div className={ui.actions}>
@@ -198,6 +199,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                             <span className={ui.consentTitle}>민감한 내용 처리에 동의해요</span>
                             <span className={ui.consentText}>
                                 기도 제목에 담긴 건강·신앙 같은 내용은 중보기도에만 쓰고, 기도가 끝나고 {KEEP_DAYS}일 뒤 지워요.
+                                중보기도팀이 먼저 살필 글을 고르려고, 보낸 글은 미국 OpenAI의 자동 검사를 한 번 거쳐요. 그곳에는 저장되지 않아요.
                             </span>
                         </span>
                     </label>
@@ -276,6 +278,8 @@ export const PrayerDone = ({ item, titleId, onClose, onKeySend }) => {
     const team = item.vis === 'team';
     // 공개로 부탁했지만 많이 힘든 마음이 담겨 중보기도팀만 먼저 보기로 받아 둔 기도
     const held = team && item.asked === 'public';
+    // 많이 힘든 마음이 담긴 글 (서버가 보낸 뒤 한 번 알려 준다: 낱말 목록이나 OpenAI 검사. 팀에게만 부탁한 글도)
+    const crisis = held || Boolean(item.crisis);
 
     useEffect(() => {
         if (reduce) return;
@@ -298,7 +302,7 @@ export const PrayerDone = ({ item, titleId, onClose, onKeySend }) => {
                         ? '홈페이지에는 올라가지 않아요. 중보기도팀이 읽고, 화요일 중보기도회에서 함께 기도할게요.'
                         : '중보기도팀이 읽어 보고 하루 안에 정원에 심어요. 화요일 중보기도회에서도 함께 기도할게요.')}
                 </p>
-                {held && <CrisisBox className={ui.crisisDone} />}
+                {crisis && <CrisisBox className={ui.crisisDone} />}
                 <div className={ui.actions}>
                     <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={onClose}>확인</button>
                     <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onKeySend}>

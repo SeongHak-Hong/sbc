@@ -33,6 +33,29 @@ export const CrisisBox = ({ mode = 'team', phone = true }) => (
     </div>
 );
 
+// 자동 검사(src/lib/prayerCheck.js: 낱말 목록 + OpenAI)가 표시한 글. 많이 힘든 마음(crisis)은 CrisisBox 가 따로 알린다.
+// tip: 이 카드에서 할 수 있는 일 (없으면 빼고)
+const CHECK_LINES = {
+    harm: '남을 해치거나 위협하는 말이 있을 수 있어요.',
+    sexual: '성적인 내용이 있을 수 있어요.',
+    swear: '욕설로 보이는 말이 있어요.',
+    contact: '전화번호·계좌번호·링크 같은 연락처가 보여요.',
+    ad: '광고로 보이는 말이 있어요.',
+};
+export const AutoCheckBox = ({ flags, tip = '' }) => {
+    const shown = (flags ?? []).filter((flag) => CHECK_LINES[flag]);
+    if (!shown.length) return null;
+    return (
+        <div className={s.auto} role="note">
+            <p className={s.autoTitle}><Icon name="flag" />자동 검사가 표시한 글이에요</p>
+            <ul className={s.autoList}>
+                {shown.map((flag) => <li key={flag}>{CHECK_LINES[flag]}</li>)}
+            </ul>
+            <p className={s.autoLine}>{tip && `${tip} `}자동 검사는 틀릴 수 있어요. 읽어 보고 정해 주세요.</p>
+        </div>
+    );
+};
+
 // 지우기: 한 번 누르면 '한 번 더 누르면 지워져요'로 바뀌고, 4초 안에 다시 누르면 지운다
 export const DeleteButton = ({ onConfirm, disabled }) => {
     const [armed, setArmed] = useState(false);

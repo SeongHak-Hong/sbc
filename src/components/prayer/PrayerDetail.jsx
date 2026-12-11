@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { CHEERS, LIMITS } from '../../content/prayer';
 import { cheerTotal, formatDay, isExpired, stageOf, toneOf } from '../../lib/prayers';
 import { CheckIcon, PeopleIcon, Plant, WateringCan } from './PrayerArt';
+import { CrisisBox } from './PrayerForm';
 import ui from './PrayerUI.module.css';
 
 // 기도 한 개 보기 (시트 안). 시안 A안의 '물 주며 기도했어요':
@@ -404,6 +405,8 @@ const PrayerDetail = ({
                         {pending ? '중보기도팀이 먼저 읽고 함께 기도해요.' : '지금은 중보기도팀만 봐요.'} 정원에 올릴지는 중보기도팀이 살펴본 뒤 정해요.
                     </p>
                 )}
+                {/* 고친 글에 많이 힘든 마음이 담겼을 때 (고친 직후 서버가 한 번 알려 준다) */}
+                {owner && item.crisis && <CrisisBox className={ui.crisisDone} />}
                 {!pending && <TeamLine item={item} />}
                 {!pending && !team && (
                     <p className={ui.count} aria-live="polite">

@@ -22,12 +22,15 @@
 //   asked 'public'|'team'  부탁한 분이 고른 공개 범위 ('public' 이면 홈페이지에 올리는 데 동의한 것)
 //   vis   'public'|'team'  지금 보이는 곳. 많이 힘든 마음이 담긴 글은 공개로 부탁해도 'team' 으로 받아 두고,
 //                          정원에 올릴지는 중보기도팀이 정한다 (asked 가 'public' 인 기도만 올릴 수 있다)
-//   title · text · name · count · cheers[3] · joy · answerNote · pendingNote · pendingEdit{ text, name }
+//   title · text · name · count · cheers[3] · joy · answerNote · pendingNote · pendingEdit{ text, name, aiFlags }
+//   aiFlags · noteAiFlags  OpenAI 검사가 붙인 표시 이름 (기도 글 · 감사 한 줄. 검사를 못 했으면 null, src/lib/prayerCheck.js).
+//                          낱말 목록 표시는 저장하지 않고 중보기도팀 화면을 열 때마다 지금 글로 다시 본다
 //   createdAt · createdMs · until · answeredAt · closedAt · teamPrayedAt   (날짜는 'YYYY-MM-DD')
 //   listed(정원에 보일 수 있는지) · keepUntil(이날이 지나면 서버가 지운다)
 // 접속한 기기 · 연락처 · IP 는 받지도 저장하지도 않는다.
 // 부탁할 때는 민감한 내용(건강 · 신앙 등) 처리 동의를 다른 동의와 따로 받는다 (없으면 받지 않는다).
-import { CHEERS, CRISIS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../content/prayer.js';
+import { CHEERS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../content/prayer.js';
+import { mergeFlags, wordFlags } from './prayerCheck.js';
 
 export const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
 export const ANSWERED_DAYS = 30; // 응답의 꽃은 응답 뒤 30일까지 정원에 둔다
@@ -69,9 +72,22 @@ export const derive = (p, today) => ({
 const cheersOf = (p) => CHEERS.map((_, i) => Number(p.cheers?.[i]) || 0);
 // 부탁한 분이 고른 공개 범위 (asked 가 없던 때의 기도는 지금 보이는 곳으로 본다: 팀만 보던 기도는 올릴 수 없다)
 export const askedOf = (p) => p.asked ?? p.vis;
+// OpenAI 검사: 서버만 ctx.check 를 넘긴다 (글 → 표시 목록, 못 했으면 null). 개발 화면은 낱말 목록만 본다.
+// 무엇이 돌아오든 아는 표시만 남기고, 검사가 실패해도 기도는 받는다 (서버는 실패를 로그에 남긴다)
+const aiCheck = async (ctx, text) => {
+    if (!ctx?.check) return null;
+    try {
+        const flags = await ctx.check(text);
+        return Array.isArray(flags) ? mergeFlags(flags) : null;
+    } catch {
+        return null;
+    }
+};
+// 많이 힘든 마음이 담긴 글: 낱말 목록(content/prayer.js CRISIS)이나 OpenAI 검사가 그렇게 본 글
+const crisisIn = (text, aiFlags) => wordFlags(text).includes('crisis') || Boolean(aiFlags?.includes('crisis'));
 // 공개 기도에 많이 힘든 마음이 담긴 글이 들어오면 정원에 올리지 않고 중보기도팀만 본다.
 // 내릴 때는 부탁한 분이 고른 공개 범위(asked)도 함께 적어 둔다 (asked 가 없던 기도도 다시 올릴 수 있게)
-const holdIfCrisis = (p, text) => (p.vis === 'public' && CRISIS.test(text) ? { vis: 'team', asked: askedOf(p) } : {});
+const holdIfCrisis = (p, text, aiFlags) => (p.vis === 'public' && crisisIn(text, aiFlags) ? { vis: 'team', asked: askedOf(p) } : {});
 
 /* ── 돌려주는 모양 ── */
 // 모두에게: 누가 부탁했는지(owner)와 팀이 아직 읽지 않은 글은 빼고
@@ -101,19 +117,27 @@ const ownerView = (p) => ({
     answerNote: p.pendingNote ?? p.answerNote ?? null,
     notePending: Boolean(p.pendingNote),
 });
-// 중보기도팀에게: 모두
-const teamView = (p) => ({
-    ...publicView(p),
-    vis: p.vis,
-    asked: askedOf(p),
-    pendingEdit: p.pendingEdit ?? null,
-    pendingNote: p.pendingNote ?? null,
-    closedAt: p.closedAt ?? null,
-    createdMs: p.createdMs || 0,
-    review: p.status === 'pending' || Boolean(p.pendingEdit) || Boolean(p.pendingNote),
-    // 많이 힘든 마음이 보이는 글은 팀이 먼저 살피도록 표시한다
-    crisis: CRISIS.test(`${p.text} ${p.pendingEdit?.text ?? ''} ${p.pendingNote ?? ''}`),
-});
+// 중보기도팀에게: 모두. 자동 검사 표시(낱말 목록 + OpenAI)는 글마다 따로: 지금 글 · 고친 글 · 감사 한 줄
+const teamView = (p) => {
+    const flags = mergeFlags(wordFlags(p.text, p.name), p.aiFlags);
+    const editFlags = p.pendingEdit ? mergeFlags(wordFlags(p.pendingEdit.text, p.pendingEdit.name), p.pendingEdit.aiFlags) : [];
+    const noteFlags = p.pendingNote ? mergeFlags(wordFlags(p.pendingNote), p.noteAiFlags) : [];
+    return {
+        ...publicView(p),
+        vis: p.vis,
+        asked: askedOf(p),
+        pendingEdit: p.pendingEdit ? { text: p.pendingEdit.text, name: p.pendingEdit.name ?? null } : null,
+        pendingNote: p.pendingNote ?? null,
+        closedAt: p.closedAt ?? null,
+        createdMs: p.createdMs || 0,
+        review: p.status === 'pending' || Boolean(p.pendingEdit) || Boolean(p.pendingNote),
+        flags,
+        editFlags,
+        noteFlags,
+        // 많이 힘든 마음이 보이는 글은 팀이 먼저 살피도록 표시한다
+        crisis: [flags, editFlags, noteFlags].some((list) => list.includes('crisis')),
+    };
+};
 
 // 정원에 보이는 것: 공개 · 팀 확인 끝 · 기간 안 (응답된 기도는 응답 뒤 30일까지)
 const shownPublic = (p, today) => {
@@ -206,7 +230,7 @@ const PUBLIC = {
         return { prayers: (await store.listed()).map((p) => shownPublic(p, today)).filter(Boolean) };
     },
 
-    async submit(store, f) {
+    async submit(store, f, ctx) {
         const text = cleanText(f.text);
         const asked = f.vis === 'team' ? 'team' : 'public';
         if (asked === 'public' && f.consent !== true) fail('invalid', '홈페이지에 올리는 데 동의해 주세요.');
@@ -216,8 +240,7 @@ const PUBLIC = {
         const today = store.today();
         const p = {
             asked,
-            // 많이 힘든 마음이 담긴 글은 공개로 부탁해도 중보기도팀만 먼저 본다 (올릴지는 팀이 정한다)
-            vis: asked === 'public' && CRISIS.test(text) ? 'team' : asked,
+            vis: asked,
             status: 'pending',
             title: makeTitle(text),
             text,
@@ -240,11 +263,16 @@ const PUBLIC = {
             const digits = typeof f.key === 'string' && KEY_RE.test(f.key) ? f.key : randomKey();
             return { key: digits, prayer: ownerView({ ...p, id: `x${p.createdMs.toString(36)}` }) };
         }
+        // 많이 힘든 마음이 담긴 글은 공개로 부탁해도 중보기도팀만 먼저 본다 (올릴지는 팀이 정한다).
+        // OpenAI 검사가 그렇게 본 글도 같다. crisis: 부탁한 분 화면에 109 상담 전화를 안내한다 (팀에게만 부탁한 글도)
+        p.aiFlags = await aiCheck(ctx, text);
+        const crisis = crisisIn(text, p.aiFlags);
+        if (crisis) p.vis = 'team';
         const given = await keyOf(store, f.key);
         const digits = given && (await store.hasKey(given)) ? f.key : await newKey(store);
         const owner = await store.keyId(digits);
         const created = await store.create({ ...p, owner, ...derive(p, today) });
-        return { key: digits, prayer: ownerView(created) };
+        return { key: digits, prayer: { ...ownerView(created), crisis } };
     },
 
     async pray(store, { id }) {
@@ -275,25 +303,38 @@ const PUBLIC = {
         return { prayers: (await store.owned(owner)).filter((p) => p.status !== 'closed').map(ownerView) };
     },
 
-    async edit(store, { key, id, text, name }) {
+    async edit(store, { key, id, text, name }, ctx) {
         const p = await owned(store, key, id);
         if (p.status !== 'pending' && p.status !== 'open') fail('not_open', '지금은 고칠 수 없는 기도예요.', 409);
         const nextText = cleanText(text);
         const nextName = askedOf(p) === 'public' ? cleanName(name) : null;
+        // 이미 검사한 글이면(이름만 고친 때 · 기다리는 고친 글과 같을 때) OpenAI 에 다시 묻지 않는다
+        const checked = async () => {
+            if (nextText === p.text) return p.aiFlags ?? null;
+            if (p.pendingEdit && nextText === p.pendingEdit.text) return p.pendingEdit.aiFlags ?? null;
+            return aiCheck(ctx, nextText);
+        };
         let fields;
+        let crisis = false;
         if (p.status === 'pending' || p.vis === 'team') {
             // 아직 정원에 오르지 않았거나 팀에게만 보이는 기도는 바로 고친다
-            fields = { text: nextText, name: nextName, pendingEdit: null, ...holdIfCrisis(p, nextText) };
+            const aiFlags = await checked();
+            crisis = crisisIn(nextText, aiFlags);
+            fields = { text: nextText, name: nextName, aiFlags, pendingEdit: null, ...holdIfCrisis(p, nextText, aiFlags) };
             if (p.status === 'pending') fields.title = makeTitle(nextText);
+        } else if (nextText === p.text && nextName === (p.name ?? null)) {
+            fields = { pendingEdit: null };
         } else {
             // 정원에 오른 공개 기도는 중보기도팀이 다시 읽은 뒤 바뀐다 (그동안 정원에는 예전 글)
-            const same = nextText === p.text && nextName === (p.name ?? null);
-            fields = { pendingEdit: same ? null : { text: nextText, name: nextName } };
+            const aiFlags = await checked();
+            crisis = crisisIn(nextText, aiFlags);
+            fields = { pendingEdit: { text: nextText, name: nextName, aiFlags } };
         }
-        return changed(await save(store, p, fields), store.today());
+        const result = changed(await save(store, p, fields), store.today());
+        return { ...result, prayer: { ...result.prayer, crisis } };
     },
 
-    async answer(store, { key, id, note }) {
+    async answer(store, { key, id, note }, ctx) {
         const p = await owned(store, key, id);
         if (p.status !== 'open') fail('not_open', '지금은 응답을 알릴 수 없는 기도예요.', 409);
         const text = String(note ?? '').trim().slice(0, LIMITS.note);
@@ -301,9 +342,9 @@ const PUBLIC = {
         const fields = { status: 'answered', answeredAt: today };
         if (p.vis === 'public' && text) {
             // 감사 한 줄은 팀이 읽은 뒤 함께 보이고, 그동안 교회 식구들에게는 기본 인사가 보인다
-            Object.assign(fields, { pendingNote: text, answerNote: DEFAULT_THANKS });
+            Object.assign(fields, { pendingNote: text, noteAiFlags: await aiCheck(ctx, text), answerNote: DEFAULT_THANKS });
         } else {
-            Object.assign(fields, { answerNote: text || DEFAULT_THANKS, pendingNote: null });
+            Object.assign(fields, { answerNote: text || DEFAULT_THANKS, pendingNote: null, noteAiFlags: null });
         }
         return changed(await save(store, p, fields), today);
     },
@@ -368,8 +409,9 @@ const TEAM = {
         return teamResult(await save(store, p, {
             text: p.pendingEdit.text,
             name: p.pendingEdit.name ?? null,
+            aiFlags: p.pendingEdit.aiFlags ?? null,
             pendingEdit: null,
-            ...holdIfCrisis(p, p.pendingEdit.text),
+            ...holdIfCrisis(p, p.pendingEdit.text, p.pendingEdit.aiFlags),
             ...(title === undefined ? {} : { title: cleanTitle(title) }),
         }));
     },
@@ -382,19 +424,29 @@ const TEAM = {
     async 'apply-note'(store, { id }) {
         const p = await found(store, id);
         if (!p.pendingNote) fail('no_change', '확인할 감사 한 줄이 없어요.', 409);
-        return teamResult(await save(store, p, { answerNote: p.pendingNote, pendingNote: null, ...holdIfCrisis(p, p.pendingNote) }));
+        return teamResult(await save(store, p, {
+            answerNote: p.pendingNote,
+            pendingNote: null,
+            noteAiFlags: null,
+            ...holdIfCrisis(p, p.pendingNote, p.noteAiFlags),
+        }));
     },
 
     async 'drop-note'(store, { id }) {
         const p = await found(store, id);
-        return teamResult(await save(store, p, { pendingNote: null }));
+        return teamResult(await save(store, p, { pendingNote: null, noteAiFlags: null }));
     },
 
-    // 열쇠를 잊은 분이 전화로 부탁하면 대신 고친다 (짧은 제목만 다듬을 때도)
+    // 열쇠를 잊은 분이 전화로 부탁하면 대신 고친다 (짧은 제목만 다듬을 때도).
+    // 정원에 심기 전에 전화번호 같은 것을 지울 때도 쓴다 (확인 전 기도의 '글 고치기')
     async edit(store, { id, text, name, title }) {
         const p = await found(store, id);
         const fields = {};
-        if (text !== undefined) fields.text = cleanText(text);
+        if (text !== undefined) {
+            fields.text = cleanText(text);
+            // 팀이 고친 글은 OpenAI 에 다시 묻지 않는다. 많이 힘든 마음 표시만 남긴다 (낱말 목록은 고친 글로 다시 본다)
+            if (fields.text !== p.text) fields.aiFlags = p.aiFlags?.includes('crisis') ? ['crisis'] : null;
+        }
         if (name !== undefined) fields.name = askedOf(p) === 'public' ? cleanName(name) : null;
         if (title !== undefined) fields.title = cleanTitle(title);
         if (!Object.keys(fields).length) fail('invalid', '고칠 내용이 없어요.');
@@ -409,8 +461,8 @@ const TEAM = {
             vis: 'team',
             asked: askedOf(p),
             ...(p.status === 'pending' ? { status: 'open' } : {}),
-            ...(p.pendingEdit ? { text: p.pendingEdit.text, pendingEdit: null } : {}),
-            ...(p.pendingNote ? { answerNote: p.pendingNote, pendingNote: null } : {}),
+            ...(p.pendingEdit ? { text: p.pendingEdit.text, aiFlags: p.pendingEdit.aiFlags ?? null, pendingEdit: null } : {}),
+            ...(p.pendingNote ? { answerNote: p.pendingNote, pendingNote: null, noteAiFlags: null } : {}),
         }));
     },
 
@@ -467,16 +519,18 @@ const TEAM = {
 //         team-list · team-approve · team-apply-edit · team-drop-edit · team-apply-note · team-drop-note
 //         team-edit · team-only · team-show · team-close · team-delete · team-prayed · team-rekey
 // team: 서버가 중보기도팀 명단(prayerTeam)에 있는 계정의 로그인을 확인했을 때만 true
-export const runPrayerAction = async (store, action, body, { team = false } = {}) => {
+// check: OpenAI 검사 (서버가 OPENAI_API_KEY 가 있을 때만 넘긴다. 글 → 표시 목록, 못 했으면 null. 오류를 던지지 않는다)
+export const runPrayerAction = async (store, action, body, { team = false, check = null } = {}) => {
     const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
+    const ctx = { check };
     const name = String(action ?? '');
     if (name.startsWith('team-')) {
         if (!team) fail('forbidden', '중보기도팀 계정으로 로그인해 주세요.', 403);
         const run = Object.hasOwn(TEAM, name.slice(5)) ? TEAM[name.slice(5)] : null;
         if (!run) fail('unknown', '알 수 없는 요청이에요.', 404);
-        return run(store, input);
+        return run(store, input, ctx);
     }
     const run = Object.hasOwn(PUBLIC, name) ? PUBLIC[name] : null;
     if (!run) fail('unknown', '알 수 없는 요청이에요.', 404);
-    return run(store, input);
+    return run(store, input, ctx);
 };

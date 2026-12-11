@@ -8,12 +8,14 @@
 //   PRAYER_KEY_SECRET        열쇠를 바꿔 저장할 때 섞는 긴 비밀 문자열 (32자 이상) — Secret 으로.
 //                            바꾸면 그동안 나눠 드린 열쇠가 모두 맞지 않게 되니, 한 번 정하면 그대로 둔다
 //   VITE_FIREBASE_PROJECT_ID 이미 있음 (Firestore 프로젝트 · 중보기도팀 로그인 확인)
+//   OPENAI_API_KEY           기도 글 자동 검사(OpenAI 검사, 무료) 키 — Secret 으로. 없으면 낱말 목록으로만 살핀다 (docs ⑦)
 // Firestore 컬렉션: prayers(기도) · prayerKeys(열쇠, 문서 이름이 HMAC. 만든 시각과 다음 확인 시각만) · prayerLimits(횟수 세기, 한 시간 단위)
 //                  · prayerTeam(중보기도팀 명단, 문서 이름이 계정 UID. 사람이 콘솔에서 만들고 이 함수는 읽기만)
 // 브라우저는 이 네 컬렉션을 직접 읽거나 쓰지 않는다. Firestore 규칙에서 열어 두지 않는다.
 // 접속한 곳(IP)은 저장하지 않는다: 횟수를 셀 때만 비밀 문자열과 섞어 알아볼 수 없는 이름으로 바꿔 두 시간 쓴다.
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose';
 import { KEY_CHECK_DAYS, PrayerFail, runPrayerAction, sweepKeys } from '../../../src/lib/prayerCore.js';
+import { moderate } from '../../../src/lib/prayerCheck.js';
 
 const FIRESTORE = 'https://firestore.googleapis.com/v1';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -278,6 +280,20 @@ const sweep = async (db, secret) => {
     await sweepKeys(prayerStore(db, secret));
 };
 
+/* ── OpenAI 검사 (src/lib/prayerCheck.js) ── */
+// 기도 글 · 고친 글 · 감사 한 줄만 보낸다 (이름 · 열쇠 · 접속 정보는 보내지 않는다).
+// 3초 안에 답이 없거나 실패하면 null 이라서 낱말 목록만으로 받는다. 로그에는 글을 남기지 않는다
+const openaiCheck = (apiKey) => (apiKey
+    ? async (text) => {
+        try {
+            return (await moderate(text, { apiKey })).flags;
+        } catch (error) {
+            console.error('OpenAI 검사 실패 (낱말 목록만으로 받아요)', error?.message ?? String(error));
+            return null;
+        }
+    }
+    : null);
+
 /* ── 중보기도팀 확인: Firebase 로그인 표를 확인하고(gallery/_middleware.js 와 같은 방법), 중보기도팀 명단에 있는지 본다 ── */
 // 명단은 Firestore prayerTeam/{그분 계정의 UID} 문서. Firebase 콘솔에서 사람이 직접 만든다 (docs/prayer-setup.md ⑥).
 // 관리자(admins)여도 명단에 없으면 기도 글을 볼 수 없다. 명단은 이 함수의 서비스 계정으로 읽는다
@@ -351,7 +367,8 @@ export async function onRequest(context) {
             const rule = Object.hasOwn(HOURLY, action) ? HOURLY[action] : null;
             if (rule) await limits.hit(rule[0], rule[1]);
         }
-        const result = await runPrayerAction(prayerStore(db, secret), action, body, { team });
+        const check = openaiCheck(String(env.OPENAI_API_KEY ?? '').trim());
+        const result = await runPrayerAction(prayerStore(db, secret), action, body, { team, check });
         // 붙여 온 열쇠가 없어서 새 열쇠가 나갔으면 틀린 열쇠로 센다 (열쇠가 있는지 알아보는 길로 쓰지 못하게)
         if (keyGiven && result.key !== body.key) await limits.miss('miss').catch((e) => console.error('횟수 세기 실패', e));
         // 정리는 응답을 기다리게 하지 않는다

@@ -408,6 +408,50 @@
     line-height: 1.6;
 }
 
+/* 자동 검사가 표시한 글: 많이 힘든 마음보다 차분하게 회색 바탕 */
+.auto {
+    display: grid;
+    gap: 4px;
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    border-radius: 14px;
+    background-color: var(--admin-chip);
+    color: var(--admin-ink);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.autoTitle {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 17px;
+    font-weight: var(--font-weight-medium);
+    line-height: 1.5;
+}
+
+.autoList {
+    margin: 0;
+    padding: 0 0 0 1.25em;
+    list-style: disc;
+}
+
+.autoList li {
+    margin: 0;
+    color: var(--admin-ink);
+    font-size: 16px;
+    line-height: 1.6;
+}
+
+.autoLine {
+    margin: 4px 0 0;
+    color: var(--admin-ink-2);
+    font-size: 15px;
+    line-height: 1.6;
+}
+
 /* ── 입력 칸 ── */
 .field {
     margin: 22px 0 0;

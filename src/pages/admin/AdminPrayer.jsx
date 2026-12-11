@@ -48,7 +48,10 @@ const DONE = {
     'apply-note': (p, next) => (leftGarden(p, next) ? '감사 한 줄을 남겼어요. 정원에서 내려가 중보기도팀만 봐요.' : '감사 한 줄이 정원에 보여요.'),
     'drop-note': () => '기본 인사만 보이게 두었어요.',
     close: (p) => (p.vis === 'team' ? '마무리했어요. 순서지에서 내려갔어요.' : '마무리했어요. 정원에서 내려갔어요.'),
-    edit: (p) => (p.vis === 'team' ? '대신 고쳤어요.' : '대신 고쳤어요. 정원에도 바로 바뀌어요.'),
+    edit: (p) => {
+        if (p.status === 'pending') return '글을 고쳤어요.';
+        return p.vis === 'team' ? '대신 고쳤어요.' : '대신 고쳤어요. 정원에도 바로 바뀌어요.';
+    },
 };
 // '모든 기도'에서 연 자세히 창은 이 일을 마치면 닫는다 (고치기 · 새 열쇠는 창 안에서 이어진다)
 const CLOSES_DETAIL = new Set(['approve', 'only', 'show', 'remove', 'apply-edit', 'drop-edit', 'apply-note', 'drop-note', 'close']);
