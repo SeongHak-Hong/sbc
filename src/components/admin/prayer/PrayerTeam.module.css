@@ -320,6 +320,28 @@
     line-height: 1.6;
 }
 
+/* 중보기도팀 명단에 없는 계정: 명단에 넣을 때 쓰는 계정 번호(UID)를 보여 준다 */
+.uidHelp {
+    margin: 14px 0 0;
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.6;
+}
+
+.uid {
+    margin: 10px 0 0;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background-color: var(--admin-plane);
+    color: var(--admin-ink);
+    font-size: 17px;
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+    font-variant-numeric: tabular-nums;
+    word-break: break-all;
+    user-select: all;
+}
+
 .quote {
     margin: 0;
     padding: 16px 18px;

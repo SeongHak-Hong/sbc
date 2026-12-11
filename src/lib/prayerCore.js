@@ -18,11 +18,15 @@
 //   remove(id)
 //
 // 저장하는 기도 하나
-//   owner(열쇠 이름) · vis 'public'|'team' · status 'pending'(팀 확인 전)|'open'|'answered'|'closed'(마무리)
+//   owner(열쇠 이름) · status 'pending'(팀 확인 전)|'open'|'answered'|'closed'(마무리)
+//   asked 'public'|'team'  부탁한 분이 고른 공개 범위 ('public' 이면 홈페이지에 올리는 데 동의한 것)
+//   vis   'public'|'team'  지금 보이는 곳. 많이 힘든 마음이 담긴 글은 공개로 부탁해도 'team' 으로 받아 두고,
+//                          정원에 올릴지는 중보기도팀이 정한다 (asked 가 'public' 인 기도만 올릴 수 있다)
 //   title · text · name · count · cheers[3] · joy · answerNote · pendingNote · pendingEdit{ text, name }
 //   createdAt · createdMs · until · answeredAt · closedAt · teamPrayedAt   (날짜는 'YYYY-MM-DD')
 //   listed(정원에 보일 수 있는지) · keepUntil(이날이 지나면 서버가 지운다)
 // 접속한 기기 · 연락처 · IP 는 받지도 저장하지도 않는다.
+// 부탁할 때는 민감한 내용(건강 · 신앙 등) 처리 동의를 다른 동의와 따로 받는다 (없으면 받지 않는다).
 import { CHEERS, CRISIS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../content/prayer.js';
 
 export const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
@@ -63,6 +67,11 @@ export const derive = (p, today) => ({
     keepUntil: addDays(endOf(p) || today, KEEP_DAYS),
 });
 const cheersOf = (p) => CHEERS.map((_, i) => Number(p.cheers?.[i]) || 0);
+// 부탁한 분이 고른 공개 범위 (asked 가 없던 때의 기도는 지금 보이는 곳으로 본다: 팀만 보던 기도는 올릴 수 없다)
+export const askedOf = (p) => p.asked ?? p.vis;
+// 공개 기도에 많이 힘든 마음이 담긴 글이 들어오면 정원에 올리지 않고 중보기도팀만 본다.
+// 내릴 때는 부탁한 분이 고른 공개 범위(asked)도 함께 적어 둔다 (asked 가 없던 기도도 다시 올릴 수 있게)
+const holdIfCrisis = (p, text) => (p.vis === 'public' && CRISIS.test(text) ? { vis: 'team', asked: askedOf(p) } : {});
 
 /* ── 돌려주는 모양 ── */
 // 모두에게: 누가 부탁했는지(owner)와 팀이 아직 읽지 않은 글은 빼고
@@ -87,6 +96,7 @@ const ownerView = (p) => ({
     text: p.pendingEdit ? p.pendingEdit.text : p.text,
     name: p.pendingEdit ? p.pendingEdit.name ?? null : p.name ?? null,
     vis: p.vis,
+    asked: askedOf(p),
     editPending: Boolean(p.pendingEdit),
     answerNote: p.pendingNote ?? p.answerNote ?? null,
     notePending: Boolean(p.pendingNote),
@@ -95,6 +105,7 @@ const ownerView = (p) => ({
 const teamView = (p) => ({
     ...publicView(p),
     vis: p.vis,
+    asked: askedOf(p),
     pendingEdit: p.pendingEdit ?? null,
     pendingNote: p.pendingNote ?? null,
     closedAt: p.closedAt ?? null,
@@ -197,17 +208,20 @@ const PUBLIC = {
 
     async submit(store, f) {
         const text = cleanText(f.text);
-        const vis = f.vis === 'team' ? 'team' : 'public';
-        if (vis === 'public' && f.consent !== true) fail('invalid', '홈페이지에 올리는 데 동의해 주세요.');
+        const asked = f.vis === 'team' ? 'team' : 'public';
+        if (asked === 'public' && f.consent !== true) fail('invalid', '홈페이지에 올리는 데 동의해 주세요.');
+        if (f.sensitive !== true) fail('invalid', '민감한 내용 처리에 동의해 주세요.');
         const period = PERIODS.find((x) => x.id === f.period);
         if (!period) fail('invalid', '기도할 기간을 골라 주세요.');
         const today = store.today();
         const p = {
-            vis,
+            asked,
+            // 많이 힘든 마음이 담긴 글은 공개로 부탁해도 중보기도팀만 먼저 본다 (올릴지는 팀이 정한다)
+            vis: asked === 'public' && CRISIS.test(text) ? 'team' : asked,
             status: 'pending',
             title: makeTitle(text),
             text,
-            name: vis === 'public' ? cleanName(f.name) : null,
+            name: asked === 'public' ? cleanName(f.name) : null,
             count: 0,
             cheers: CHEERS.map(() => 0),
             joy: 0,
@@ -265,11 +279,11 @@ const PUBLIC = {
         const p = await owned(store, key, id);
         if (p.status !== 'pending' && p.status !== 'open') fail('not_open', '지금은 고칠 수 없는 기도예요.', 409);
         const nextText = cleanText(text);
-        const nextName = p.vis === 'public' ? cleanName(name) : null;
+        const nextName = askedOf(p) === 'public' ? cleanName(name) : null;
         let fields;
         if (p.status === 'pending' || p.vis === 'team') {
             // 아직 정원에 오르지 않았거나 팀에게만 보이는 기도는 바로 고친다
-            fields = { text: nextText, name: nextName, pendingEdit: null };
+            fields = { text: nextText, name: nextName, pendingEdit: null, ...holdIfCrisis(p, nextText) };
             if (p.status === 'pending') fields.title = makeTitle(nextText);
         } else {
             // 정원에 오른 공개 기도는 중보기도팀이 다시 읽은 뒤 바뀐다 (그동안 정원에는 예전 글)
@@ -329,7 +343,7 @@ const PUBLIC = {
     },
 };
 
-/* ── 중보기도팀 (관리자 확인은 서버가 먼저 한다) ── */
+/* ── 중보기도팀 (명단에 있는 계정인지는 서버가 먼저 확인한다) ── */
 const TEAM = {
     async list(store) {
         const order = { pending: 0, open: 1, answered: 2, closed: 3 };
@@ -341,7 +355,7 @@ const TEAM = {
         return { prayers, today: store.today() };
     },
 
-    // 받은 공개 기도를 정원에 심는다 (짧은 제목을 다듬어서)
+    // 받은 기도를 확인한다 (짧은 제목을 다듬어서): 공개 기도는 정원에, 팀만 보는 기도는 순서지에
     async approve(store, { id, title }) {
         const p = await found(store, id);
         if (p.status !== 'pending') fail('not_pending', '이미 확인한 기도예요.', 409);
@@ -355,6 +369,7 @@ const TEAM = {
             text: p.pendingEdit.text,
             name: p.pendingEdit.name ?? null,
             pendingEdit: null,
+            ...holdIfCrisis(p, p.pendingEdit.text),
             ...(title === undefined ? {} : { title: cleanTitle(title) }),
         }));
     },
@@ -367,7 +382,7 @@ const TEAM = {
     async 'apply-note'(store, { id }) {
         const p = await found(store, id);
         if (!p.pendingNote) fail('no_change', '확인할 감사 한 줄이 없어요.', 409);
-        return teamResult(await save(store, p, { answerNote: p.pendingNote, pendingNote: null }));
+        return teamResult(await save(store, p, { answerNote: p.pendingNote, pendingNote: null, ...holdIfCrisis(p, p.pendingNote) }));
     },
 
     async 'drop-note'(store, { id }) {
@@ -380,21 +395,36 @@ const TEAM = {
         const p = await found(store, id);
         const fields = {};
         if (text !== undefined) fields.text = cleanText(text);
-        if (name !== undefined) fields.name = p.vis === 'public' ? cleanName(name) : null;
+        if (name !== undefined) fields.name = askedOf(p) === 'public' ? cleanName(name) : null;
         if (title !== undefined) fields.title = cleanTitle(title);
         if (!Object.keys(fields).length) fail('invalid', '고칠 내용이 없어요.');
         return teamResult(await save(store, p, fields));
     },
 
-    // 정원에 올리기 어려운 글: 홈페이지에서는 내리고 중보기도팀만 기도한다
+    // 정원에 올리기 어려운 글: 홈페이지에서는 내리고 중보기도팀만 기도한다.
+    // 부탁한 분이 고른 이름은 남겨 둔다 ('정원에 올리기'로 다시 올리면 그대로 보이게)
     async only(store, { id }) {
         const p = await found(store, id);
         return teamResult(await save(store, p, {
             vis: 'team',
-            name: null,
+            asked: askedOf(p),
             ...(p.status === 'pending' ? { status: 'open' } : {}),
             ...(p.pendingEdit ? { text: p.pendingEdit.text, pendingEdit: null } : {}),
             ...(p.pendingNote ? { answerNote: p.pendingNote, pendingNote: null } : {}),
+        }));
+    },
+
+    // 부탁한 분이 홈페이지에 올리는 데 동의했지만 팀만 보고 있던 기도를 정원에 올린다
+    // (많이 힘든 마음이 담겨 팀만 보기로 받아 둔 기도 · 팀이 '중보기도팀만 기도하기'로 둔 기도)
+    async show(store, { id, title }) {
+        const p = await found(store, id);
+        if (askedOf(p) !== 'public') fail('no_consent', '부탁하신 분이 홈페이지에 올리는 데 동의하지 않은 기도예요.', 409);
+        if (p.vis === 'public') fail('no_change', '이미 정원에 있는 기도예요.', 409);
+        if (p.status === 'closed') fail('not_open', '마무리한 기도는 정원에 올릴 수 없어요.', 409);
+        return teamResult(await save(store, p, {
+            vis: 'public',
+            ...(p.status === 'pending' ? { status: 'open' } : {}),
+            ...(title === undefined ? {} : { title: cleanTitle(title) }),
         }));
     },
 
@@ -435,8 +465,8 @@ const TEAM = {
 
 // action: list · submit · pray · cheer · joy · mine · edit · answer · extend · close · delete · merge
 //         team-list · team-approve · team-apply-edit · team-drop-edit · team-apply-note · team-drop-note
-//         team-edit · team-only · team-close · team-delete · team-prayed · team-rekey
-// team: 서버가 중보기도팀(관리자) 로그인을 확인했을 때만 true
+//         team-edit · team-only · team-show · team-close · team-delete · team-prayed · team-rekey
+// team: 서버가 중보기도팀 명단(prayerTeam)에 있는 계정의 로그인을 확인했을 때만 true
 export const runPrayerAction = async (store, action, body, { team = false } = {}) => {
     const input = body && typeof body === 'object' && !Array.isArray(body) ? body : {};
     const name = String(action ?? '');

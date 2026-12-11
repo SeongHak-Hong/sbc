@@ -1,7 +1,8 @@
 // 관리자 라운지 > 중보기도 (중보기도팀 화면, src/pages/admin/AdminPrayer.jsx) 가 쓰는 것.
 // 시안: prototypes/prayer-team-options C안 '화요 기도회 순서지'
-// - 서버: /api/prayer/team-<동작>. 관리자 로그인 표(Firebase ID 토큰)를 붙여 보내면
-//   서버(functions/api/prayer/[action].js)가 admins 목록에 있는 계정인지 확인한 뒤 prayerCore.js 규칙대로 바꾼다.
+// - 서버: /api/prayer/team-<동작>. 로그인 표(Firebase ID 토큰)를 붙여 보내면 서버(functions/api/prayer/[action].js)가
+//   중보기도팀 명단(Firestore prayerTeam)에 있는 계정인지 확인한 뒤 prayerCore.js 규칙대로 바꾼다.
+//   명단에 없으면 code 'not_team' (관리자 계정이어도). 명단에 넣는 법은 docs/prayer-setup.md ⑥.
 // - 개발 화면(npm run dev)에서는 기도 정원처럼 예시 저장소(prayerSample.js)로 돌아간다 (로그인 확인 없이).
 import { auth } from '../firebase';
 import { ANSWERED_DAYS, addDays } from './prayerCore';
@@ -19,7 +20,8 @@ const send = async (action, body = {}) => {
     return prayerRequest(`team-${action}`, body, { Authorization: `Bearer ${token}` });
 };
 
-// 돌려받는 기도 하나(prayerCore.js teamView): 기도 정원에 보이는 칸 + vis · pendingEdit · pendingNote · closedAt · createdMs
+// 돌려받는 기도 하나(prayerCore.js teamView): 기도 정원에 보이는 칸 + vis(지금 보이는 곳) · asked(부탁한 분이 고른 곳)
+//   · pendingEdit · pendingNote · closedAt · createdMs
 //   · review(확인할 것이 있음) · crisis(많이 힘든 마음이 보이는 글). 부탁한 분의 열쇠는 오지 않는다.
 export const teamApi = {
     list: () => send('list'), // { prayers, today }
@@ -29,6 +31,7 @@ export const teamApi = {
     applyNote: (id) => send('apply-note', { id }),
     dropNote: (id) => send('drop-note', { id }),
     only: (id) => send('only', { id }),
+    show: (id, title) => send('show', { id, title }), // 공개에 동의한 기도를 정원에 올린다 (확인 전이면 확인도 함께)
     edit: (id, fields) => send('edit', { id, ...fields }), // { text, name, title } 가운데 바꿀 것
     close: (id) => send('close', { id }),
     remove: (id) => send('delete', { id }),
@@ -76,6 +79,9 @@ export const orderQueue = (queue, later) => [
 ];
 
 export const isLive = (p, today) => p.status === 'open' && p.until >= today; // 기간 안에서 기도 중
+// 부탁한 분은 홈페이지 공개에 동의했지만 지금은 중보기도팀만 보는 기도 (힘든 마음이 담겨 받아 둔 글 · 팀이 내린 글)
+export const isHeld = (p) => p.vis === 'team' && p.asked === 'public';
+export const canShow = (p) => isHeld(p) && p.status !== 'closed';
 export const who = (p) => (p.vis === 'team' ? '중보기도팀만' : p.name || '이름 없이');
 
 // 화요 기도회 순서지. fresh: 이 화면을 연 뒤로 '아직 함께 기도한 적 없던' 기도 (저장해도 자리가 바뀌지 않게)

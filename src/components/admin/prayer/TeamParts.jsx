@@ -8,15 +8,28 @@ export const Icon = ({ name, className = '' }) => (
 );
 
 // 많이 힘든 마음이 담긴 글 (부탁하신 분 화면에는 쓰는 동안 109 상담 전화가 안내된다: PrayerForm.jsx)
-export const CrisisBox = ({ teamOnly = false }) => (
+// mode: 'team' 부탁하신 분이 팀에게만 부탁 · 'held' 공개로 부탁했지만 서버가 팀만 보기로 받아 둠
+//       · 'change' 정원에 있는 기도의 고친 글 · 감사 한 줄 (바꾸면 정원에서 내려간다) · 'public' 예전 기도(공개 그대로)
+// phone: 부탁하신 분 화면에 109 안내가 나간 글인지 (감사 한 줄을 적는 칸에는 안내가 없다)
+const CRISIS_LINES = {
+    team: ['함께 기도하기 전에 담당 목사님께 먼저 알려 주세요.'],
+    held: [
+        '그래서 정원에 올리지 않고 중보기도팀만 보도록 받아 두었어요. 함께 기도하기 전에 담당 목사님께 먼저 알려 주세요.',
+        '부탁하신 분은 홈페이지에 올리는 데 동의했어요. 정원에 올릴지는 팀이 살펴보고 정해 주세요.',
+    ],
+    change: [
+        '이 글로 바꾸면 정원에서 내려가고 중보기도팀만 보게 돼요. 담당 목사님께 먼저 알려 주세요.',
+        '정원에 다시 올릴지는 ‘모든 기도’에서 이 기도를 눌러 정할 수 있어요.',
+    ],
+    public: ['정원에 올리기 전에 담당 목사님께 먼저 알려 주세요. 이런 글은 ‘중보기도팀만 기도하기’를 권해요.'],
+};
+export const CrisisBox = ({ mode = 'team', phone = true }) => (
     <div className={s.crisis} role="note">
         <p className={s.crisisTitle}><Icon name="volunteer_activism" />많이 힘든 마음이 담긴 글이에요</p>
-        <p className={s.crisisLine}>
-            {teamOnly
-                ? '함께 기도하기 전에 담당 목사님께 먼저 알려 주세요.'
-                : '정원에 올리기 전에 담당 목사님께 먼저 알려 주세요. 이런 글은 ‘중보기도팀만 기도하기’를 권해요.'}
-        </p>
-        <p className={s.crisisLine}>부탁하신 분 화면에는 24시간 상담 전화(109)가 함께 안내되었어요.</p>
+        {(CRISIS_LINES[mode] ?? CRISIS_LINES.team).map((line) => (
+            <p key={line} className={s.crisisLine}>{line}</p>
+        ))}
+        {phone && <p className={s.crisisLine}>부탁하신 분 화면에는 24시간 상담 전화(109)가 함께 안내되었어요.</p>}
     </div>
 );
 

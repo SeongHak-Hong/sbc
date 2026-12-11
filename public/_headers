@@ -1,3 +1,10 @@
 # 빌드된 파일은 이름에 해시가 붙어 내용이 바뀌면 이름도 바뀐다 → 1년 동안 다시 확인하지 않고 저장해 둔다
 /assets/*
   Cache-Control: public, max-age=31536000, immutable
+
+# 중보기도 기도 정원: 검색에 나오지 않게 (부탁한 기도 글이 검색 결과에 남지 않도록).
+# 화면의 <meta name="robots">(PrayerPage.jsx)는 화면을 그려 보는 검색 로봇만 읽어서, 주소 자체에도 붙인다
+/prayer
+  X-Robots-Tag: noindex, nofollow
+/prayer/*
+  X-Robots-Tag: noindex, nofollow

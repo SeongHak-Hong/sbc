@@ -13,7 +13,7 @@ import { DEFAULT_THANKS, KEY_CHECK_DAYS, addDays, derive, runPrayerAction, sweep
 import { dayKey } from './prayers.js';
 
 const DB_NAME = 'sbc-prayer-demo';
-const VERSION = 4;
+const VERSION = 5;
 const DAY = 86400000;
 
 const day = (offset) => dayKey(new Date(Date.now() + offset * DAY));
@@ -34,6 +34,7 @@ const seed = () => {
             answerNote: null, pendingNote: null, pendingEdit: null, answeredAt: null, closedAt: null, teamPrayedAt: tue,
             ...fields,
         };
+        p.asked ??= p.vis; // 부탁할 때 고른 공개 범위 (k1 처럼 따로 적은 것만 다르다)
         return { ...p, createdMs: p.createdMs ?? Date.parse(`${p.createdAt}T09:00:00`), ...derive(p, today) };
     };
     return {
@@ -58,8 +59,9 @@ const seed = () => {
             prayer('p10', { status: 'answered', title: '아버지가 무사히 퇴원하시도록', text: '아버지가 폐렴으로 입원하셨어요. 숨쉬기 편해지고 무사히 퇴원하시도록 기도해 주세요.', name: '박 권사', count: 21, cheers: [4, 3, 2], joy: 4, createdAt: day(-15), until: day(15), answeredAt: day(-1), answerNote: DEFAULT_THANKS, pendingNote: '아버지가 어제 퇴원하셨어요. 함께 기도해 주셔서 정말 고마워요.' }),
             prayer('c1', { status: 'closed', title: '허리 디스크 수술 뒤 잘 회복하도록', text: '허리 디스크 수술을 받았어요. 잘 회복해서 다시 걸을 수 있도록 기도해 주세요.', count: 8, cheers: [2, 1, 0], createdAt: day(-31), until: day(-1), closedAt: day(-6), teamPrayedAt: addDays(tue, -7) }),
             prayer('p5', { status: 'answered', title: '딸이 일할 곳을 찾도록', text: '졸업한 딸이 반년째 일자리를 찾고 있어요. 지치지 않고 맞는 곳을 만나도록 기도해 주세요.', count: 32, cheers: [5, 4, 2], joy: 18, createdAt: day(-37), until: day(-7), answeredAt: day(-9), answerNote: '딸이 12월부터 새 직장에 출근해요. 함께 기도해 주셔서 고마워요.' }),
-            // 중보기도팀 화면에서만 보이는 예시: 아직 확인 전인 공개 기도 · 팀에게만 부탁한 기도
-            prayer('k1', { status: 'pending', title: '요즘 너무 지쳐서 사라지고 싶다는 생각까지…', text: '요즘 너무 지쳐서 사라지고 싶다는 생각까지 들어요. 다시 힘을 낼 수 있도록 기도해 주세요.', createdAt: day(0), createdMs: Date.parse(`${today}T07:40:00`), until: day(30), teamPrayedAt: null }),
+            // 중보기도팀 화면에서만 보이는 예시: 아직 확인 전인 기도 · 팀에게만 부탁한 기도.
+            // k1 은 공개로 부탁했지만 많이 힘든 마음이 담겨 팀만 보기로 받아 둔 기도 (정원에 올릴지는 팀이 정한다)
+            prayer('k1', { status: 'pending', vis: 'team', asked: 'public', title: '요즘 너무 지쳐서 사라지고 싶다는 생각까지…', text: '요즘 너무 지쳐서 사라지고 싶다는 생각까지 들어요. 다시 힘을 낼 수 있도록 기도해 주세요.', createdAt: day(0), createdMs: Date.parse(`${today}T07:40:00`), until: day(30), teamPrayedAt: null }),
             prayer('q1', { status: 'pending', title: '조카가 시험을 잘 치르도록', text: '조카가 다음 주에 자격증 시험을 봐요. 떨지 않고 준비한 만큼 풀 수 있도록 기도해 주세요.', name: '이모', createdAt: day(0), until: day(30), teamPrayedAt: null }),
             prayer('q2', { vis: 'team', title: '남편 건강 검진 결과가 좋도록', text: '남편이 건강 검진에서 다시 검사를 받으라는 말을 들었어요. 결과가 좋게 나오도록 기도해 주세요.', createdAt: day(-1), until: day(29), teamPrayedAt: null }),
         ],

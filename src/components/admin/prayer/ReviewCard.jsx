@@ -1,11 +1,13 @@
 import React, { useId, useState } from 'react';
+import { CRISIS } from '../../../content/prayer';
 import { DEFAULT_THANKS } from '../../../lib/prayerCore';
 import { formatDay } from '../../../lib/prayers';
-import { clockOf, reviewKind, whenDay, wordDiff } from '../../../lib/prayerTeam';
+import { clockOf, isHeld, reviewKind, whenDay, wordDiff } from '../../../lib/prayerTeam';
 import { CrisisBox, DeleteButton, DiffText, Icon } from './TeamParts';
 import s from './PrayerTeam.module.css';
 
 // 확인할 기도 한 장: 새로 온 기도 · 고친 글 · 감사 한 줄.
+// 많이 힘든 마음이 담긴 글은 공개로 부탁해도 서버가 팀만 보기로 받아 둔다(held): '순서지에 넣기'가 먼저, '정원에도 심기'는 팀이 고른다.
 // onAct(동작, 기도, { title }) 은 서버에 보내고 끝날 때까지 기다린다 (그동안 busy).
 // more: 뒤에 확인할 기도가 더 있으면 '나중에 보기'를 둔다. showTitle: '모든 기도'에서 열었을 때 제목도 보인다.
 const TITLE_MAX = 30;
@@ -28,6 +30,7 @@ const ReviewCard = ({ prayer: p, today, more = false, showTitle = false, busy = 
     let quiet = later;
     if (kind === 'new') {
         const teamOnly = p.vis === 'team';
+        const held = isHeld(p);
         const plant = (
             <button key="approve" type="button" className={`${s.btn} ${p.crisis ? '' : s.primary}`} disabled={busy} onClick={() => act('approve')}>
                 <Icon name="potted_plant" />정원에 심기
@@ -40,15 +43,19 @@ const ReviewCard = ({ prayer: p, today, more = false, showTitle = false, busy = 
         );
         body = (
             <>
-                {p.crisis && <CrisisBox teamOnly={teamOnly} />}
+                {p.crisis && <CrisisBox mode={held ? 'held' : teamOnly ? 'team' : 'public'} />}
                 <p className={s.ptext}>{p.text}</p>
                 <dl className={s.facts}>
-                    {!teamOnly && (
-                        <div><dt>이름</dt><dd>{p.name || '쓰지 않았어요'}</dd></div>
+                    {(!teamOnly || held) && (
+                        <div><dt>이름</dt><dd>{p.name || '쓰지 않았어요'}{held && p.name ? ' (정원에 심으면 보여요)' : ''}</dd></div>
                     )}
                     <div>
                         <dt>보이는 곳</dt>
-                        <dd>{teamOnly ? '중보기도팀만 (부탁하신 분이 골랐어요)' : '홈페이지 기도 정원 (공개에 동의했어요)'}</dd>
+                        <dd>
+                            {held
+                                ? '지금은 중보기도팀만 (부탁하신 분은 홈페이지 공개에 동의했어요)'
+                                : teamOnly ? '중보기도팀만 (부탁하신 분이 골랐어요)' : '홈페이지 기도 정원 (공개에 동의했어요)'}
+                        </dd>
                     </div>
                     <div><dt>기간</dt><dd>{formatDay(p.until)}까지</dd></div>
                 </dl>
@@ -71,7 +78,18 @@ const ReviewCard = ({ prayer: p, today, more = false, showTitle = false, busy = 
                 </div>
             </>
         );
-        if (teamOnly) {
+        if (held) {
+            actions = (
+                <>
+                    <button type="button" className={`${s.btn} ${s.primary}`} disabled={busy} onClick={() => act('approve')}>
+                        <Icon name="checklist" />순서지에 넣기
+                    </button>
+                    <button type="button" className={s.btn} disabled={busy} onClick={() => act('show')}>
+                        <Icon name="potted_plant" />정원에도 심기
+                    </button>
+                </>
+            );
+        } else if (teamOnly) {
             actions = (
                 <button type="button" className={`${s.btn} ${s.primary}`} disabled={busy} onClick={() => act('approve')}>
                     <Icon name="checklist" />순서지에 넣기
@@ -93,6 +111,7 @@ const ReviewCard = ({ prayer: p, today, more = false, showTitle = false, busy = 
         const newName = p.pendingEdit.name ?? null;
         body = (
             <>
+                {p.vis === 'public' && CRISIS.test(p.pendingEdit.text) && <CrisisBox mode="change" />}
                 <h3 className={s.ptitle}>{p.title}</h3>
                 <p className={s.lab}>{p.vis === 'team' ? '지금 글' : '지금 정원에 있는 글'}</p>
                 <p className={`${s.ptext} ${s.was}`}><DiffText runs={diff.was} /></p>
@@ -113,6 +132,7 @@ const ReviewCard = ({ prayer: p, today, more = false, showTitle = false, busy = 
     } else {
         body = (
             <>
+                {p.vis === 'public' && CRISIS.test(p.pendingNote) && <CrisisBox mode="change" phone={false} />}
                 <h3 className={s.ptitle}>{p.title}</h3>
                 <p className={s.quote}>{p.pendingNote}</p>
                 <p className={s.hint}>확인하기 전까지 정원에는 기본 인사 ‘{DEFAULT_THANKS}’가 보여요.</p>

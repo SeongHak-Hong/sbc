@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { auth } from '../../firebase';
 import { Plant, PrayerArtDefs } from '../../components/prayer/PrayerArt';
 import TeamSheet from '../../components/admin/prayer/TeamSheet';
 import ReviewCard from '../../components/admin/prayer/ReviewCard';
@@ -24,6 +25,7 @@ const EASE = [0.16, 1, 0.3, 1];
 const CALL = {
     approve: (p, x) => teamApi.approve(p.id, x?.title),
     only: (p) => teamApi.only(p.id),
+    show: (p, x) => teamApi.show(p.id, x?.title),
     remove: (p) => teamApi.remove(p.id),
     'apply-edit': (p) => teamApi.applyEdit(p.id),
     'drop-edit': (p) => teamApi.dropEdit(p.id),
@@ -33,20 +35,23 @@ const CALL = {
     edit: (p, x) => teamApi.edit(p.id, x),
     rekey: (p) => teamApi.rekey(p.id),
 };
-// 끝나면 아래에 잠깐 보이는 말
+// 끝나면 아래에 잠깐 보이는 말 (p: 누르기 전 기도, next: 바뀐 뒤 기도)
+// 많이 힘든 마음이 담긴 글로 바꾸면 서버가 정원에서 내린다 (prayerCore.js holdIfCrisis)
+const leftGarden = (p, next) => p.vis === 'public' && next?.vis === 'team';
 const DONE = {
     approve: (p) => (p.vis === 'team' ? '순서지에 넣었어요. 화요 기도회에서 함께 기도해요.' : '정원에 심었어요. 이제 교회 식구들이 물을 줄 수 있어요.'),
     only: () => '중보기도팀만 기도하도록 두었어요. 정원에는 보이지 않아요.',
+    show: () => '정원에 올렸어요. 이제 교회 식구들이 함께 기도할 수 있어요.',
     remove: () => '기도를 지웠어요.',
-    'apply-edit': () => '고친 글로 바꿨어요.',
+    'apply-edit': (p, next) => (leftGarden(p, next) ? '고친 글로 바꿨어요. 정원에서 내려가 중보기도팀만 봐요.' : '고친 글로 바꿨어요.'),
     'drop-edit': () => '지금 글을 그대로 두었어요.',
-    'apply-note': () => '감사 한 줄이 정원에 보여요.',
+    'apply-note': (p, next) => (leftGarden(p, next) ? '감사 한 줄을 남겼어요. 정원에서 내려가 중보기도팀만 봐요.' : '감사 한 줄이 정원에 보여요.'),
     'drop-note': () => '기본 인사만 보이게 두었어요.',
     close: (p) => (p.vis === 'team' ? '마무리했어요. 순서지에서 내려갔어요.' : '마무리했어요. 정원에서 내려갔어요.'),
     edit: (p) => (p.vis === 'team' ? '대신 고쳤어요.' : '대신 고쳤어요. 정원에도 바로 바뀌어요.'),
 };
 // '모든 기도'에서 연 자세히 창은 이 일을 마치면 닫는다 (고치기 · 새 열쇠는 창 안에서 이어진다)
-const CLOSES_DETAIL = new Set(['approve', 'only', 'remove', 'apply-edit', 'drop-edit', 'apply-note', 'drop-note', 'close']);
+const CLOSES_DETAIL = new Set(['approve', 'only', 'show', 'remove', 'apply-edit', 'drop-edit', 'apply-note', 'drop-note', 'close']);
 
 const scrollTop = () => {
     if (window.lenis) window.lenis.scrollTo(0, { immediate: true });
@@ -141,7 +146,7 @@ const AdminPrayer = () => {
             const result = await call(p, extra);
             if (name === 'remove') setPrayers((list) => list.filter((x) => x.id !== p.id));
             else if (result?.prayer) setPrayers((list) => list.map((x) => (x.id === p.id ? result.prayer : x)));
-            if (DONE[name]) say(DONE[name](p), place);
+            if (DONE[name]) say(DONE[name](p, result?.prayer), place);
             return result;
         } catch (error) {
             say(error.message || '잠시 문제가 생겼어요. 다시 해 주세요.', 'sheet');
@@ -174,6 +179,14 @@ const AdminPrayer = () => {
                 {loadError && (
                     <div className={s.card} role="alert">
                         <p className={s.ptext}>{loadError.message || '기도를 불러오지 못했어요.'}</p>
+                        {loadError.code === 'not_team' && (
+                            <>
+                                <p className={s.uidHelp}>
+                                    기도 글은 중보기도팀 명단에 있는 계정만 볼 수 있어요. 홈페이지 담당자에게 아래 계정 번호를 알려 주시면 명단에 넣어 드려요.
+                                </p>
+                                {auth?.currentUser?.uid && <p className={s.uid}>{auth.currentUser.uid}</p>}
+                            </>
+                        )}
                         <div className={s.actions}>
                             <button
                                 type="button"

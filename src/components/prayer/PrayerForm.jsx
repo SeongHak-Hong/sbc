@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { useReducedMotion } from 'framer-motion';
 import { CHURCH_TEL, CRISIS, CRISIS_TEL, DEFAULT_PERIOD, LIMITS, PERIODS } from '../../content/prayer';
+import { KEEP_DAYS } from '../../lib/prayerCore';
 import { toneOf } from '../../lib/prayers';
 import { CheckIcon, Plant } from './PrayerArt';
 import ui from './PrayerUI.module.css';
@@ -8,6 +9,7 @@ import ui from './PrayerUI.module.css';
 // 기도 부탁하기 · 기도 고치기 · 보낸 뒤 화면 (시트 안).
 // 고르는 칸은 진짜 radio · checkbox (키보드 화살표·화면 낭독기 그대로), 모양만 알약·카드로 그린다.
 // 연락처는 받지 않는다. 이름은 '이름 보이기'를 고른 분이 적은 글자만 보인다.
+// 동의는 둘: 홈페이지에 올리는 데(공개를 고른 경우) · 민감한 내용 처리에(늘, 다른 동의와 따로). 서버도 같은 것을 확인한다.
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 const VIS_OPTIONS = [
@@ -15,8 +17,8 @@ const VIS_OPTIONS = [
     { id: 'team', title: '중보기도팀에게만', text: '홈페이지에는 올리지 않고, 중보기도팀만 읽고 기도해요.' },
 ];
 
-const CrisisBox = () => (
-    <div className={ui.crisis}>
+const CrisisBox = ({ className = '' }) => (
+    <div className={`${ui.crisis} ${className}`}>
         <p>많이 힘드시죠. 혼자 견디지 않으셔도 돼요. 지금 바로 이야기 나눌 수 있는 곳이 있어요.</p>
         <div className={ui.actions}>
             <a className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} href={CRISIS_TEL.href}>{CRISIS_TEL.label}</a>
@@ -97,10 +99,14 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
     const [name, setName] = useState('');
     const [period, setPeriod] = useState(DEFAULT_PERIOD);
     const [consent, setConsent] = useState(false);
+    const [sensitive, setSensitive] = useState(false);
     const [website, setWebsite] = useState('');
+    const sensitiveNoteId = useId();
     const isPublic = vis === 'public';
     const textOk = text.trim().length >= 2;
-    const valid = textOk && (!isPublic || consent);
+    const valid = textOk && (!isPublic || consent) && sensitive;
+    // 아직 체크하지 않은 동의 (보내기 단추 아래에 알려 준다)
+    const missing = [isPublic && !consent ? '홈페이지에 올리는 데' : null, !sensitive ? '민감한 내용 처리에' : null].filter(Boolean);
 
     const submit = (e) => {
         e.preventDefault();
@@ -111,6 +117,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
             name: isPublic && !anon ? name.trim() : '',
             period,
             consent: isPublic ? consent : false,
+            sensitive,
             website,
         });
     };
@@ -165,8 +172,8 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                 </div>
             </fieldset>
 
-            {isPublic && (
-                <div className={ui.field}>
+            <div className={`${ui.field} ${ui.consents}`}>
+                {isPublic && (
                     <label className={ui.consent}>
                         <input type="checkbox" className={ui.srInput} checked={consent} onChange={(e) => setConsent(e.target.checked)} />
                         <span className={ui.consentBox} aria-hidden="true"><CheckIcon /></span>
@@ -175,8 +182,31 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                             <span className={ui.consentText}>누구나 볼 수 있어요. ‘내 기도’에서 언제든 내릴 수 있어요.</span>
                         </span>
                     </label>
+                )}
+                {/* 민감한 내용 처리 동의: 다른 동의와 따로 받는다 (쓰는 곳 · 받는 것 · 두는 기간 · 동의하지 않을 때) */}
+                <div>
+                    <label className={ui.consent}>
+                        <input
+                            type="checkbox"
+                            className={ui.srInput}
+                            checked={sensitive}
+                            onChange={(e) => setSensitive(e.target.checked)}
+                            aria-describedby={sensitiveNoteId}
+                        />
+                        <span className={ui.consentBox} aria-hidden="true"><CheckIcon /></span>
+                        <span>
+                            <span className={ui.consentTitle}>민감한 내용 처리에 동의해요</span>
+                            <span className={ui.consentText}>
+                                기도 제목에 담긴 건강·신앙 같은 내용은 중보기도에만 쓰고, 기도가 끝나고 {KEEP_DAYS}일 뒤 지워요.
+                            </span>
+                        </span>
+                    </label>
+                    <p className={ui.consentNote} id={sensitiveNoteId}>
+                        동의하지 않으셔도 돼요. 다만 이 페이지로는 부탁할 수 없으니, 교회 사무국(
+                        <a href={CHURCH_TEL.href}>{CHURCH_TEL.label}</a>)에 전화로 부탁해 주세요.
+                    </p>
                 </div>
-            )}
+            </div>
 
             {/* 사람에게는 보이지 않는 칸: 자동으로 채워지면 서버가 조용히 버린다 */}
             <input
@@ -193,8 +223,10 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
             <button type="submit" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} disabled={!valid || Boolean(busy)}>
                 {busy ? '보내는 중…' : '기도 부탁 보내기'}
             </button>
-            {textOk && isPublic && !consent && (
-                <p className={ui.foot}>홈페이지에 올리는 데 동의해 주시면 보낼 수 있어요.</p>
+            {textOk && missing.length > 0 && (
+                <p className={ui.foot}>
+                    {missing.length > 1 ? '위의 두 가지에 동의해 주시면 보낼 수 있어요.' : `${missing[0]} 동의해 주시면 보낼 수 있어요.`}
+                </p>
             )}
             <p className={ui.foot}>연락처는 받지 않아요. 이 기기의 ‘내 기도’에서 다시 볼 수 있어요.</p>
         </form>
@@ -202,8 +234,10 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
 };
 
 // 고치기: 글과 이름만 고친다 (공개 범위·기간은 그대로, 기간은 '2주 더 부탁하기'로)
+// 이름 칸은 부탁할 때 고른 공개 범위(asked)를 따른다: 팀만 보기로 받아 둔 기도도 정원에 오르면 그 이름이 보인다
 export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
     const isPublic = item.vis !== 'team';
+    const named = (item.asked ?? item.vis) !== 'team';
     const [text, setText] = useState(item.text || '');
     const [anon, setAnon] = useState(!item.name);
     const [name, setName] = useState(item.name || '');
@@ -212,7 +246,7 @@ export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
     const submit = (e) => {
         e.preventDefault();
         if (!valid || busy) return;
-        onSubmit({ text: text.trim(), name: isPublic && !anon ? name.trim() : '' });
+        onSubmit({ text: text.trim(), name: named && !anon ? name.trim() : '' });
     };
 
     return (
@@ -224,7 +258,7 @@ export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
                     : '고친 글은 중보기도팀에게 바로 전해져요.'}
             </p>
             <TextField label="기도 제목" value={text} onChange={setText} />
-            {isPublic && <NameField anon={anon} name={name} onAnon={setAnon} onName={setName} />}
+            {named && <NameField anon={anon} name={name} onAnon={setAnon} onName={setName} />}
             <div className={ui.actions}>
                 <button type="submit" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} disabled={!valid || Boolean(busy)}>
                     {busy ? '보내는 중…' : '고친 내용 보내기'}
@@ -240,6 +274,8 @@ export const PrayerDone = ({ item, titleId, onClose, onKeySend }) => {
     const reduce = useReducedMotion();
     const plantRef = useRef(null);
     const team = item.vis === 'team';
+    // 공개로 부탁했지만 많이 힘든 마음이 담겨 중보기도팀만 먼저 보기로 받아 둔 기도
+    const held = team && item.asked === 'public';
 
     useEffect(() => {
         if (reduce) return;
@@ -257,10 +293,12 @@ export const PrayerDone = ({ item, titleId, onClose, onKeySend }) => {
             <div className={ui.body}>
                 <h2 id={titleId} className={ui.title}>{team ? '중보기도팀에게 전했어요' : '씨앗을 심었어요'}</h2>
                 <p className={ui.text}>
-                    {team
+                    {held && '중보기도팀이 먼저 읽고 화요일 중보기도회에서 함께 기도할게요. 정원에 올릴지는 중보기도팀이 살펴본 뒤 정해요.'}
+                    {!held && (team
                         ? '홈페이지에는 올라가지 않아요. 중보기도팀이 읽고, 화요일 중보기도회에서 함께 기도할게요.'
-                        : '중보기도팀이 읽어 보고 하루 안에 정원에 심어요. 화요일 중보기도회에서도 함께 기도할게요.'}
+                        : '중보기도팀이 읽어 보고 하루 안에 정원에 심어요. 화요일 중보기도회에서도 함께 기도할게요.')}
                 </p>
+                {held && <CrisisBox className={ui.crisisDone} />}
                 <div className={ui.actions}>
                     <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={onClose}>확인</button>
                     <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onKeySend}>

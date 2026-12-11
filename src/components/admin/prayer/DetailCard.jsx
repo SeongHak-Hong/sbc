@@ -1,12 +1,13 @@
 import React, { useId, useState } from 'react';
 import { LIMITS, makeTitle } from '../../../content/prayer';
 import { cheerTotal, formatDay, formatKey } from '../../../lib/prayers';
-import { isLive, prayedLine } from '../../../lib/prayerTeam';
-import { DeleteButton, Icon } from './TeamParts';
+import { canShow, isHeld, isLive, prayedLine } from '../../../lib/prayerTeam';
+import { CrisisBox, DeleteButton, Icon } from './TeamParts';
 import s from './PrayerTeam.module.css';
 
 // '모든 기도'에서 누른 기도 하나 자세히 (확인할 것이 없는 기도).
 // 열쇠를 잃어버린 분이 전화로 부탁하면: 대신 고치기 · 새 열쇠 드리기. 그 밖에 마무리하기 · 지우기.
+// 정원에 올리기 · 내리기: 부탁하신 분이 홈페이지 공개에 동의한 기도만 올릴 수 있다 (서로 되돌리는 단추).
 // onAct(동작, 기도, 더 보낼 것) 은 서버 결과를 돌려준다 (실패하면 null).
 const TITLE_MAX = 30;
 
@@ -26,7 +27,7 @@ const EditForm = ({ prayer: p, busy, onSave, onCancel }) => {
         onSave({
             text: clean,
             title: title.trim() || makeTitle(clean),
-            ...(p.vis === 'public' ? { name: name.trim() } : {}),
+            ...(p.asked === 'public' ? { name: name.trim() } : {}),
         });
     };
     return (
@@ -45,7 +46,7 @@ const EditForm = ({ prayer: p, busy, onSave, onCancel }) => {
                 />
                 <p className={s.help}><span>{LIMITS.text}자까지 적을 수 있어요.</span><span className={s.count}>{text.length}/{LIMITS.text}</span></p>
             </div>
-            {p.vis === 'public' && (
+            {p.asked === 'public' && (
                 <div className={s.field}>
                     <label className={s.label} htmlFor={ids.name}>이름 (비워 두면 이름 없이 보여요)</label>
                     <input id={ids.name} className={s.input} type="text" value={name} maxLength={LIMITS.name} onChange={(e) => setName(e.target.value)} />
@@ -68,10 +69,11 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
     // 'view' · 'edit' · 'rekey' · { key, count } (새 열쇠를 보여 주는 중: 이 창을 닫으면 다시 볼 수 없다)
     const [mode, setMode] = useState('view');
     const live = isLive(p, today);
+    const held = isHeld(p);
 
     const facts = [
-        p.vis === 'public' ? ['이름', p.name || '쓰지 않았어요'] : null,
-        ['보이는 곳', p.vis === 'team' ? '중보기도팀만' : '홈페이지 기도 정원'],
+        p.asked === 'public' ? ['이름', `${p.name || '쓰지 않았어요'}${held && p.name ? ' (정원에 올리면 보여요)' : ''}`] : null,
+        ['보이는 곳', held ? '지금은 중보기도팀만 (부탁하신 분은 홈페이지 공개에 동의했어요)' : p.vis === 'team' ? '중보기도팀만' : '홈페이지 기도 정원'],
         p.status === 'open' ? ['기간', `${formatDay(p.until)}까지${live ? '' : ' (끝났어요)'}`] : null,
         p.vis === 'public'
             ? ['함께한 마음', `물 ${p.count}번 · 마음 한마디 ${cheerTotal(p)}번${p.joy ? ` · 함께 기뻐함 ${p.joy}번` : ''}`]
@@ -132,6 +134,7 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
     return (
         <article className={`${s.card} ${s.flat}`} aria-busy={busy}>
             <p className={s.kind}>{kindLine}</p>
+            {held && p.crisis && p.status !== 'closed' && <CrisisBox mode="held" />}
             <h3 className={s.ptitle}>{p.title}</h3>
             <p className={s.ptext}>{p.text}</p>
             {p.status === 'answered' && p.answerNote && (
@@ -149,6 +152,16 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
             {mode === 'view' && (
                 <>
                     <div className={s.actions}>
+                        {canShow(p) && (
+                            <button type="button" className={s.btn} disabled={busy} onClick={() => onAct('show', p)}>
+                                <Icon name="potted_plant" />정원에 올리기
+                            </button>
+                        )}
+                        {p.vis === 'public' && (p.status === 'open' || p.status === 'answered') && (
+                            <button type="button" className={s.btn} disabled={busy} onClick={() => onAct('only', p)}>
+                                정원에서 내리기
+                            </button>
+                        )}
                         {p.status === 'open' && (
                             <button type="button" className={s.btn} disabled={busy} onClick={() => setMode('edit')}>
                                 <Icon name="edit" />대신 고치기

@@ -279,6 +279,8 @@ const PrayerDetail = ({
     const team = item.vis === 'team';
     const owner = Boolean(item.mine);
     const pending = item.status === 'pending';
+    // 공개로 부탁했지만 지금은 중보기도팀만 보는 기도: 정원에 올릴지는 팀이 살펴보고 정한다
+    const keptForTeam = owner && team && item.asked === 'public' && (pending || item.status === 'open');
     const answered = item.status === 'answered';
     const expired = owner && item.status === 'open' && isExpired(item);
     const who = [
@@ -392,9 +394,14 @@ const PrayerDetail = ({
                     <p className={ui.state}>기도 기간이 끝나 정원에서 내려갔어요. ‘2주 더 부탁하기’를 누르면 다시 올라가요.</p>
                 )}
 
-                {pending && (
+                {pending && !keptForTeam && (
                     <p className={ui.state}>
                         중보기도팀이 읽어 보고 하루 안에 {team ? '함께 기도해요' : '정원에 올려요'}.
+                    </p>
+                )}
+                {keptForTeam && (
+                    <p className={ui.state}>
+                        {pending ? '중보기도팀이 먼저 읽고 함께 기도해요.' : '지금은 중보기도팀만 봐요.'} 정원에 올릴지는 중보기도팀이 살펴본 뒤 정해요.
                     </p>
                 )}
                 {!pending && <TeamLine item={item} />}

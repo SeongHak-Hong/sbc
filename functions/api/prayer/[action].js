@@ -1,15 +1,16 @@
 // /api/prayer/<동작> — 중보기도 '기도 정원'(/prayer)의 서버 함수.
 // 무엇을 받아 무엇을 돌려주는지는 src/lib/prayerCore.js 에 있다 (개발 화면의 예시 저장소와 같은 규칙).
 // 여기서 하는 일: Firestore 에 읽고 쓰기(서비스 계정) · 내 기도 열쇠를 HMAC 으로 바꾸기 ·
-//               중보기도팀(관리자) 로그인 확인 · 한곳에서 너무 많이 보내지 못하게 막기 · 지울 날이 지난 기도 지우기.
+//               중보기도팀 로그인 · 명단 확인 · 한곳에서 너무 많이 보내지 못하게 막기 · 지울 날이 지난 기도 지우기.
 //
 // Cloudflare Pages 대시보드 > Settings > Variables and Secrets 에 넣을 값 (순서는 docs/prayer-setup.md):
 //   PRAYER_SERVICE_ACCOUNT   Firestore 만 쓸 수 있는 서비스 계정 키 (JSON 파일 내용 전체) — Secret 으로
 //   PRAYER_KEY_SECRET        열쇠를 바꿔 저장할 때 섞는 긴 비밀 문자열 (32자 이상) — Secret 으로.
 //                            바꾸면 그동안 나눠 드린 열쇠가 모두 맞지 않게 되니, 한 번 정하면 그대로 둔다
-//   VITE_FIREBASE_PROJECT_ID 이미 있음 (Firestore 프로젝트 · 관리자 로그인 확인)
+//   VITE_FIREBASE_PROJECT_ID 이미 있음 (Firestore 프로젝트 · 중보기도팀 로그인 확인)
 // Firestore 컬렉션: prayers(기도) · prayerKeys(열쇠, 문서 이름이 HMAC. 만든 시각과 다음 확인 시각만) · prayerLimits(횟수 세기, 한 시간 단위)
-// 브라우저는 이 세 컬렉션을 직접 읽거나 쓰지 않는다. Firestore 규칙에서 열어 두지 않는다.
+//                  · prayerTeam(중보기도팀 명단, 문서 이름이 계정 UID. 사람이 콘솔에서 만들고 이 함수는 읽기만)
+// 브라우저는 이 네 컬렉션을 직접 읽거나 쓰지 않는다. Firestore 규칙에서 열어 두지 않는다.
 // 접속한 곳(IP)은 저장하지 않는다: 횟수를 셀 때만 비밀 문자열과 섞어 알아볼 수 없는 이름으로 바꿔 두 시간 쓴다.
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose';
 import { KEY_CHECK_DAYS, PrayerFail, runPrayerAction, sweepKeys } from '../../../src/lib/prayerCore.js';
@@ -277,11 +278,14 @@ const sweep = async (db, secret) => {
     await sweepKeys(prayerStore(db, secret));
 };
 
-/* ── 중보기도팀(관리자) 확인: gallery/_middleware.js 와 같은 방법 ── */
+/* ── 중보기도팀 확인: Firebase 로그인 표를 확인하고(gallery/_middleware.js 와 같은 방법), 중보기도팀 명단에 있는지 본다 ── */
+// 명단은 Firestore prayerTeam/{그분 계정의 UID} 문서. Firebase 콘솔에서 사람이 직접 만든다 (docs/prayer-setup.md ⑥).
+// 관리자(admins)여도 명단에 없으면 기도 글을 볼 수 없다. 명단은 이 함수의 서비스 계정으로 읽는다
+// (Firestore 규칙과 상관없이 읽히므로, 규칙에서는 홈페이지가 명단을 읽거나 쓰지 못하게 닫아 둔다)
 const firebaseKeys = createRemoteJWKSet(
     new URL('https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'),
 );
-const checkTeam = async (request, projectId) => {
+const checkTeam = async (request, projectId, db) => {
     const token = request.headers.get('Authorization')?.match(/^Bearer (\S+)$/)?.[1];
     if (!token) throw new PrayerFail('login', '중보기도팀 계정으로 로그인해 주세요.', 401);
     let uid;
@@ -300,11 +304,8 @@ const checkTeam = async (request, projectId) => {
     } catch {
         throw new PrayerFail('login', '로그인이 만료되었어요. 다시 로그인해 주세요.', 401);
     }
-    // 관리자 목록(admins/{uid})은 규칙상 본인 문서만 읽을 수 있어서, 그 사람 토큰으로 읽히면 관리자다
-    const response = await fetch(`${FIRESTORE}/projects/${projectId}/databases/(default)/documents/admins/${encodeURIComponent(uid)}`, {
-        headers: { Authorization: `Bearer ${token}` },
-    });
-    if (!response.ok) throw new PrayerFail('forbidden', '관리자 계정만 볼 수 있어요.', 403);
+    const member = await db.call('GET', `${db.root}/prayerTeam/${encodeURIComponent(uid)}`, undefined, { allow404: true });
+    if (!member) throw new PrayerFail('not_team', '이 계정은 아직 중보기도팀 명단에 없어요.', 403);
 };
 
 export async function onRequest(context) {
@@ -344,7 +345,7 @@ export async function onRequest(context) {
         // 이 기기의 열쇠를 붙여 기도를 부탁할 때도 열쇠를 확인하는 셈이라 같이 센다
         const keyGiven = action === 'submit' && typeof body?.key === 'string' && body.key !== '';
         if (team) {
-            await checkTeam(request, projectId);
+            await checkTeam(request, projectId, db);
         } else {
             if ((KEYED.has(action) || keyGiven) && (await limits.blocked('miss', MISS_MAX))) throw limited();
             const rule = Object.hasOwn(HOURLY, action) ? HOURLY[action] : null;

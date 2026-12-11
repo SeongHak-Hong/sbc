@@ -7,8 +7,11 @@ import ui from './PrayerUI.module.css';
 // 내 기도 · 다른 기기로 보내기 · 내 기도 불러오기 (시트 안).
 // 내 기도 열쇠(숫자 8자리) 하나로 PC·휴대폰 어디서든 고치고, 지우고, 응답을 알린다. 로그인·연락처 없음.
 
+// held: 공개로 부탁했지만 지금은 중보기도팀만 보는 기도 (정원에 올릴지는 팀이 정한다)
 const statusText = (p) => {
+    const held = p.vis === 'team' && p.asked === 'public';
     if (p.status === 'pending') {
+        if (held) return '중보기도팀이 먼저 읽고 있어요';
         return p.vis === 'team' ? '중보기도팀에게 전했어요 · 홈페이지에는 올리지 않아요' : '중보기도팀이 읽어 보고 있어요';
     }
     if (p.status === 'answered') return '응답을 나눴어요';

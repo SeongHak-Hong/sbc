@@ -7,7 +7,8 @@
 // 서버가 돌려주는 기도 하나
 //   모두에게:   { id, title, text, name, count, cheers: [n, n, n], joy, status: 'open' | 'answered',
 //                 answerNote, answeredAt, createdAt, until, teamPrayedAt }   (날짜는 'YYYY-MM-DD')
-//   부탁한 분께: 위 + { vis: 'public' | 'team', status: + 'pending', editPending, notePending }
+//   부탁한 분께: 위 + { vis: 'public' | 'team', asked: 'public' | 'team', status: + 'pending', editPending, notePending }
+//                 (vis 는 지금 보이는 곳, asked 는 부탁할 때 고른 곳. 많이 힘든 마음이 담긴 글은 공개로 부탁해도 vis 가 'team')
 //                 (text·name은 중보기도팀이 아직 읽지 않은 고친 글이 있으면 그 글)
 // 부탁한 분이 바꾸는 동작은 { prayer: 부탁한 분께 보일 모양, public: 모두에게 보일 모양 또는 null } 을 돌려준다.
 
@@ -60,7 +61,9 @@ export { request as prayerRequest };
 
 export const prayerApi = {
     list: () => request('list'),
-    // { text, vis, name, period, consent, key, website } — website는 화면에 보이지 않는 칸 (자동 등록 막기)
+    // { text, vis, name, period, consent, sensitive, key, website }
+    //   consent: 홈페이지에 올리는 데 동의(공개일 때) · sensitive: 민감한 내용 처리 동의(늘 있어야 받는다)
+    //   website: 화면에 보이지 않는 칸 (자동 등록 막기)
     submit: (fields) => request('submit', fields),
     pray: (id) => request('pray', { id }),
     cheer: (id, index) => request('cheer', { id, index }),
