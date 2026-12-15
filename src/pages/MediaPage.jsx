@@ -24,12 +24,13 @@ const NEXTGEN_LEADERS = [
     { keywords: ['청년부'], leader: '강현수 전도사' },
 ];
 
-// 담당 교역자 개편: 이 시각부터 업로드된 영상은 아래 새 담당자를 쓴다. 그 전에 올라온 영상은 위의 예전 담당자 그대로
+// 담당 교역자 개편: from 시각부터 업로드된 영상은 새 담당자를 쓴다. 그 전에 올라온 영상은 위의 예전 담당자 그대로
+// 유치부는 11월 5주 영상(12월 2일 업로드)까지 이지은 교육전도사라 기준이 다르다
 const LEADERS_CHANGED_AT = new Date('2026-11-30T00:00:00+09:00');
 const NEW_LEADERS = {
-    '유치부': '진혜연 교육전도사',
-    '유초등부': '이지은 교육전도사',
-    '청소년부': '강현수 전도사',
+    '유치부': { leader: '진혜연 교육전도사', from: new Date('2026-12-03T00:00:00+09:00') },
+    '유초등부': { leader: '이지은 교육전도사', from: LEADERS_CHANGED_AT },
+    '청소년부': { leader: '강현수 전도사', from: LEADERS_CHANGED_AT },
 };
 
 // 제목에 부서 이름(청년부 포함)이 있으면 다음세대 영상
@@ -350,9 +351,9 @@ const MediaPage = () => {
         // 다음세대 부서 영상은 그 부서 담당 교역자 (섬기는 사람들 /team 페이지의 역할 기준)
         const department = NEXTGEN_LEADERS.find(({ keywords }) => keywords.some((k) => rawTitle.includes(k)));
         if (department) {
-            const changed = new Date(video.snippet.publishedAt) >= LEADERS_CHANGED_AT && department.keywords[0] in NEW_LEADERS;
-            preacher = changed
-                ? NEW_LEADERS[department.keywords[0]]
+            const next = NEW_LEADERS[department.keywords[0]];
+            preacher = next && new Date(video.snippet.publishedAt) >= next.from
+                ? next.leader
                 : department.leader;
         }
 
