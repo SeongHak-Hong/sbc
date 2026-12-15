@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>기도 정원 첫 화면 연출 시안 · 정원 길 · 온실 · 정원 지도</title>
+<link rel="stylesheet" href="./garden.css">
+</head>
+<body>
+
+<!-- 그림에 쓰는 색 (여러 그림이 id로 불러 써요) -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfe5f6"/><stop offset=".42" stop-color="#e8f1ee"/><stop offset=".62" stop-color="#f6efe1"/></linearGradient>
+    <linearGradient id="g-lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d4e9c3"/><stop offset="1" stop-color="#b8daa5"/></linearGradient>
+    <linearGradient id="g-path" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f1e6d0"/><stop offset="1" stop-color="#ecdcc0"/></linearGradient>
+    <linearGradient id="g-leaf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#acd8a0"/><stop offset="1" stop-color="#67a870"/></linearGradient>
+    <linearGradient id="g-leafdk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#93c98d"/><stop offset="1" stop-color="#5c9a68"/></linearGradient>
+    <linearGradient id="g-blossom" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbd5dd"/><stop offset="1" stop-color="#ee9fb3"/></linearGradient>
+    <linearGradient id="g-wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3b98e"/><stop offset="1" stop-color="#c48f60"/></linearGradient>
+    <linearGradient id="g-coral" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9b4a0"/><stop offset="1" stop-color="#ea8165"/></linearGradient>
+    <linearGradient id="g-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbc8d3"/><stop offset="1" stop-color="#e98aa1"/></linearGradient>
+    <linearGradient id="g-skypot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#b6daf3"/><stop offset="1" stop-color="#74ade0"/></linearGradient>
+    <linearGradient id="g-butter" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f9e0a1"/><stop offset="1" stop-color="#e9bb5b"/></linearGradient>
+    <linearGradient id="g-glass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4fbfa"/><stop offset="1" stop-color="#d9efe9"/></linearGradient>
+    <linearGradient id="g-pond" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d3ecf7"/><stop offset="1" stop-color="#9fcfe8"/></linearGradient>
+  </defs>
+</svg>
+
+<header class="intro">
+  <h1>기도 정원 첫 화면 연출 시안 세 가지</h1>
+  <p>기도 제목 하나가 식물 한 그루, 기도하면 물 주기, 응답되면 꽃이 피는 건 지금 그대로예요. 다른 건 첫 화면 그림과, 화면을 내리면서 기도 제목을 만나는 방식이에요. 휴대폰 화면 안을 내려 보고, 기도 제목을 눌러 물을 줘 보세요.</p>
+  <ul class="howto">
+    <li>그림은 자리를 잡으려고 그린 임시 그림이에요</li>
+    <li>고르시면 미드저니로 그릴 그림 목록을 드려요</li>
+    <li><button class="reset" type="button" data-reset>처음 상태로</button></li>
+  </ul>
+</header>
+
+<main class="board">
+  <section class="col" aria-labelledby="opt-a">
+    <h2 id="opt-a">A안 · 정원 길 따라 <span class="tag">추천</span></h2>
+    <p class="pitch">보내 주신 안을 다듬었어요. 정원 전체가 보이는 첫 화면에서 길을 따라 걸어 들어가요. 굽이굽이 이어지는 길 양옆에 기도 제목이 한 그루씩 자라요.</p>
+    <div class="phone" data-option="a"></div>
+    <div class="notes">
+      <h3>이렇게 움직여요</h3>
+      <ul>
+        <li>첫 화면은 정원 전경이에요. 길이 화면 아래에서 꽃 아치(열린 문)까지 이어지고, 제목은 하늘 쪽 빈 곳에 놓여요.</li>
+        <li>내리면 먼 숲은 천천히, 가까운 꽃은 빨리 지나가면서 아치 쪽으로 조금 다가가요.</li>
+        <li>그림 속 길이 아래로 이어져 굽이마다 기도 하나가 놓여요. 식물은 길 왼쪽·오른쪽에 번갈아 서요.</li>
+        <li>PC에서는 길이 가운데로 곧게 내려가고, 양옆에 기도가 나란히 놓여요.</li>
+      </ul>
+      <h3>좋은 점</h3>
+      <ul>
+        <li>보내 주신 그림처럼 ‘정원 전체 → 길 → 꽃’이 이어져서 함께 걷는 이야기가 생겨요.</li>
+        <li>한 줄에 기도 하나라 글자가 크고 넓어요. 어르신께 읽기 쉬워요.</li>
+        <li>기도가 늘어도 길만 길어져서 그림을 다시 그리지 않아도 돼요.</li>
+      </ul>
+      <h3>고민할 점</h3>
+      <ul>
+        <li>첫 화면 그림 안에 기도 글을 바로 넣으면 멀리 있는 글은 너무 작아져요. 그래서 기도 글은 길이 그림 밖으로 나오는 곳부터 놓았어요.</li>
+        <li>지금(한 줄에 둘)보다 화면이 1.5배쯤 길어져요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="opt-b">
+    <h2 id="opt-b">B안 · 온실 문을 열면</h2>
+    <p class="pitch">정원 한가운데 작은 온실이 있어요. 내리면 온실 문이 열리고 안으로 들어가요. 선반마다 기도 화분이 놓여 있어요. 바깥이 겨울이어도 온실 안에서는 자라요.</p>
+    <div class="phone" data-option="b"></div>
+    <div class="notes">
+      <h3>이렇게 움직여요</h3>
+      <ul>
+        <li>첫 화면은 온실이 선 정원이에요. 내리는 동안 화면이 잠시 멈춰 서고, 그사이 문이 양쪽으로 열리며 안으로 들어가요.</li>
+        <li>안에는 지금처럼 선반 위에 화분이 둘씩 놓여요.</li>
+      </ul>
+      <h3>좋은 점</h3>
+      <ul>
+        <li>교회의 ‘열린 문’ 이야기, 새가족 페이지 봉투가 열리는 움직임과 이어져요.</li>
+        <li>지금 화분·선반을 그대로 살려서 가장 빨리 만들 수 있어요.</li>
+      </ul>
+      <h3>고민할 점</h3>
+      <ul>
+        <li>문 쪽으로 크게 다가가는 움직임은 어지러울 수 있어요. 움직임 줄이기를 켠 휴대폰에서는 확대 없이 바로 안이 보이게 해요.</li>
+        <li>닫힌 공간이라 ‘넓은 정원 길’ 느낌은 덜해요. 보내 주신 그림의 온실과 비슷해지지 않게 구도를 달리 잡아야 해요.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="col" aria-labelledby="opt-c">
+    <h2 id="opt-c">C안 · 위에서 본 정원</h2>
+    <p class="pitch">정원을 위에서 내려다본 지도예요. 가운데 길을 따라 작은 화단이 양옆으로 이어지고, 화단 하나가 기도 하나예요.</p>
+    <div class="phone" data-option="c"></div>
+    <div class="notes">
+      <h3>이렇게 움직여요</h3>
+      <ul>
+        <li>첫 화면은 나무·연못·벤치·화단이 있는 정원 지도예요. 내리면 화단 쪽으로 조금 다가가요.</li>
+        <li>지도 속 길이 그대로 이어지고, 길 양옆 화단에 기도가 두 줄로 놓여요.</li>
+      </ul>
+      <h3>좋은 점</h3>
+      <ul>
+        <li>휴대폰에서도 ‘길 양옆’ 배치를 그대로 할 수 있어요.</li>
+        <li>첫 화면부터 끝까지 보는 높이가 같아서 그림이 자연스럽게 이어져요.</li>
+      </ul>
+      <h3>고민할 점</h3>
+      <ul>
+        <li>정겹지만 첫눈에 확 끌리는 힘은 A·B보다 약해요.</li>
+        <li>두 줄이라 팻말이 좁아서, 긴 기도 제목은 세 줄로 접혀요.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<section class="common" aria-labelledby="common-h">
+  <h2 id="common-h">세 안 모두 같은 것</h2>
+  <div class="common-grid">
+    <div>
+      <h3>그대로 두는 것</h3>
+      <ul>
+        <li>물 주기 · 오늘 물 준 화분 · 응답의 꽃 · 누르면 열리는 시트 · 내 기도 열쇠 · 아래 버튼 줄</li>
+        <li>기도 제목 18px, 보조 글 15px 이상. 누르는 칸은 기도 한 장 전체</li>
+        <li>움직임 줄이기를 켜면 확대·패럴랙스·문 열림 없이 바로 보여요</li>
+      </ul>
+    </div>
+    <div>
+      <h3>그림은 이렇게 나눠요</h3>
+      <ul>
+        <li>첫 화면 그림 1장(PC 가로, 휴대폰 세로)은 미드저니로, 새가족 페이지 그림체에 맞춰요</li>
+        <li>길·화단·식물은 지금처럼 코드로 그려서, 기도가 몇 개든 늘어나요</li>
+        <li>B안은 온실 문짝을 따로 잘라 둬야 해요 (새가족 봉투처럼)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="./garden.js"></script>
+</body>
+</html>

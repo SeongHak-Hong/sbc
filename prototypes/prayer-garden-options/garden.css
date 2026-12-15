@@ -1,0 +1,205 @@
+/* 기도 정원 첫 화면 연출 시안 — A 정원 길 따라 · B 온실 문을 열면 · C 위에서 본 정원
+   글자·여백은 서브페이지 기준(/guide)의 휴대폰 값: 첫 제목 34, 기도 제목 18, 본문 17, 보조 15(이보다 작게 안 씀)
+   그림 속 색은 그림의 일부라 여기 두고, 글자·버튼 색은 index.css 토큰 값을 옮겨 씀 */
+
+@font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
+
+:root {
+  --ink: #1d1d1f;
+  --ink-2: #3a3a3c;
+  --meta: #5f6166;             /* 풀밭 · 온실 바탕 위에서도 4.5:1 넘게 */
+  --band: #f5f5f7;
+  --btn: #1a1c20;
+  --focus: #37abea;            /* --color-accent-sky */
+  --card: #fafafa;
+  --lawn: #b8daa5;             /* 첫 화면 그림 맨 아래 풀밭 = 길 구역 맨 위 */
+  --lawn-pale: #e5f0d9;
+  --room: #e8f1e6;
+  --ease-smooth: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--band);
+  color: var(--ink);
+  font-family: 'JayeonSans', system-ui, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+}
+button { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+/* ───────── 시안 바깥 틀 ───────── */
+.intro { max-width: 1290px; margin: 0 auto; padding: 48px 24px 28px; }
+.intro h1 { margin: 0 0 12px; font-size: 32px; font-weight: 500; line-height: 1.3; letter-spacing: -0.03em; }
+.intro p { margin: 0; max-width: 880px; color: var(--ink-2); }
+.howto { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 18px 0 0; padding: 0; list-style: none; }
+.howto li { padding: 8px 16px; border-radius: 999px; background: #fff; font-size: 15px; color: var(--ink-2); }
+.howto li:last-child { padding: 0; background: none; }
+.reset { min-height: 40px; padding: 0 18px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; }
+
+.board { display: grid; grid-template-columns: repeat(auto-fit, 390px); justify-content: center; gap: 56px 40px; max-width: 1340px; margin: 0 auto; padding: 8px 24px 64px; }
+.col h2 { margin: 0 0 6px; font-size: 24px; font-weight: 500; line-height: 1.35; letter-spacing: -0.03em; }
+.tag { display: inline-block; margin-left: 6px; padding: 1px 12px; border-radius: 999px; background: var(--ink); color: #fff; font-size: 15px; vertical-align: 3px; }
+.pitch { margin: 0 0 24px; min-height: 104px; color: var(--ink-2); font-size: 16px; }
+.notes { margin: 28px 2px 0; font-size: 15px; color: var(--ink-2); }
+.notes h3 { margin: 18px 0 6px; font-size: 15px; font-weight: 500; color: var(--ink); }
+.notes h3:first-child { margin-top: 0; }
+.notes ul { margin: 0; padding-left: 18px; }
+.notes li { margin: 0 0 6px; }
+
+.common { max-width: 1290px; margin: 0 auto; padding: 0 24px 80px; }
+.common > h2 { margin: 0 0 14px; font-size: 24px; font-weight: 500; letter-spacing: -0.03em; }
+.common-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+.common-grid > div { padding: 22px 24px; border-radius: 24px; background: #fff; font-size: 15px; color: var(--ink-2); }
+.common-grid h3 { margin: 0 0 8px; font-size: 17px; font-weight: 500; color: var(--ink); }
+.common-grid ul { margin: 0; padding-left: 18px; }
+.common-grid li { margin-bottom: 6px; }
+
+/* ───────── 휴대폰 ───────── */
+.phone {
+  position: relative;
+  width: 390px;
+  height: 820px;
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 48px;
+  background: #fff;
+  box-shadow: 0 0 0 10px #1d1d1f, 0 40px 80px -30px rgba(14, 26, 40, 0.35);
+}
+.screen { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+.screen::-webkit-scrollbar { display: none; }
+.screen:focus-visible { outline: none; }
+
+/* 첫 화면 */
+.hero { position: relative; height: 820px; overflow: hidden; background: #cfe5f6; }
+.layer { position: absolute; top: 0; left: 0; display: block; width: 390px; height: 820px; will-change: transform; }
+.l-mid { transform-origin: 195px 474px; }
+.l-map { transform-origin: 195px 560px; }
+.grain {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .36 0 0 0 0 .25 0 0 0 0 .16 0 0 0 .7 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 220px 220px;
+  mix-blend-mode: multiply;
+  opacity: 0.34;
+}
+.ph-head { position: absolute; z-index: 4; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; height: 64px; padding: 6px 24px 0; }
+.ph-logo { font-size: 18px; font-weight: 500; letter-spacing: -0.03em; }
+.ph-menu { display: grid; gap: 6px; width: 22px; }
+.ph-menu i { display: block; height: 2px; border-radius: 1px; background: var(--ink); }
+.hero-text { position: absolute; z-index: 3; top: 100px; left: 24px; right: 24px; text-align: center; will-change: transform, opacity; }
+.hero-title { margin: 0 0 14px; font-size: 34px; font-weight: 500; line-height: 1.28; letter-spacing: -0.03em; color: var(--ink); }
+.hero-lead { margin: 0 auto; max-width: 312px; font-size: 17px; line-height: 1.6; color: var(--ink-2); }
+.hero-cta { position: absolute; z-index: 3; left: 0; right: 0; bottom: 40px; display: flex; justify-content: center; gap: 10px; padding: 0 16px; will-change: opacity; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 26px; border-radius: 28px; font-size: 18px; font-weight: 500; transition: transform 0.16s ease-out; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--btn); color: #fff; }
+.btn-secondary { background: #fff; color: var(--ink); }
+
+/* 기도 한 장 (누르면 물 주기) */
+.pbtn { position: relative; display: flex; align-items: center; gap: 8px; width: 100%; border-radius: 22px; text-align: left; }
+.pbtn:active .card { transform: scale(0.98); }
+.card { flex: 1; min-width: 0; display: block; padding: 14px 16px 15px; border-radius: 20px; background: var(--card); transition: transform 0.16s ease-out; }
+.c-title { display: block; font-size: 18px; font-weight: 500; line-height: 1.45; color: var(--ink); }
+.c-meta { display: block; margin-top: 4px; font-size: 15px; line-height: 1.5; color: var(--meta); }
+.c-note { display: block; margin-top: 6px; font-size: 16px; line-height: 1.5; color: var(--ink-2); }
+.plant-wrap { position: relative; flex: none; display: block; width: 84px; }
+.plant-art { display: block; width: 100%; height: auto; overflow: visible; }
+.drop { position: absolute; top: 8px; width: 8px; height: 11px; border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%; background: #6fb3e6; opacity: 0; pointer-events: none; }
+
+.today { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 6px 10px 6px 18px; border-radius: 999px; background: var(--card); font-size: 17px; font-weight: 500; }
+.slots { display: inline-flex; gap: 4px; }
+.slot { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #eceeea; color: #c4c8c2; transition: background-color 0.3s ease, color 0.3s ease; }
+.slot.on { background: #dcefff; color: #3f9be0; }
+.slot svg { width: 15px; height: 15px; }
+.hint { margin: 10px 0 0; font-size: 15px; color: var(--meta); }
+.today-msg { margin: 6px 0 0; min-height: 0; font-size: 15px; color: var(--ink-2); }
+.bed-title { margin: 0; font-size: 22px; font-weight: 500; line-height: 1.35; letter-spacing: -0.03em; }
+.bed-sub { margin: 4px 0 0; font-size: 15px; color: var(--meta); }
+
+.after { position: relative; z-index: 2; padding: 8px 24px 150px; }
+.tuesday { display: flex; gap: 12px; align-items: flex-start; margin: 0; padding: 18px 20px; border-radius: 22px; background: rgba(250, 250, 250, 0.9); font-size: 17px; color: var(--ink); }
+.tuesday svg { flex: none; width: 26px; height: 26px; margin-top: 1px; }
+.verse { margin: 26px 4px 0; padding: 2px 0 2px 16px; border-left: 2px solid var(--focus); }
+.verse p { margin: 0; font-size: 17px; color: var(--ink-2); }
+.verse cite { display: block; margin-top: 6px; font-size: 15px; font-style: normal; color: var(--meta); }
+
+/* 아래 버튼 줄 + 알림 */
+.dock { position: absolute; z-index: 6; left: 0; right: 0; bottom: 0; display: flex; gap: 10px; padding: 12px 16px 26px; background: rgba(255, 255, 255, 0.74); -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%); transform: translateY(105%); transition: transform 0.32s var(--ease-smooth); }
+.dock.on { transform: none; }
+.dock .btn { flex: 1; padding: 0 12px; }
+.dock .btn-secondary { flex: 0.7; background: #f0f0f2; }
+.ptoast { position: absolute; z-index: 7; top: 78px; left: 50%; width: max-content; max-width: 320px; padding: 12px 20px; border-radius: 999px; background: rgba(29, 29, 31, 0.9); color: #fff; font-size: 16px; text-align: center; opacity: 0; transform: translate(-50%, -8px); transition: opacity 0.2s ease, transform 0.24s var(--ease-smooth); pointer-events: none; }
+.ptoast.on { opacity: 1; transform: translate(-50%, 0); }
+
+/* ───────── A 정원 길 따라 ───────── */
+.a-walk { position: relative; display: flow-root; background: linear-gradient(var(--lawn) 0, #d6e9c6 240px, var(--lawn-pale) 460px); }
+.a-path { position: absolute; z-index: 0; top: 0; left: 0; width: 390px; overflow: visible; pointer-events: none; }
+.a-walk > .grain { z-index: 1; }
+.a-lane { position: relative; z-index: 2; display: flex; align-items: center; min-height: 112px; margin-top: 44px; padding: 14px 16px; }
+.a-lane.is-first { margin-top: 118px; }
+.a-lane.is-r { padding-right: 58px; }
+.a-lane.is-l { padding-left: 58px; }
+.a-lane.is-r .pbtn, .a-lane.is-r .a-box { flex-direction: row-reverse; }
+.a-box { display: flex; align-items: center; gap: 8px; width: 100%; }
+.a-box > div { flex: 1; }
+.a-bloom { flex: none; width: 84px; }
+.a-end { position: relative; z-index: 2; margin-top: 44px; padding-top: 196px; }
+
+/* ───────── B 온실 문을 열면 ───────── */
+.b-stage { position: relative; height: calc(820px + 640px); }
+.b-hero { position: sticky; top: 0; }
+.b-scene { transform-origin: 195px 578px; }
+.b-scene .door { transform-box: fill-box; }
+.b-scene .door-l { transform-origin: 0% 50%; }
+.b-scene .door-r { transform-origin: 100% 50%; }
+.b-inside { position: absolute; z-index: 2; inset: 0; opacity: 0; background: linear-gradient(#e2eee2, var(--room) 46%); pointer-events: none; }
+.b-inside svg { display: block; width: 390px; height: auto; }
+/* 방(선반)은 멈춘 첫 화면 위로 560px 겹쳐 올라온다. 겹치는 동안은 바탕 없이 글·화분만, 문을 지나 안으로 들어서면 나타남(JS) */
+.b-room { position: relative; z-index: 3; margin-top: -560px; padding: 6px 0 0; background: linear-gradient(transparent 560px, var(--room) 560px); opacity: 0; pointer-events: none; }
+.b-room.on { pointer-events: auto; }
+.b-roof-static { display: none; }
+.b-roof-static svg { display: block; width: 390px; height: auto; }
+.b-intro { padding: 0 16px 22px; }
+.b-row { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 16px; margin-bottom: 30px; }
+.b-row::before { content: ''; position: absolute; z-index: 0; left: 8px; right: 8px; top: 112px; height: 13px; border-radius: 7px; background: linear-gradient(#e6c096, #cd9b6b); }
+.b-row .pbtn { flex-direction: column; align-items: stretch; gap: 16px; }
+.b-row .plant-wrap { z-index: 1; width: 110px; margin: 0 auto; }
+.b-row .card { position: relative; z-index: 1; }
+.b-room .bed-title { padding: 6px 16px 0; }
+.b-room .bed-sub { padding: 0 16px 18px; }
+.b-room .after { padding-top: 20px; }
+
+/* ───────── C 위에서 본 정원 ───────── */
+.c-beds { position: relative; background: #e1eed3; }
+/* 첫 화면 위로 비어져 나오는 둥근 끝이 떠오르는 반원(해)처럼 보이지 않게 잘라 둔다 */
+.c-path { position: absolute; z-index: 0; top: 0; left: 0; width: 390px; overflow: hidden; pointer-events: none; }
+.c-beds > .grain { z-index: 1; }
+.c-intro { position: relative; z-index: 2; display: grid; justify-items: center; padding: 34px 16px 34px; text-align: center; }
+.c-intro .hint { padding: 4px 12px; border-radius: 999px; background: rgba(250, 250, 250, 0.82); }
+.c-grid { position: relative; z-index: 2; display: grid; grid-template-columns: 1fr 1fr; column-gap: 56px; row-gap: 22px; padding: 0 16px; }
+.c-grid .pbtn { flex-direction: column; align-items: stretch; gap: 8px; }
+.c-plot { position: relative; display: block; height: 118px; }
+.c-plot > svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 62px; }
+.c-plot .plant-wrap { position: absolute; left: 50%; bottom: 20px; width: 84px; margin-left: -42px; }
+.c-mid { position: relative; z-index: 2; display: grid; justify-items: center; padding: 40px 16px 30px; text-align: center; }
+.c-mid .bed-title { padding: 4px 18px; border-radius: 999px; background: rgba(250, 250, 250, 0.86); }
+.c-beds .after { padding-top: 56px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .b-stage { height: auto; }
+  .b-hero { position: relative; }
+  .b-room { margin-top: 0; opacity: 1; pointer-events: auto; background: var(--room); }
+  .b-roof-static { display: block; margin-bottom: 8px; background: linear-gradient(#e2eee2, var(--room)); }
+  .dock, .ptoast, .slot, .card { transition: none; }
+}
