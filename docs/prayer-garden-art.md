@@ -4,7 +4,7 @@
 
 ## 그림이 늘어나는 방법
 
-- 길은 첫 화면 그림을 미드저니 에디터에서 아래로 늘려 이어 그려요. 새가족 페이지처럼 맨 위부터 맨 아래까지 한 장의 긴 그림이 돼요(2026-12-15). 한 번 늘려서 새로 생긴 부분을 '구간'이라고 불러요.
+- 길은 첫 화면 그림을 미드저니 Reframe(예전 에디터)으로 아래로 늘려 이어 그려요. 새가족 페이지처럼 맨 위부터 맨 아래까지 한 장의 긴 그림이 돼요(2026-12-15). 한 번 늘려서 새로 생긴 부분을 '구간'이라고 불러요.
 - 구간 한 장에서 길은 S자로 한 번 휘어요(굽이 둘). 굽이마다 길이 비켜 간 쪽 정원 위에 기도가 하나씩 놓여요. 구간은 세 장이고, 맨 끝에 길 끝 쉼터가 붙어요.
 - 기도가 여섯 개보다 많으면 구간 2·3을 좌우로 뒤집어 구간 3 아래에 다시 이어 붙여요. 모든 구간은 길이 아래 가장자리 한가운데로 나가서 길이 맞물려요. 이음매는 제가 맞춰 섞어요.
 - 기도 칸(흰 카드)과 식물은 길을 가리지 않게 굽이 옆 정원 위에 얹어요. 자리는 그림을 받은 뒤 제가 재서 맞춰요.
@@ -24,11 +24,11 @@
 
 ## 뽑기 전에
 
-- **그림체**: ①의 스타일 참조 칸에는 새가족 첫 화면(천국 초대장)을 넣었어요. ②③은 ①을 늘려 그리는 거라 위에 걸친 앞 그림이 그림체를 잡아 줘요. 스타일 참조 칸은 ①과 같이 두고, 에디터에서 넣을 수 없으면 비워도 돼요. 보내 주신 정원 그림은 다른 작가의 작품이라 참조로 넣지 않아요.
-- **색**: 정원 전체가 흰빛이에요(2026-12-15). ②③은 ①과 똑같은 색 문장을 쓰고, ⑥도 같은 흰빛이에요. 풀밭은 연초록으로 남겨서 흰 기도 칸이 묻히지 않게 해요. ④ 자라는 식물은 일부러 색을 남겨요. 흰 정원에서 기도의 꽃만 색이 있어서 눈에 잘 띄어요.
+- **그림체**: ①의 스타일 참조 칸에는 새가족 첫 화면(천국 초대장)을 넣었어요. ②③은 ① 첫 화면 그림을 스타일 참조로 써요. 프롬프트 끝의 `--sref` 주소가 ①이라, 스타일 참조 칸은 비워 둬요. 늘리는 그림은 V8.2 편집 모델이 그려서, 첫 화면이 결을 잡아 주지 않으면 구간마다 조금씩 뭉개져요. 보내 주신 정원 그림은 다른 작가의 작품이라 참조로 넣지 않아요.
+- **색**: 정원 전체가 흰빛이에요(2026-12-15). ②③은 ①의 색을 그대로 이어 받고, ⑥도 같은 흰빛이에요. 풀밭은 연초록으로 남겨서 흰 기도 칸이 묻히지 않게 해요. ④ 자라는 식물은 일부러 색을 남겨요. 흰 정원에서 기도의 꽃만 색이 있어서 눈에 잘 띄어요.
 - **순서**: 휴대폰부터 만들어요(②-0 → ②-1 → ②-2 → ②-3 → ③). 교회 분들 대부분이 휴대폰으로 봐요. PC는 휴대폰 시안을 확인한 뒤 ①에서 같은 방법으로 늘려요.
-- **크기**: 고른 그림은 업스케일(Subtle)해서 받아요. 업스케일하면 `1:2` 구간은 가로 1,400px쯤, `4:3` 구간은 2,400px쯤이라 넉넉해요.
-- **고칠 때**: 길이 끊기거나 길 위에 풀밭이 끼어들면 에디터에서 그 부분만 지우고 다시 그려요.
+- **크기**: 고른 그림은 업스케일해서 받아요. PC `4:3` 구간은 늘린 그림이 가로 2,528px이고, 업스케일하면 5,056px이라 넉넉해요.
+- **고칠 때**: 길이 끊기거나 길 위에 풀밭이 끼어들면 Select로 그 부분만 골라 다시 그려요.
 - **받은 그림**: 원본 PNG를 그대로 `docs/prayer-art/originals/`에 넣어 주세요. 파일 이름 앞에 단계 번호를 붙여 주세요(예: `2-0-phone.png`, `2-1-phone.png`, `3-phone.png`, `2-1-pc.png`). ① 원본도 `1-pc.png`로 함께 넣어 주세요. PNG 안에 프롬프트가 남아 있어서 다시 뽑을 때 써요. WebP로 바꾸는 건 제가 해요.
 
 ## ① 첫 화면
@@ -62,18 +62,25 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 
 ## ② 길 이어 그리기 (첫 화면을 아래로 늘려서)
 
-따로 뽑은 길 그림은 첫 화면의 아래 가장자리를 몰라서 길 폭, 꽃 크기, 빛이 어긋나요. 에디터에서 틀을 아래로 늘리면 미드저니가 앞 그림을 보면서 이어 그려요. 그래서 새가족 페이지처럼 한 장으로 이어져요(2026-12-15).
+따로 뽑은 길 그림은 첫 화면의 아래 가장자리를 몰라서 길 폭, 꽃 크기, 빛이 어긋나요. Reframe으로 틀을 아래로 늘리면 미드저니가 앞 그림을 보면서 이어 그려요. 그래서 새가족 페이지처럼 한 장으로 이어져요(2026-12-15).
 
 ### 늘리는 법 (모든 단계 같아요)
 
-1. 앞 단계에서 고른 그림을 에디터로 열어요.
-2. 틀 비율을 바꿔요. 휴대폰 구간은 `1:2`, PC 구간은 `4:3`이에요.
+1. 앞 단계에서 고른 그림을 열어요.
+2. 편집 칸('Describe changes to make...') 아래 **Reframe**을 눌러 틀 비율을 바꿔요. 휴대폰 구간은 `1:2`, PC 구간은 `4:3`이에요.
 3. 그림 크기는 틀 폭에 맞춘 그대로 두고 위로 끌어올려요. 앞 그림의 아랫부분이 새 틀의 **위쪽 1/4**에만 걸치게 해요. 틀 밖으로 나간 위쪽은 잘려 나가고, 나머지 3/4이 새로 그려져요.
-4. 프롬프트 칸을 그 단계의 프롬프트로 바꿔요. 비율은 틀이 정하니 `--ar`는 넣지 않았어요.
-5. 네 장 가운데 길이 끊기지 않고 이어지며 아래 가장자리 한가운데로 나가는 그림을 골라 업스케일(Subtle)해요. 그 그림이 다음 단계의 앞 그림이에요.
+4. 편집 칸에 그 단계의 프롬프트를 넣어요. 비율은 틀이 정하니 `--ar`는 넣지 않았어요.
+5. 네 장 가운데 길이 끊기지 않고 이어지며 아래 가장자리 한가운데로 나가는 그림을 골라요.
+6. 고른 그림을 앞 그림과 같은 크기로 확대해서 꽃잎과 풀결을 견줘 봐요. 앞 그림보다 뭉개졌으면 거기서 잇지 말고 다시 돌려요. 뭉개진 그림에서 이으면 다음 구간이 그 결을 따라 더 뭉개져요.
+7. 괜찮으면 업스케일해서 받아요. 그 그림이 다음 단계의 앞 그림이에요.
 
-- **한 번에 길게 늘리지 않는 까닭**: 미드저니는 틀을 늘려도 결과를 보통 크기로 다시 그려요. 첫 화면을 `1:3` 틀로 한 번에 늘리면 업스케일해도 가로가 1,200px쯤이라 첫 화면이 흐려져요. 1/4씩 겹치며 내려가면 폭이 그대로예요. 겹친 부분은 제가 찾아 맞추고 부드럽게 섞어서 한 장으로 이어요.
-- **새로 그릴 것만 써요**: 아치·성·하늘처럼 위에 이미 있는 것을 프롬프트에 쓰면 새로 그리는 칸에 또 그려요. 그래서 구간 프롬프트에는 길과 꽃밭만 쓰고, `--no`에 `archway, buildings, sky`를 넣었어요. 색 문장, 화풍 문장, `--sw 35 --stylize 130`은 ①과 똑같아요.
+- **한 번에 길게 늘리지 않는 까닭**: 미드저니는 틀을 늘려도 결과를 정해진 크기로 다시 그려요. 첫 화면을 `1:3` 틀로 한 번에 늘리면 첫 화면이 가로 1,300px쯤으로 다시 그려져서 원본보다 흐려져요. 1/4씩 겹치며 내려가면 폭이 그대로예요. 겹친 부분은 제가 찾아 맞추고 부드럽게 섞어서 한 장으로 이어요.
+- **새로 그릴 것만 써요**: 아치·성·하늘처럼 위에 이미 있는 것을 프롬프트에 쓰면 새로 그리는 칸에 또 그려요. 그래서 구간 프롬프트에는 길과 꽃밭만 쓰고, `--no`에 `archway, buildings, sky`를 넣었어요.
+- **그림체가 뭉개지지 않게 (2026-12-15 고침)**: PC 구간 2·3에서 생울타리가 흐린 띠로, 꽃이 동그란 점으로 바뀌었어요. 구간을 거듭할수록 더 뭉개졌어요. 까닭은 셋이에요.
+  - Reframe은 첫 화면을 그린 V9가 아니라 V8.2 편집 모델이 그려요. 편집 모델은 프롬프트를 '이렇게 바꿔라'는 말로 읽어요.
+  - 그래서 프롬프트 앞에 매번 붙인 화풍 문장('부드럽고 둥근 모양, 에어브러시 음영')이 늘릴 때마다 그림을 한 번 더 뭉갰어요. 뭉갠 구간이 다음 구간의 본이 되니 갈수록 심해졌어요.
+  - 구간 2부터 쓴 '위에서 본(seen from above)' 시점은 꽃을 위에서 본 점으로, 생울타리를 띠로 그리게 했어요.
+- **그래서 바꾼 것**: 구간 프롬프트는 바꿀 것만 말해요. 화풍 문장 대신 '지금 그림과 같은 결로 이어 그려'라고 쓰고, 꽃잎·줄기·풀결을 위 정원처럼 그리라고 적었어요. 시점은 위 그림 그대로 두고, `--no`에 `top-down view, map, blurry`를 더했어요. ① 첫 화면을 스타일 참조(`--sref`)로 붙여서, 모든 구간이 바로 앞 구간이 아니라 첫 화면의 결을 따라가요. 편집 모델이 제 멋을 덜 보태게 `--raw`를 넣고 `--stylize`는 뺐어요. 프롬프트에 틀 모양을 쓰지 않으니 휴대폰과 PC가 같은 프롬프트를 써요.
 - **길은 끊기지 않게, 정원은 길 옆에 (2026-12-15 고침)**: PC 구간 1의 첫 결과에서 넓은 길이 갑자기 좁아지고, 그 양옆에 큰 풀밭 두 판이 생겼어요. 그래서 길 가운데에 풀밭이 섞인 것처럼 보였어요. 기도 칸 자리로 '빈 풀밭'을 그리게 한 문장과 '길이 좁아진다'는 문장 탓이에요. 안개 문장은 아예 무시됐어요. 그래서 빈 풀밭과 안개를 빼고, 첫 화면의 길이 그대로 이어지다가 S자로 지그재그를 그리며 내려가게 했어요. 길 양옆은 꽃밭과 작은 잔디, 낮은 생울타리로 채워요. 기도 칸은 굽이마다 길이 비켜 간 쪽 정원 위에 얹어요. 아래 두 구석에 생긴 구름 덩어리는 '가장자리가 구름으로 녹아든다'는 문장 탓이라, 구간에서는 그 문장도 뺐어요.
 - **아래 가장자리는 늘 같게**: 모든 구간은 길이 아래 가장자리 한가운데로 나가요. 그래야 구간 2·3을 다시 이어 붙일 수 있어요.
 
@@ -87,12 +94,16 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 
 PC는 ②-0 없이 ①에서 바로 ②-1로 늘려요. 틀만 `4:3`이고 순서는 같아요.
 
+**지금까지 나온 그림 (2026-12-15)**
+- PC 구간 1은 `1c3e3e93`(업스케일한 것)을 그대로 써요. 첫 화면과 결이 같아요.
+- PC 구간 2 `03876e5f`와 구간 3 `ef5deb9d`는 위 까닭으로 뭉개져서 다시 뽑아요. 구간 1 `1c3e3e93`에서 고친 프롬프트로 다시 이어요.
+
 ### ②-0 휴대폰 첫 화면 (①을 세로 틀로)
 
 이 단계만 그림을 키워요. 틀을 `3:5`로 바꾸고, 그림 폭을 틀 폭의 1.4배쯤으로 키워서 양옆을 조금 잘라요. 오른쪽 금빛 아치 문이 잘리지 않을 만큼이에요. 그림 위쪽 끝은 틀 높이의 1/4쯤 내려오게 둬요. 위로는 제목이 놓일 하늘이, 아래로는 다가오는 길이 새로 그려져요.
 
 ```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, tall vertical composition. A holy and mysterious garden of heaven resting above a soft sea of white clouds. The upper 40% of the frame is a smooth, uncluttered misty white and pale sky-blue sky, empty negative space for text overlay, with a few faint pale beams slanting down from high above, with no light source visible. Below the sky, a small rounded pearly-white archway covered in white climbing roses stands open with only a soft sea of clouds beyond it, and a pearly-white heavenly city is glimpsed in pieces far away across the clouds on both sides. In the lower part of the frame, the pearly-white stone path comes toward the viewer between soft drifts of small flowers in white, ivory, blush pink and pale butter yellow and low rounded pale sage hedges, and reaches the center of the bottom edge. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, greek temple, dome, minaret, pagoda, castle --sw 35 --stylize 130
+Reframe this image into a tall vertical frame in exactly the same art style, keeping the archway, the sea of clouds, the distant city and the garden as they are. Above them, continue the same smooth, uncluttered misty white and pale sky-blue sky, so that the upper 40% of the frame is empty sky for text, with a few faint pale beams slanting down from high above and no light source visible. Below them, the same pearly-white stone path comes on toward the viewer between the same soft drifts of small flowers and low rounded hedges, and reaches the center of the bottom edge --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, greek temple, dome, minaret, pagoda, castle --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
 ```
 
 ### ②-1 구간 1: 첫 굽이
@@ -101,9 +112,8 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 
 길이 또 곧게 나오면 같은 자리에서 한 번 더 돌려 보세요. 그래도 곧으면 `soft S-shaped curves`를 `wide, clearly visible S-shaped curves`로 바꿔요.
 
-휴대폰
 ```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, tall vertical composition. The same holy garden of heaven continues downward like a tall storybook scroll painting, seen a little more from above. The same pearly-white stone path continues from the top edge with no break and meanders down through the garden in soft S-shaped curves like a gentle zigzag: just below the top quarter it starts bending to the left, then sweeps back across to the right, and returns to the exact center of the bottom edge. It stays one continuous ribbon of pale stone, growing gradually narrower as it winds. Both sides of the winding path are full garden: low soft flower beds of small flowers in white, ivory, blush pink and pale butter yellow, small patches of soft pale green lawn, low rounded pale sage hedges and a few round trees with white blossoms, all small and evenly sized. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon --sw 35 --stylize 130
+Extend this image downward in exactly the same art style as the existing image: the same pale, mostly white colors, the same soft risograph grain, the same misty light and the same fine detail. Keep the same viewing angle and the same size of path, flowers and trees as at the bottom of the image, not a top-down or map view. The same pearly-white stone path continues from the top edge with no break and winds down through the garden in soft S-shaped curves: just below the top quarter it bends to the left, then sweeps back across to the right and returns to the exact center of the bottom edge, staying one continuous ribbon of pale stone of the same width, with gentle dappled leaf shadows on it. Both sides of the path are full garden, drawn just like the garden above: beds of small white, ivory, blush pink and pale butter yellow flowers, each with its own petals, stems and leaves, small patches of lawn with fine grass strokes, low clipped pale sage hedges with small leaves, and a few round trees with white blossoms --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon, top-down view, map, blurry --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
 ```
 
 ### ②-2 구간 2: 벤치
@@ -111,7 +121,7 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 길은 구간 1처럼 S자로 이어져요. 첫 굽이 바깥쪽 가장자리에 작은 흰 벤치가 있어요.
 
 ```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, tall vertical composition. The same holy garden of heaven continues downward like a tall storybook scroll painting, seen from above. The same pearly-white stone path comes down from the top edge at the center, keeping the same width, and meanders on through the garden in soft S-shaped curves like a gentle zigzag: it bends to the left, sweeps back across to the right, and returns to the exact center of the bottom edge. It stays one continuous ribbon of pale stone. Both sides of the winding path are full garden: low soft flower beds of small flowers in white, ivory, blush pink and pale butter yellow, small patches of soft pale green lawn, low rounded pale sage hedges and a few round trees with white blossoms, all small and evenly sized. A small simple white bench with two round pots of white flowers beside it stands at the outer side of the first bend, near the left edge. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon --sw 35 --stylize 130
+Extend this image downward in exactly the same art style as the existing image: the same pale, mostly white colors, the same soft risograph grain, the same misty light and the same fine detail. Keep the same viewing angle and the same size of path, flowers and trees as at the bottom of the image, not a top-down or map view. The same pearly-white stone path comes down from the top edge with no break and winds on in soft S-shaped curves: it bends to the left, sweeps back across to the right and returns to the exact center of the bottom edge, staying one continuous ribbon of pale stone of the same width, with gentle dappled leaf shadows on it. Both sides of the path are full garden, drawn just like the garden above: beds of small white, ivory, blush pink and pale butter yellow flowers, each with its own petals, stems and leaves, small patches of lawn with fine grass strokes, low clipped pale sage hedges with small leaves, and a few round trees with white blossoms. A small simple white bench with two round pots of white flowers beside it stands on the lawn at the outer side of the first bend, near the left edge --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon, top-down view, map, blurry --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
 ```
 
 ### ②-3 구간 3: 떠 있는 섬
@@ -119,40 +129,25 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 둘째 굽이 바깥쪽에서 정원이 구름과 만나고, 그 구름 속에 첫 화면의 떠 있는 섬이 하나 더 보여요. 아래로 내려와도 하늘 위 정원이라는 걸 잊지 않게 해요.
 
 ```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, tall vertical composition. The same holy garden of heaven continues downward like a tall storybook scroll painting, seen from above. The same pearly-white stone path comes down from the top edge at the center, keeping the same width, and meanders on through the garden in soft S-shaped curves like a gentle zigzag: it bends to the left, sweeps back across to the right, and returns to the exact center of the bottom edge. It stays one continuous ribbon of pale stone. Both sides of the winding path are full garden: low soft flower beds of small flowers in white, ivory, blush pink and pale butter yellow, small patches of soft pale green lawn, low rounded pale sage hedges and a few round trees with white blossoms, all small and evenly sized. Near the right edge, at the outer side of the second bend, the garden opens onto a soft bank of white clouds where a small floating grassy island with one round white blossoming tree drifts low, with a thin flat ribbon of water falling from its edge into the clouds below. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon --sw 35 --stylize 130
+Extend this image downward in exactly the same art style as the existing image: the same pale, mostly white colors, the same soft risograph grain, the same misty light and the same fine detail. Keep the same viewing angle and the same size of path, flowers and trees as at the bottom of the image, not a top-down or map view. The same pearly-white stone path comes down from the top edge with no break and winds on in soft S-shaped curves: it bends to the left, sweeps back across to the right and returns to the exact center of the bottom edge, staying one continuous ribbon of pale stone of the same width, with gentle dappled leaf shadows on it. Both sides of the path are full garden, drawn just like the garden above: beds of small white, ivory, blush pink and pale butter yellow flowers, each with its own petals, stems and leaves, small patches of lawn with fine grass strokes, low clipped pale sage hedges with small leaves, and a few round trees with white blossoms. Near the right edge, at the outer side of the second bend, the garden ends at a soft bank of white clouds, where a small floating grassy island with one round white blossoming tree drifts low, with a thin flat ribbon of water falling from its edge into the clouds below --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon, top-down view, map, blurry --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
 ```
 
 ### PC 구간 (틀 `4:3`)
 
-휴대폰과 같은 길이에요. PC는 화면이 넓어서 굽이 옆 정원에 기도 칸이 넉넉히 들어가요.
+PC도 위의 구간 프롬프트를 그대로 써요. 프롬프트가 바꿀 것만 말해서 틀 비율 말고는 다를 게 없어요. PC는 화면이 넓어서 굽이 옆 정원에 기도 칸이 넉넉히 들어가요.
 
-②-1 구간 1: 첫 굽이
+구간 1은 이미 나왔어요(`1c3e3e93`). 그때 쓴 프롬프트를 남겨 둬요. 예전 방식이라 화풍 문장이 들어 있어요. 다시 뽑을 일이 생기면 위 ②-1 프롬프트를 써요.
 ```
 pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, wide landscape composition. The same holy garden of heaven continues downward like a storybook scroll painting, seen a little more from above. The same pearly-white stone path continues from the top edge with no break and meanders down through the garden in soft S-shaped curves like a gentle zigzag: just below the top quarter it starts bending to the left, then sweeps back across to the right, and returns to the exact center of the bottom edge. It stays one continuous ribbon of pale stone, growing only slightly narrower as it winds. Both sides of the winding path are full garden: low soft flower beds of small flowers in white, ivory, blush pink and pale butter yellow, small patches of soft pale green lawn, low rounded pale sage hedges and a few round trees with white blossoms, all small and evenly sized. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon --sw 35 --stylize 130
-```
-
-②-2 구간 2: 벤치
-```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, wide landscape composition. The same holy garden of heaven continues downward like a storybook scroll painting, seen from above. The same pearly-white stone path comes down from the top edge at the center, keeping the same width, and meanders on through the garden in soft S-shaped curves like a gentle zigzag: it bends to the left, sweeps back across to the right, and returns to the exact center of the bottom edge. It stays one continuous ribbon of pale stone. Both sides of the winding path are full garden: low soft flower beds of small flowers in white, ivory, blush pink and pale butter yellow, small patches of soft pale green lawn, low rounded pale sage hedges and a few round trees with white blossoms, all small and evenly sized. A small simple white bench with two round pots of white flowers beside it stands at the outer side of the first bend, near the left edge. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon --sw 35 --stylize 130
-```
-
-②-3 구간 3: 떠 있는 섬
-```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, wide landscape composition. The same holy garden of heaven continues downward like a storybook scroll painting, seen from above. The same pearly-white stone path comes down from the top edge at the center, keeping the same width, and meanders on through the garden in soft S-shaped curves like a gentle zigzag: it bends to the left, sweeps back across to the right, and returns to the exact center of the bottom edge. It stays one continuous ribbon of pale stone. Both sides of the winding path are full garden: low soft flower beds of small flowers in white, ivory, blush pink and pale butter yellow, small patches of soft pale green lawn, low rounded pale sage hedges and a few round trees with white blossoms, all small and evenly sized. Near the right edge, at the outer side of the second bend, the garden opens onto a soft bank of white clouds where a small floating grassy island with one round white blossoming tree drifts low, with a thin flat ribbon of water falling from its edge into the clouds below. Soft misty white light with gentle dappled leaf shadows on the path, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, sky, horizon --sw 35 --stylize 130
 ```
 
 ## ③ 길 끝 쉼터 (구간 3에서 이어서)
 
 ②와 같은 방법으로 구간 3 아래에 이어 그려요. 길이 작은 둥근 마당에서 끝나고, 마당 곁에 작은 시냇물이 흘러요. 요한계시록 22장 1–2절의 생명수 강이에요. 그 강가 나무의 잎사귀가 만국을 치료한다는 말씀이, 서로를 위해 기도하는 정원과 맞아요. 기도를 '물 주기'로 그린 것과도 이어져요. 마당 아래에서 정원이 끝나고 구름으로 녹아들어요. 아래쪽 45% 구름 위에 화요 기도회 안내와 말씀이 얹혀요.
 
-휴대폰 (틀 `1:2`)
+휴대폰·PC 같아요 (틀만 휴대폰 `1:2`, PC `4:3`)
 ```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, tall vertical composition. The same holy garden of heaven continues downward like a tall storybook scroll painting, seen from high above like a gentle storybook map: the same pearly-white stone path comes down from the top edge at the center, makes one last soft bend and ends at a small round pearly-white paved plaza in the upper middle of the frame, with two simple white benches facing each other and a few round pots of white flowers around its rim. Beside the plaza, a narrow calm stream flows across the garden as a flat ribbon of pale sky-blue water, with one round tree with white blossoms on its bank. Soft drifts of small flowers in white, ivory, blush pink and pale butter yellow and low rounded pale sage hedges surround the plaza. Below the plaza the garden comes to an end, and its lower edge melts into a soft sea of white clouds. The lower 45% of the frame is calm, plain soft white clouds with nothing in them, empty negative space for text overlay. Soft misty white light with gentle dappled leaf shadows, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, horizon --sw 35 --stylize 130
-```
-
-PC (틀 `4:3`)
-```
-pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, wide landscape composition. The same holy garden of heaven continues downward like a storybook scroll painting, seen from high above like a gentle storybook map: the same pearly-white stone path comes down from the top edge at the center, makes one last soft bend and ends at a small round pearly-white paved plaza in the upper middle of the frame, with two simple white benches facing each other and a few round pots of white flowers around its rim. Beside the plaza, a narrow calm stream flows across the garden as a flat ribbon of pale sky-blue water, with round trees with white blossoms on its banks. Soft drifts of small flowers in white, ivory, blush pink and pale butter yellow and low rounded pale sage hedges surround the plaza. Below the plaza the garden comes to an end, and its lower edge melts into a soft sea of white clouds. The lower 45% of the frame is calm, plain soft white clouds with nothing in them, empty negative space for text overlay. Soft misty white light with gentle dappled leaf shadows, holy, peaceful and quietly mysterious mood --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, horizon --sw 35 --stylize 130
+Extend this image downward in exactly the same art style as the existing image: the same pale, mostly white colors, the same soft risograph grain, the same misty light and the same fine detail. Keep the same viewing angle and the same size of path, flowers and trees as at the bottom of the image, not a top-down or map view. The same pearly-white stone path comes down from the top edge with no break, makes one last soft bend and ends at a small round pearly-white paved plaza in the upper middle of the frame, with two simple white benches facing each other and a few round pots of white flowers around its rim. Beside the plaza, a narrow calm stream of pale sky-blue water flows across the garden, with round trees with white blossoms on its banks. The same garden of small flowers, lawn and low hedges surrounds the plaza. Below the plaza the garden comes to an end, and its lower edge melts into a soft sea of white clouds. The lower 45% of the frame is calm, plain soft white clouds with nothing in them, empty space for text --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, horizon, top-down view, map, blurry --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
 ```
 
 ## ④ 자라는 식물
@@ -193,7 +188,7 @@ pale sage-green, pearl white, warm ivory and pale butter-yellow color palette on
 
 ## 그림을 받은 뒤에 (제가 할 일)
 
-- 겹친 부분을 찾아 맞추고 섞어서, 휴대폰과 PC를 각각 한 장의 긴 그림으로 이어요. 페이지에서는 이걸 알맞은 높이로 잘라 차례로 불러와요.
+- 겹친 부분을 찾아 맞추고 섞어서, 휴대폰과 PC를 각각 한 장의 긴 그림으로 이어요. 겹친 곳은 앞 그림 원본을 그대로 쓰고, 새로 그린 곳으로 넘어가는 자리에서만 섞어요. 늘린 그림의 겹친 부분은 한 번 더 그려진 거라 원본보다 조금 흐려요. 페이지에서는 이걸 알맞은 높이로 잘라 차례로 불러와요.
 - 굽이마다 길이 비켜 간 쪽 정원 자리를 재서 기도 칸과 식물을 얹어요.
 - 기도 칸은 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 고정해요. 응답 소식 글은 누르면 열리는 시트에서 보여요.
 - 기도가 많으면 구간 2·3을 좌우로 뒤집어 구간 3 아래에 다시 이어요. 이음매는 길이 한가운데로 지나는 자리에서 섞어요. 쉼터는 늘 맨 끝이에요.
