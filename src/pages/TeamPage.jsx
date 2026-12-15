@@ -10,6 +10,7 @@ import member04 from '../assets/team/shintanjin-baptist-church-member-04.webp';
 import member05 from '../assets/team/shintanjin-baptist-church-member-05.webp';
 import member06 from '../assets/team/shintanjin-baptist-church-member-06.webp';
 import member07 from '../assets/team/shintanjin-baptist-church-member-07.webp';
+import member08 from '../assets/team/shintanjin-baptist-church-member-08.webp';
 import activeElder from '../assets/team/shintanjin-baptist-church-member-active-elder.webp';
 import seniorElder01 from '../assets/team/shintanjin-baptist-church-member-senior-elder-01.webp';
 import seniorElder02 from '../assets/team/shintanjin-baptist-church-member-senior-elder-02.webp';
@@ -43,8 +44,8 @@ const groups = [
         title: '전도사',
         members: [
             { name: '이지은', role: '교육전도사', image: member06, description: '초등부 담당' },
-            // 진혜연 교육전도사(유치부 담당): 사진이 오면 추가
             { name: '강현수', role: '전도사', image: member05, description: '청소년부 및 청년부 담당' },
+            { name: '진혜연', role: '교육전도사', image: member08, description: '유치부 담당' },
         ],
     },
     {
