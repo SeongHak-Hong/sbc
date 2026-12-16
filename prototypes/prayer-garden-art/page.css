@@ -1,0 +1,604 @@
+/* 기도 정원 · 미드저니 그림을 넣은 시안 (2026-12-16)
+   그림: src/assets/prayer (첫 그림 = 첫 화면 + 구간 1을 이어 붙인 한 장, 쉼터, 자라는 식물 여섯 단계, 물뿌리개, 튤립 덤불)
+   글자·여백 값은 src/index.css 토큰을 그대로 옮겼어요. 화면 폭 1080 / 768 기준도 같아요. */
+
+@font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
+
+:root {
+  --wrap: 1200px;
+  --gutter: 1.5rem;
+  --t-display: clamp(2.25rem, 4.5vw, 4rem);
+  --t-title: 3rem;
+  --t-sub: 1.75rem;
+  --t-row: 1.1875rem;
+  --t-lead: 1.125rem;
+  --t-body: 1rem;
+  --title-top: 11.25rem;
+  --pad-sec: 8rem;
+  --space-head: 3rem;
+  --header-h: 4rem;
+
+  --ink: #1d1d1f;
+  --meta: #6E6E73;
+  --slate-700: #3B5462;
+  --accent-sky: #37ABEA;
+  --drop: #6fb3e6;
+  --btn-bg: #1A1C20;
+  --band: #F5F5F7;
+  --band-hover: #E6E8EC;
+  --radius-pill: 28px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+
+  /* 그림 사이 바탕과 카드 (위 단추로 바꿔 봐요) */
+  --field: #EDF1F5; /* 구름 빛: 두 그림의 구름 색에 맞춤 */
+  --card: #FFFFFF;
+  --card-press: #F4F6F8;
+  --slot: #FFFFFF;
+
+  /* 기도 카드의 식물 칸 (식물 그림은 2:3) */
+  --plant-w: 80px;
+  --plant-h: 120px;
+}
+
+:root[data-bg="white"] {
+  --field: #FFFFFF;
+  --card: #F2F5F8;
+  --card-press: #E9EDF1;
+  --slot: #E3E8EE;
+}
+
+@media (max-width: 1079px) {
+  :root { --t-title: 2.25rem; }
+}
+
+@media (max-width: 767px) {
+  :root {
+    --gutter: 1rem;
+    --t-display: 2.125rem;
+    --t-title: 1.625rem;
+    --t-sub: 1.25rem;
+    --t-row: 1.0625rem;
+    --t-lead: 1rem;
+    --title-top: 8.75rem;
+    --pad-sec: 4.5rem;
+    --space-head: 2rem;
+  }
+}
+
+@media (min-width: 1080px) {
+  :root { --plant-w: 104px; --plant-h: 156px; }
+}
+
+* { box-sizing: border-box; }
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--field);
+  color: var(--ink);
+  font-family: 'JayeonSans', system-ui, sans-serif;
+  font-size: var(--t-body);
+  line-height: 1.6;
+  letter-spacing: -0.02em;
+  word-break: keep-all;
+  overflow-x: hidden;
+  transition: background-color 0.4s ease;
+}
+
+img { display: block; max-width: none; }
+
+button {
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.wrap {
+  max-width: var(--wrap);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* ---------- 머리 (사이트 머리 자리) ---------- */
+.header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: var(--header-h);
+  padding: 0 var(--gutter);
+  transition: background-color 0.3s ease;
+}
+
+.header.solid {
+  background-color: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+}
+
+.logo { height: 24px; width: auto; }
+
+.menu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.menu svg { width: 24px; height: 24px; }
+
+/* ---------- 단추 (PrayerUI.module.css 와 같은 모양) ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 52px;
+  padding: 0 26px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  font-size: var(--t-lead);
+  font-weight: 500;
+  line-height: 1.3;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.2s ease;
+}
+
+.btnPrimary { background-color: var(--btn-bg); color: #fff; }
+.btnSecondary { background-color: var(--band); color: var(--ink); }
+.field .btnSecondary { background-color: var(--card); }
+.btn:disabled { background-color: var(--band); color: var(--meta); cursor: default; }
+.btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 0.12s; }
+.btn:focus-visible, .card:focus-visible, .close:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover:not(:disabled) { transform: translateY(-2px); }
+  .btnSecondary:hover:not(:disabled) { background-color: var(--band-hover); }
+}
+
+/* ---------- ① 첫 그림: 첫 화면 + 구간 1 ---------- */
+.gate {
+  position: relative;
+  overflow-x: clip;
+  padding-top: calc(var(--header-h) + 3.5rem);
+}
+
+.gateText {
+  position: relative;
+  z-index: 2;
+  text-align: center;
+}
+
+.gateTitle {
+  margin: 0;
+  font-size: var(--t-display);
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+}
+
+.gateLead {
+  max-width: 30em;
+  margin: 20px auto 0;
+  font-size: var(--t-lead);
+  line-height: 1.7;
+  color: var(--slate-700);
+  text-wrap: pretty;
+}
+
+.gateActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 32px;
+}
+
+.gateArtWrap {
+  position: relative;
+  z-index: 1;
+  margin-top: -200px; /* 그림 위 하늘이 단추 뒤까지 올라오게 */
+}
+
+/* 위는 하늘이 바탕으로, 아래는 길이 구름 빛 바탕으로 풀린다 (그림은 그대로, 코드는 투명도만) */
+.gateArt {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 66%, rgba(0, 0, 0, 0.6) 80%, rgba(0, 0, 0, 0.18) 91%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 9%, #000 66%, rgba(0, 0, 0, 0.6) 80%, rgba(0, 0, 0, 0.18) 91%, transparent 100%);
+}
+
+.gateImg {
+  width: 100%;
+  height: auto;
+  will-change: transform;
+}
+
+/* 앞쪽 꽃 덤불: 화면을 내리면 먼저 올라가서 가까워 보인다 */
+.tulip {
+  position: absolute;
+  z-index: 3;
+  bottom: 40%;
+  width: clamp(140px, 19vw, 300px);
+  height: auto;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tulipL { left: -2.5%; }
+.tulipR { right: -2.5%; }
+.tulipR img { transform: scaleX(-1); } /* 오른쪽 그림이 나오면 바꿔요: 지금은 왼쪽 그림을 뒤집어 씀 */
+.tulip img { width: 100%; height: auto; }
+:root[data-tulips="off"] .tulip { display: none; }
+
+@media (max-width: 767px) {
+  .gate { padding-top: calc(var(--header-h) + 2.25rem); }
+  .gateArtWrap { margin-top: -96px; }
+  /* 휴대폰 그림(②-0)이 오기 전까지: PC 그림을 두 배로 키워 가운데만 */
+  .gateArt { overflow: hidden; }
+  .gateImg { width: 200%; margin-left: -50%; }
+  .tulip { width: 36vw; bottom: 38%; }
+  .tulipL { left: -9%; }
+  .tulipR { right: -9%; }
+}
+
+/* ---------- ② 기도 카드: 구름 빛 바탕 위 ---------- */
+.field {
+  position: relative;
+  z-index: 2;
+  margin-top: -6rem; /* 풀린 그림 끝과 겹쳐서 빈 띠가 생기지 않게 */
+  padding-bottom: var(--space-head); /* 아래 쉼터 그림의 위 구름이 여백 노릇을 한다 */
+}
+
+.today {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin: 0 0 8px;
+}
+
+.can { width: 68px; height: auto; }
+
+.todayLabel {
+  margin: 0;
+  font-size: var(--t-lead);
+  font-weight: 500;
+  line-height: 1.5;
+}
+
+.slots { display: flex; gap: 6px; }
+
+.slot {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background-color: var(--slot);
+  color: #fff;
+  transition: background-color 0.24s ease;
+}
+
+.slot svg { width: 16px; height: 16px; opacity: 0; transform: scale(0.9); transition: opacity 0.24s var(--ease), transform 0.24s var(--ease); }
+.slotOn { background-color: var(--drop); }
+.slotOn svg { opacity: 1; transform: none; }
+
+.todayMsg { margin: 0; min-height: 0; font-size: var(--t-body); color: var(--meta); }
+.todayMsg:not(:empty) { margin-top: 4px; }
+
+.hint {
+  margin: 0 0 20px;
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--meta);
+}
+
+.cards {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 0.6s var(--ease), transform 0.6s var(--ease);
+  transition-delay: var(--d, 0ms);
+}
+
+.item.in { opacity: 1; transform: none; }
+
+.card {
+  display: grid;
+  grid-template-columns: var(--plant-w) minmax(0, 1fr);
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  min-height: calc(var(--plant-h) + 24px);
+  padding: 12px 20px 12px 12px;
+  border: 0;
+  border-radius: 24px;
+  background-color: var(--card);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.2s ease, background-color 0.4s ease;
+}
+
+.card:active { transform: scale(0.98); transition-duration: 0.12s; }
+
+@media (hover: hover) and (pointer: fine) {
+  .card:hover { transform: translateY(-2px); }
+  .card:active { transform: scale(0.98); }
+}
+
+.plantBox { width: var(--plant-w); height: var(--plant-h); }
+.plant { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+
+.cardTitle {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--ink);
+}
+
+.cardMeta {
+  display: block;
+  margin-top: 6px;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--meta);
+}
+
+.more { display: flex; justify-content: center; margin-top: 28px; }
+
+.answeredTitle {
+  margin: 64px 0 20px;
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+/* 태블릿: 두 줄 */
+@media (min-width: 768px) {
+  .cards { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .cardTitle { font-size: var(--t-row); }
+}
+
+/* PC: 가운데 길을 두고 양쪽에 번갈아 놓아요. 식물은 길 쪽에 서요 */
+@media (min-width: 1080px) {
+  .field { margin-top: -9rem; }
+  .fieldInner { max-width: 920px; margin: 0 auto; }
+  .today, .hint { justify-content: center; text-align: center; }
+  .cards { column-gap: 112px; row-gap: 24px; padding-bottom: 96px; }
+  .cards > .item:nth-child(even) { translate: 0 50%; }
+  .cards > .item:nth-child(odd) .card { grid-template-columns: minmax(0, 1fr) var(--plant-w); padding: 14px 14px 14px 28px; }
+  .cards > .item:nth-child(odd) .plantBox { order: 2; }
+  .cards > .item:nth-child(even) .card { padding: 14px 28px 14px 14px; }
+  .card { border-radius: 28px; gap: 20px; }
+  .answeredTitle { margin-top: 40px; text-align: center; }
+}
+
+/* ---------- ③ 길 끝 쉼터 ---------- */
+.rest {
+  --rest-scale: 1; /* 그림 폭 = 화면 폭의 몇 배 */
+  position: relative;
+  display: grid;
+  overflow-x: clip;
+}
+
+.restArt, .restText { grid-area: 1 / 1; }
+
+.restArt {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 88%, transparent 100%);
+}
+
+.restImg { width: calc(var(--rest-scale) * 100%); margin-left: calc((1 - var(--rest-scale)) * 50%); height: auto; }
+
+.restText {
+  position: relative; /* 그림(마스크)보다 위에 */
+  z-index: 1;
+  align-self: start;
+  width: 100%;
+  /* 글은 그림 아래쪽 구름(위에서 60%)부터. 글이 길면 그림 밖 바탕으로 이어진다 */
+  margin-top: calc(var(--rest-scale) * 100vw * 0.7531 * 0.6);
+  padding-bottom: var(--pad-sec);
+}
+
+.restInner {
+  display: grid;
+  gap: 28px;
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.tuesday {
+  display: flex;
+  gap: 14px;
+  align-items: flex-start;
+  padding: 22px 24px;
+  border-radius: 24px;
+  background-color: rgba(255, 255, 255, 0.78);
+}
+
+.tuesday svg { flex: none; width: 28px; height: 28px; margin-top: 1px; }
+.tuesday p { margin: 0; font-size: var(--t-lead); line-height: 1.6; }
+
+.verse {
+  margin: 0;
+  padding: 2px 0 2px 18px;
+  border-left: 2px solid var(--accent-sky);
+}
+
+.verse p { margin: 0 0 6px; font-size: var(--t-row); line-height: 1.7; color: var(--slate-700); }
+.verse cite { font-size: var(--t-body); font-style: normal; line-height: 1.5; color: var(--meta); }
+
+@media (max-width: 767px) {
+  .rest { --rest-scale: 1.9; }
+  .restArt { overflow: hidden; }
+  .restText { padding-bottom: 6rem; }
+}
+
+.foot {
+  padding: 48px var(--gutter) 120px;
+  background-color: #fff;
+  font-size: var(--t-body);
+  color: var(--meta);
+  text-align: center;
+}
+
+/* ---------- 아래 단추 줄 ---------- */
+.dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  gap: 8px;
+  padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom, 0px));
+  background-color: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(20px);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(100%);
+  transition: transform 0.3s var(--ease), opacity 0.3s var(--ease), visibility 0s linear 0.3s;
+}
+
+.dock > :last-child { flex: 1; }
+.dock.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+
+@media (min-width: 768px) {
+  .dock { left: 50%; right: auto; bottom: 24px; padding: 8px; border-radius: 40px; transform: translate(-50%, 140%); }
+  .dock.on { transform: translate(-50%, 0); }
+}
+
+/* ---------- 시트: 휴대폰은 아래에서, PC는 가운데 ---------- */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(20, 24, 28, 0.32);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.backdrop.on { opacity: 1; }
+
+.sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 61;
+  max-height: 88vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 20px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
+  border-radius: 28px 28px 0 0;
+  background-color: #fff;
+  transform: translateY(100%);
+  transition: transform 0.42s var(--ease-drawer);
+}
+
+.sheet.on { transform: none; }
+
+@media (min-width: 768px) {
+  .sheet {
+    left: 50%;
+    right: auto;
+    bottom: auto;
+    top: 50%;
+    width: min(560px, calc(100vw - 48px));
+    padding: 28px 36px 36px;
+    border-radius: 32px;
+    opacity: 0;
+    transform: translate(-50%, -48%) scale(0.97);
+    transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
+  }
+
+  .sheet.on { opacity: 1; transform: translate(-50%, -50%); }
+}
+
+.close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin: -6px -8px 0 auto;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background-color: var(--band);
+  cursor: pointer;
+}
+
+.close svg { width: 20px; height: 20px; }
+
+.sheetPlant {
+  position: relative;
+  width: 120px;
+  height: 180px;
+  margin: -24px auto 8px;
+}
+
+.sheetImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 100%;
+}
+
+.sheetImg.next { opacity: 0; transform: scale(0.92); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+.sheetImg.next.show { opacity: 1; transform: none; }
+
+.sheetTitle { margin: 0; font-size: var(--t-sub); font-weight: 500; line-height: 1.4; text-align: center; }
+.sheetMeta { margin: 6px 0 0; font-size: var(--t-body); color: var(--meta); text-align: center; }
+.sheetText { margin: 18px 0 0; font-size: var(--t-lead); line-height: 1.7; }
+.sheetNote { margin: 14px 0 0; padding: 16px 18px; border-radius: 20px; background-color: #FDF3EE; font-size: var(--t-lead); line-height: 1.7; }
+.water { width: 100%; margin-top: 24px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .item { transform: none; transition: opacity 0.3s ease; }
+  .gateImg, .tulip { will-change: auto; }
+  .sheet, .dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .sheet { transform: none; opacity: 0; }
+  .sheet.on { opacity: 1; }
+  .sheetImg.next { transform: none; transition: opacity 0.3s ease; }
+}
+
+@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
+  .sheet, .sheet.on { transform: translate(-50%, -50%); }
+}

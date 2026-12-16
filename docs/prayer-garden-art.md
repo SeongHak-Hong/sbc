@@ -16,20 +16,20 @@
 | 그림 | 비율 | 장 수 | 쓰는 곳 | 비워 둘 곳 |
 |---|---|---|---|---|
 | ① 첫 화면 | PC `16:9` (나왔어요) | 1장 | 맨 위 | 위쪽 35% (제목) |
-| ② 첫 그림 아래쪽 | 휴대폰 `3:5` / PC `4:3` | 휴대폰 1장, PC 1장 (구간 1, 나왔어요) | 첫 화면 아래로 이어 붙임 | 맨 아래는 흰빛으로 풀어요 (기도 카드가 시작되는 곳) |
-| ③ 길 끝 쉼터 | 휴대폰 `1:2`, PC `4:3` | 각 1장 | 맨 아래 (따로 뽑음) | 위쪽 10%, 아래쪽 45% 구름 (화요 기도회·말씀) |
-| ④ 자라는 식물 | `3:1`, `3:2` | 2장 | 기도 카드 옆 | 흰 바탕 (오려 냄) |
-| ⑤ 물뿌리개 | `1:1` | 1장 | '오늘 물 준 화분' 옆 | 흰 바탕 (오려 냄) |
-| ⑥ 앞쪽 꽃 덤불 (고르면) | `2:3` | 2장 | 첫 화면 양옆 아래, 내릴 때 움직임 | 흰 바탕 (오려 냄) |
+| ② 첫 그림 아래쪽 | 휴대폰 `3:5` / PC `4:3` | 휴대폰 1장, PC 1장 (PC 구간 1 나왔어요, ①과 이어 붙였어요) | 첫 화면 아래로 이어 붙임 | 맨 아래는 흰빛으로 풀어요 (기도 카드가 시작되는 곳) |
+| ③ 길 끝 쉼터 | 휴대폰 `1:2`, PC `4:3` | 각 1장 (PC 나왔어요) | 맨 아래 (따로 뽑음) | 위쪽 10%, 아래쪽 45% 구름 (화요 기도회·말씀) |
+| ④ 자라는 식물 | `3:1`, `3:2` | 2장 (여섯 단계 나왔어요) | 기도 카드 옆 | 흰 바탕 (오려 냄) |
+| ⑤ 물뿌리개 | `2:3` | 1장 (나왔어요) | '오늘 물 준 화분' 옆 | 흰 바탕 (오려 냄) |
+| ⑥ 앞쪽 꽃 덤불 (고르면) | `2:3` | 2장 (왼쪽 나왔어요) | 첫 화면 양옆 아래, 내릴 때 움직임 | 흰 바탕 (오려 냄) |
 
 ## 뽑기 전에
 
 - **그림체**: ②③ 모두 ① 첫 화면 그림을 스타일 참조(`--sref`)로 써요. 주소가 프롬프트 끝에 있으니 스타일 참조 칸은 비워 둬요. 늘리는 그림(②)은 V8.2 편집 모델이 그려서, 첫 화면이 결을 잡아 주지 않으면 조금씩 뭉개져요. 따로 뽑는 ③은 ①을 뽑은 프롬프트의 색·화풍 문장을 그대로 써요. ①을 뽑을 때 스타일 참조 칸에 들어간 그림은 다른 분의 작품이라 다시 쓰지 않아요(아래 ①의 '나온 그림'). 보내 주신 정원 그림도 다른 작가의 작품이라 참조로 넣지 않아요.
 - **색**: 정원 전체가 흰빛이에요(2026-12-15). ②③은 ①의 색을 그대로 이어 받고, ⑥도 같은 흰빛이에요. 풀밭은 연초록으로 남겨요. ④ 자라는 식물은 일부러 색을 남겨요. 흰 정원에서 기도의 꽃만 색이 있어서 눈에 잘 띄어요.
-- **순서**: 남은 그림은 셋이에요. 휴대폰 ②-0과 ③, PC ③이에요. 어느 것부터 뽑아도 돼요. 시안은 휴대폰부터 만들어요. 교회 분들 대부분이 휴대폰으로 봐요.
+- **순서**: 남은 그림은 휴대폰 ②-0과 ③ 두 장이에요(2026-12-16). 교회 분들 대부분이 휴대폰으로 봐서 이 두 장이 먼저예요. 그다음은 고르실 것들이에요. ⑥ 오른쪽 꽃 덤불을 다시 뽑을지, 응답의 꽃을 세 가지 색으로 할지요.
 - **크기**: 고른 그림은 업스케일해서 받아요. PC `4:3` 구간은 늘린 그림이 가로 2,528px이고, 업스케일하면 5,056px이라 넉넉해요.
 - **고칠 때**: 길이 끊기거나 길 위에 풀밭이 끼어들면 Select로 그 부분만 골라 다시 그려요.
-- **받은 그림**: 원본 PNG를 그대로 `docs/prayer-art/originals/`에 넣어 주세요. 파일 이름 앞에 단계 번호를 붙여 주세요(예: `2-0-phone.png`, `3-phone.png`, `2-1-pc.png`, `3-pc.png`). ① 원본도 `1-pc.png`로 함께 넣어 주세요. PNG 안에 프롬프트가 남아 있어서 다시 뽑을 때 써요. WebP로 바꾸는 건 제가 해요.
+- **받은 그림**: 원본 PNG를 그대로 `src/assets/prayer/`에 넣어 주세요. 제가 `originals/src/assets/prayer/`로 옮기고, 이름 앞에 단계 번호, 뒤에 작업 번호를 붙여요(예: `3-pc-d49c5912.png`). `originals/`는 깃에 올라가지 않는 보관 폴더라 원본은 이 컴퓨터에만 있어요. PNG 안에 프롬프트가 남아 있어서 다시 뽑을 때 써요. WebP로 바꾸는 건 제가 해요(2026-12-16).
 
 ## ① 첫 화면
 
@@ -88,6 +88,7 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 **지금까지 나온 그림**
 - PC 첫 화면은 `b1987db0`(그리드 `f578b723`의 4번째), 구간 1은 `1c3e3e93`(업스케일한 것)을 써요.
 - 예전 구간 2 `03876e5f`와 구간 3 `ef5deb9d`는 뭉개져서 쓰지 않아요. 고친 프롬프트로 다시 뽑은 구간 2는 정면에서 본 새 장면으로 나왔어요(2026-12-16). 그래서 구간 2부터는 늘리지 않기로 했어요. 구간 1 아래에 구름 띠만 그리게 한 ②-2도 정면 장면으로 나와서 뺐어요(2026-12-16).
+- PC 첫 그림은 ①과 구간 1을 이어 붙인 한 장이에요(2026-12-16). 구간 1의 위쪽 24%가 ①의 아래쪽과 겹쳐요. 크기와 좌우 자리는 늘린 그대로 맞았어요. 겹친 칸의 위쪽 40%는 ① 원본을 그대로 쓰고, 아래쪽 60%에서 구간 1로 천천히 넘어가요. 확대해서 이음매를 봤는데 겹쳐 보이는 곳이 없었어요. 원본 크기(가로 5,056px)로 이은 것은 `originals/`에 두고, 웹에는 가로 1,920px로 줄여 써요.
 
 ### ②-0 휴대폰 첫 화면 (①을 세로 틀로)
 
@@ -113,6 +114,8 @@ Pearl white, warm ivory, misty pale sky blue, pale sage green, soft blush pink, 
 
 - 아치나 성이 따라 나오면 `--sw 100`을 `--sw 60`으로 낮춰요.
 
+**나온 그림 (2026-12-16)**: PC는 `d49c5912`(업스케일)를 써요. 둥근 마당과 벤치, 생명수 시냇물, 아래쪽 구름까지 바란 대로 나왔어요. 에디터에 ① 첫 화면을 열어 둔 채 아래 PC 프롬프트를 넣어서 뽑혔어요. 그래서 V8.2 편집 모델이 그렸고, 끝이 `--ar 4:3 --sref https://s.mj.run/a9CdS7LGOmw --sw 100 --edit https://s.mj.run/Gx4nnX8fNUQ --stylize 200 --v 8.2`예요. `a9CdS7LGOmw`는 아래 프롬프트의 스타일 참조와 같은 그림(① 그리드의 4번째)이에요. 앞 글은 아래 PC 프롬프트와 같아요. 첫 화면과 결이 잘 맞았으니, 휴대폰도 같은 방법으로 ①을 열어 두고 휴대폰 프롬프트를 넣어요.
+
 PC
 ```
 pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, wide landscape composition. The quiet end of a garden path in a holy and mysterious garden of heaven resting above a soft sea of white clouds, seen from a gently raised viewpoint. The upper 10% of the frame is soft, plain white cloud. Out of these clouds, at the center of the top edge, a pearly-white stone path comes into the garden, makes one soft bend and ends at a small round plaza of pearly-white paving in the upper middle of the frame, with two simple white benches facing each other and a few round pots of white flowers around its rim. Beside the plaza a narrow, calm stream of pale sky-blue water flows through the garden, with soft rounded trees with white blossoms on its banks. Soft drifts of small flowers in white, ivory, blush pink and pale butter yellow and low rounded pale sage hedges surround the plaza. Below the plaza the garden comes to an end and melts into a soft sea of white clouds. Soft misty white light with gentle dappled leaf shadows on the paving, with no light source visible, holy, peaceful and quietly mysterious mood. The lower 45% of the frame is calm, plain soft white clouds with nothing in them, empty negative space for text overlay --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, archway, buildings, horizon --ar 4:3 --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --stylize 200
@@ -127,43 +130,61 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 
 물을 줄 때마다 한 단계씩 바뀌는 그림이에요. 단계끼리 그림체가 맞도록 한 장에 나란히 뽑고, 제가 하나씩 잘라 써요. 새가족 오려 낸 그림의 틀이에요.
 
-여섯 단계
+**나온 그림 (2026-12-16)**: 여섯 단계는 `fee7dff1`을 써요. 스타일 참조를 ① 첫 화면 그리드(`a9CdS7LGOmw`)로 바꾸고 `--stylize 200`을 더해서 뽑혔어요. 아래는 PNG에 남은 프롬프트 그대로예요. 제가 여섯 칸으로 잘라, 모두 같은 크기 칸에 같은 바닥선으로 놓았어요. 단계가 바뀌어도 흙더미는 늘 같은 자리에 있어요. 이 그림(`g7xs-InL1qA`)은 ⑤ 물뿌리개와 ⑥ 꽃 덤불의 스타일 참조로도 썼어요. 그래서 응답의 꽃 세 가지 색도 이 그림을 참조로 넣어요.
+
+여섯 단계 (나왔어요)
 ```
-soft sage-green, warm cream and soft coral color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. Six growth stages of the same small garden flower standing in one straight row from left to right, evenly spaced, drawn at the same scale on the same baseline, each growing from its own small round mound of warm brown soil: a bare soil mound with one tiny seed peeking out, a tiny sprout with two round seed leaves, a small seedling with four leaves, a bushy leafy young plant, a taller plant with one closed coral flower bud, and the same plant in full bloom with one soft coral tulip-like flower. Isolated stickers on a plain pure white background with wide white space between them, no shadows --no sun, glowing circle, halo, text, letters, numbers, outlines, pots, grass, ground line, scenery --ar 3:1 --exp 30 --raw --sref https://s.mj.run/JI0_GoNcgsI
+soft sage-green, warm cream and soft coral color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. Six growth stages of the same small garden flower standing in one straight row from left to right, evenly spaced, drawn at the same scale on the same baseline, each growing from its own small round mound of warm brown soil: a bare soil mound with one tiny seed peeking out, a tiny sprout with two round seed leaves, a small seedling with four leaves, a bushy leafy young plant, a taller plant with one closed coral flower bud, and the same plant in full bloom with one soft coral tulip-like flower. Isolated stickers on a plain pure white background with wide white space between them, no shadows --no sun, glowing circle, halo, text, letters, numbers, outlines, pots, grass, ground line, scenery --ar 3:1 --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
 ```
 
-응답의 꽃 세 가지 색
+응답의 꽃 세 가지 색 (고르면. 시안은 모두 산호색 꽃이에요)
 ```
-soft sage-green, warm cream, soft coral, soft pink and butter-yellow color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. Three of the same small garden flower in full bloom standing side by side in one row, evenly spaced, drawn at the same scale on the same baseline, each growing from its own small round mound of warm brown soil: one with a soft coral tulip-like flower, one with a soft pink one and one with a butter-yellow one. Isolated stickers on a plain pure white background with wide white space between them, no shadows --no sun, glowing circle, halo, text, letters, numbers, outlines, pots, grass, ground line, scenery --ar 3:2 --exp 30 --raw --sref https://s.mj.run/JI0_GoNcgsI
+soft sage-green, warm cream, soft coral, soft pink and butter-yellow color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. Three of the same small garden flower in full bloom standing side by side in one row, evenly spaced, drawn at the same scale on the same baseline, each growing from its own small round mound of warm brown soil: one with a soft coral tulip-like flower, one with a soft pink one and one with a butter-yellow one. Isolated stickers on a plain pure white background with wide white space between them, no shadows --no sun, glowing circle, halo, text, letters, numbers, outlines, pots, grass, ground line, scenery --ar 3:2 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200 --v 9
 ```
 
 꽃 모양이 여섯 단계의 마지막 꽃과 많이 다르면, 여섯 단계 그림에서 마지막 꽃만 Vary Region으로 칠해 색만 바꿔요.
 
 ## ⑤ 물뿌리개
 
+**나온 그림 (2026-12-16)**: `6b216e43`을 써요. ④ 여섯 단계 그림을 스타일 참조로 넣고 `2:3`으로 뽑혔어요. 아래는 PNG에 남은 프롬프트 그대로예요. 바닥 그림자는 잘라 냈고, 손잡이 구멍은 비워서 뒤가 보여요.
+
 ```
-pale sky-blue, warm cream and soft sage-green color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One small simple rounded watering can in pale sky blue with a long thin spout, standing on its own, a few tiny water drops falling from the spout. Isolated sticker on a plain pure white background, centered with wide white space around it, no shadow --no sun, glowing circle, halo, text, letters, outlines, ground, grass, scenery --ar 1:1 --exp 30 --raw --sref https://s.mj.run/JI0_GoNcgsI
+pale sky-blue, warm cream and soft sage-green color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One small simple rounded watering can in pale sky blue with a long thin spout, standing on its own, a few tiny water drops falling from the spout. Isolated sticker on a plain pure white background, centered with wide white space around it, no shadow --no sun, glowing circle, halo, text, letters, outlines, ground, grass, scenery --ar 2:3 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200 --v 9
 ```
 
 ## ⑥ 앞쪽 꽃 덤불 (움직임용, 고르면)
 
 흰 바탕으로 뽑아 배경을 지운 뒤, 첫 화면 양옆 아래에 얹어요. 화면을 내리면 가까운 꽃이 먼저 지나가서 깊이가 생겨요. 첫 화면 그림에도 꽃이 있으니 없어도 돼요. 움직임 줄이기를 켠 휴대폰에서는 움직이지 않아요.
 
-왼쪽 (나왔어요, 2026-12-16. PNG에 남은 프롬프트 그대로예요)
+왼쪽 (나왔어요, `b4b3bc06`, 2026-12-16. PNG에 남은 프롬프트 그대로예요. 끝에 `--v 9`가 붙어 있었어요)
 ```
 pale sage-green, pearl white, warm ivory and soft blush-pink color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One complete clump of garden flowers with a few tall white and soft blush-pink tulips and broad rounded leaves, leaning gently to the right, centered in the frame and filling only the lower 70% of it, the base of the clump touching the bottom edge, every leaf and flower fully visible with wide empty white margin above and on both sides. Isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, outlines, cropped leaves, ground, soil, sky, scenery --ar 2:3 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200
 ```
 
-오른쪽: 처음 프롬프트는 작은 꽃이 촘촘한 덤불로 나와서 그림체가 달랐어요. 왼쪽 프롬프트에서 색과 방향만 바꿔, 흰색과 옅은 버터색 튤립으로 짝을 맞췄어요(2026-12-16).
-```
-pale sage-green, pearl white, warm ivory and pale butter-yellow color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One complete clump of garden flowers with a few tall white and pale butter-yellow tulips and broad rounded leaves, leaning gently to the left, centered in the frame and filling only the lower 70% of it, the base of the clump touching the bottom edge, every leaf and flower fully visible with wide empty white margin above and on both sides. Isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, outlines, cropped leaves, ground, soil, sky, scenery --ar 2:3 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200
-```
+오른쪽 (다시 뽑아요): 처음 프롬프트는 작은 꽃이 촘촘한 덤불로 나와서 그림체가 달랐어요. 그다음 왼쪽 프롬프트에서 색(옅은 버터색)과 방향(왼쪽으로 기움)만 바꾸고, 왼쪽 그림(`zPyqw1pYu9Q`)을 스타일 참조로 넣어 `895e92ee`를 뽑았어요(2026-12-16). 이 그림은 쓰지 않아요. 잎이 둥근 다육식물처럼 나와서 왼쪽과 짝이 덜 맞고, 잎 위에 흐린 글씨 자국이 생겼어요. 미드저니가 지어낸 글자예요.
 
-## 그림을 받은 뒤에 (제가 할 일)
+- **다시 뽑는 법**: 왼쪽 프롬프트를 글자 하나 바꾸지 않고 그대로 다시 돌려요. 왼쪽 그림에서 Vary (Strong)을 눌러도 돼요. 오른쪽으로 기운 덤불이 나와도 괜찮아요. 제가 좌우를 뒤집어 오른쪽에 놓아요. 색이나 방향 말을 바꾸면 그림체가 또 달라질 수 있어요.
+- 고를 때는 확대해서 잎과 꽃 위에 글씨 자국이 없는지 봐요.
+- 그동안 시안은 왼쪽 그림을 뒤집어 양쪽에 써요.
 
-- PC는 ①과 구간 1의 겹친 부분을 찾아 맞추고 섞어서 첫 그림 한 장으로 이어요. 겹친 곳은 앞 그림 원본을 그대로 쓰고, 새로 그린 곳으로 넘어가는 자리에서만 섞어요. 늘린 그림의 겹친 부분은 한 번 더 그려진 거라 원본보다 조금 흐려요. 휴대폰은 ②-0 한 장이 첫 그림이에요.
-- 첫 그림 아래쪽과 ③ 위 구름은 페이지 바탕색으로 부드럽게 풀어서, 사이의 흰 바탕과 이음매가 보이지 않게 해요. 첫 그림은 아래 45%쯤부터 풀기 시작해요(2026-12-16 시안).
-- 기도 카드는 두 그림 사이 흰 바탕에 차례로 놓고, 카드마다 ④ 식물을 붙여요. 흰 바탕 위라 카드가 묻히지 않게, 바탕과 카드 색은 시안에서 맞춰요.
-- 기도 카드는 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 고정해요. 응답 소식 글은 누르면 열리는 시트에서 보여요.
+## 그림을 받은 뒤에 (제가 한 일, 2026-12-16)
+
+- PC는 ①과 구간 1의 겹친 부분을 찾아 맞추고 섞어서 첫 그림 한 장으로 이었어요(② '지금까지 나온 그림'). 겹친 곳은 앞 그림 원본을 그대로 쓰고, 새로 그린 곳으로 넘어가는 자리에서만 섞었어요. 늘린 그림의 겹친 부분은 한 번 더 그려진 거라 원본보다 조금 흐려요. 휴대폰은 ②-0 한 장이 첫 그림이 돼요.
+- 첫 그림 아래쪽과 ③ 위아래 구름은 페이지 바탕색으로 부드럽게 풀어서, 사이 바탕과 이음매가 보이지 않게 해요. 시안에서는 첫 그림 아래 1/3쯤부터 풀어요.
+- ④ 여섯 단계, ⑤ 물뿌리개, ⑥ 왼쪽 꽃 덤불은 흰 바탕을 지웠어요. 꽃잎과 잎 가장자리에 흰 테가 남지 않게 했고, 어두운 바탕과 정원 그림 위에 얹어 확인했어요.
+- 기도 카드는 두 그림 사이 바탕에 차례로 놓고, 카드마다 ④ 식물을 붙여요. 바탕과 카드 색은 두 가지를 시안에 넣었어요. 구름 빛 바탕(`#EDF1F5`)에 흰 카드, 또는 흰 바탕에 옅은 카드(`#F2F5F8`)예요.
+- 기도 카드는 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 맞춰요. 응답 소식 글은 누르면 열리는 시트에서 보여요.
 - 기도가 많아도 그림은 그대로예요. 카드만 늘고, 쉼터는 늘 맨 끝이에요.
-- 휴대폰 시안을 지금 화면과 나란히 보여 드린 뒤, PC를 만들어요.
+- 시안은 `prototypes/prayer-garden-art/index.html`이에요. 지금 화면과 휴대폰 시안을 나란히 놓고, 아래에 PC 시안을 놓았어요. 휴대폰 ②-0과 ③이 오기 전까지는 PC 그림을 키워 가운데만 보여 줘요.
+
+웹에 쓰는 그림 (`src/assets/prayer/`, 이름 앞은 모두 `shintanjin-baptist-church-prayer-garden-`)
+
+| 파일 | 그림 | 크기 |
+|---|---|---|
+| `gate-path.webp` | ① + 구간 1 (PC 첫 그림) | 1920×2174, 320KB |
+| `rest-stream.webp` | ③ PC 쉼터 | 1920×1446, 134KB |
+| `plant-0-seed` ~ `plant-5-bloom.webp` | ④ 여섯 단계 (씨앗, 새싹, 잎 네 장, 무성한 잎, 꽃봉오리, 꽃) | 각 324×486, 11~26KB |
+| `watering-can.webp` | ⑤ 물뿌리개 | 674×492, 35KB |
+| `tulips-pink.webp` | ⑥ 왼쪽 꽃 덤불 | 800×1240, 164KB |
+
+원본 PNG와 원본 크기로 이은 첫 그림은 `originals/src/assets/prayer/`에 있어요(깃에 올리지 않음).

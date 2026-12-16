@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ko" data-bg="mist" data-tulips="on">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>기도 정원 · 그림 시안 화면</title>
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+
+<header class="header" id="header">
+  <img class="logo" src="../../src/assets/shintanjin-baptist-church-logo.svg" alt="신탄진침례교회">
+  <button class="menu" type="button" aria-label="메뉴">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</header>
+
+<main>
+  <!-- ① 첫 그림: 첫 화면 + 구간 1 (아래는 구름 빛 바탕으로 풀림) -->
+  <section class="gate" id="gate">
+    <div class="gateText wrap">
+      <h1 class="gateTitle">함께 물 주는<br>기도 정원</h1>
+      <p class="gateLead">기도 제목 하나하나가 작은 씨앗이에요. 기도할 때마다 물을 주고, 자라게 하시는 하나님을 함께 기다려요.</p>
+      <div class="gateActions" id="gateActions">
+        <button type="button" class="btn btnPrimary">기도 부탁하기</button>
+        <button type="button" class="btn btnSecondary">내 기도</button>
+      </div>
+    </div>
+    <div class="gateArtWrap">
+      <div class="gateArt">
+        <img class="gateImg" id="gateImg" src="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-gate-path.webp" width="1920" height="2174" alt="" fetchpriority="high">
+      </div>
+      <div class="tulip tulipL" aria-hidden="true"><img src="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-tulips-pink.webp" width="800" height="1240" alt=""></div>
+      <div class="tulip tulipR" aria-hidden="true"><img src="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-tulips-pink.webp" width="800" height="1240" alt=""></div>
+    </div>
+  </section>
+
+  <!-- ② 기도 카드 -->
+  <section class="field" aria-labelledby="garden-title">
+    <div class="wrap">
+      <div class="fieldInner">
+        <div class="today">
+          <img class="can" src="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-watering-can.webp" width="674" height="492" alt="">
+          <p class="todayLabel">오늘 물 준 화분</p>
+          <span class="slots" id="slots" aria-hidden="true"></span>
+          <span class="sr" id="slotsText">0개</span>
+        </div>
+        <p class="todayMsg" id="todayMsg" role="status"></p>
+        <h2 id="garden-title" class="sr">기도 제목</h2>
+        <p class="hint">물을 적게 받은 화분부터 놓았어요.</p>
+        <ul class="cards" id="openList"></ul>
+        <div class="more" id="more"></div>
+        <h3 class="answeredTitle">응답의 꽃</h3>
+        <ul class="cards" id="answeredList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- ③ 길 끝 쉼터 -->
+  <section class="rest" id="rest">
+    <div class="restArt" aria-hidden="true">
+      <img class="restImg" src="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-rest-stream.webp" width="1920" height="1446" alt="" loading="lazy">
+    </div>
+    <div class="restText wrap" id="restText">
+      <div class="restInner">
+        <div class="tuesday">
+          <svg viewBox="0 0 28 28" fill="none" stroke="#3B5462" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="9" r="3.6"/><circle cx="19.5" cy="10.5" r="3"/><path d="M3.5 22c.8-3.8 3.4-5.8 6.5-5.8s5.7 2 6.5 5.8M15.5 17.2c1-.9 2.4-1.4 4-1.4 2.7 0 4.7 1.7 5.3 4.8"/></svg>
+          <p>매주 화요일 오전 10시 30분, 소예배실에서 중보기도팀이 이 기도 제목들을 들고 함께 기도해요.</p>
+        </div>
+        <blockquote class="verse">
+          <p>나는 심었고 아볼로는 물을 주었으되 오직 하나님은 자라나게 하셨나니</p>
+          <cite>고린도전서 3:6</cite>
+        </blockquote>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">신탄진침례교회 (사이트 아래쪽 안내 자리)</footer>
+
+<div class="dock" id="dock">
+  <button type="button" class="btn btnSecondary">내 기도</button>
+  <button type="button" class="btn btnPrimary">기도 부탁하기</button>
+</div>
+
+<div class="backdrop" id="backdrop" hidden></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
+  <button type="button" class="close" id="close" aria-label="닫기">
+    <svg viewBox="0 0 20 20" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
+  </button>
+  <div class="sheetPlant" aria-hidden="true">
+    <img class="sheetImg" id="sheetImg" alt="">
+    <img class="sheetImg next" id="sheetNext" alt="">
+  </div>
+  <h2 class="sheetTitle" id="sheetTitle"></h2>
+  <p class="sheetMeta" id="sheetMeta"></p>
+  <p class="sheetText" id="sheetText"></p>
+  <p class="sheetNote" id="sheetNote" hidden></p>
+  <button type="button" class="btn btnPrimary water" id="water">물 주며 기도했어요</button>
+</div>
+
+<script src="./page.js"></script>
+</body>
+</html>
