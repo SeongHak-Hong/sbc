@@ -37,9 +37,6 @@
   --card-press: #F4F6F8;
   --slot: #FFFFFF;
 
-  /* 기도 카드의 식물 칸 (식물 그림은 2:3) */
-  --plant-w: 80px;
-  --plant-h: 120px;
 }
 
 :root[data-bg="white"] {
@@ -67,9 +64,6 @@
   }
 }
 
-@media (min-width: 1080px) {
-  :root { --plant-w: 104px; --plant-h: 156px; }
-}
 
 * { box-sizing: border-box; }
 
@@ -263,7 +257,7 @@ button {
   .tulipR { right: -9%; }
 }
 
-/* ---------- ② 기도 카드: 구름 빛 바탕 위 ---------- */
+/* ---------- ② 기도 카드: 그림 사이 바탕 위 (정원 바닥 그림 ⑦이 오면 바꿔요) ---------- */
 .field {
   position: relative;
   z-index: 2;
@@ -315,8 +309,13 @@ button {
   color: var(--meta);
 }
 
+/* 진주빛 아치 틀 카드 (2026-12-16): 아치 안에서 식물이 자라고, 아래 매끈한 칸에 기도 제목.
+   틀 그림 ⑧이 오기 전에는 흰 아치 모양으로 자리만 잡아 둬요. 틀 비율 = --frame-w / --frame-h */
 .cards {
+  --frame-w: 3;
+  --frame-h: 5;
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr)); /* 휴대폰 두 줄 */
   gap: 12px;
   margin: 0;
   padding: 0;
@@ -333,17 +332,17 @@ button {
 .item.in { opacity: 1; transform: none; }
 
 .card {
-  display: grid;
-  grid-template-columns: var(--plant-w) minmax(0, 1fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 14px;
   width: 100%;
-  min-height: calc(var(--plant-h) + 24px);
-  padding: 12px 20px 12px 12px;
+  aspect-ratio: var(--frame-w) / var(--frame-h);
+  padding: 13% 7% 9%; /* 폭 기준: 아치 꼭대기 · 양옆 · 바닥 */
   border: 0;
-  border-radius: 24px;
+  /* 위는 반원 아치: 세로 반지름 = 폭의 절반 ÷ 높이 */
+  border-radius: 50% 50% 20px 20px / calc(50% * var(--frame-w) / var(--frame-h)) calc(50% * var(--frame-w) / var(--frame-h)) 20px 20px;
   background-color: var(--card);
-  text-align: left;
+  text-align: center;
   cursor: pointer;
   transition: transform 0.2s ease, background-color 0.4s ease;
 }
@@ -355,15 +354,28 @@ button {
   .card:active { transform: scale(0.98); }
 }
 
-.plantBox { width: var(--plant-w); height: var(--plant-h); }
+.card:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 3px; }
+
+.plantBox { flex: none; width: 52%; aspect-ratio: 2 / 3; }
 .plant { width: 100%; height: 100%; object-fit: contain; object-position: center bottom; }
+
+.cardText {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center; /* 제목이 짧아도 아래 칸 가운데에 */
+  align-items: center;
+  width: 100%;
+  min-height: 0;
+  padding-top: 4px;
+}
 
 .cardTitle {
   display: -webkit-box;
   overflow: hidden;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
-  font-size: var(--t-sub);
+  font-size: var(--t-row);
   font-weight: 500;
   line-height: 1.4;
   color: var(--ink);
@@ -371,39 +383,29 @@ button {
 
 .cardMeta {
   display: block;
-  margin-top: 6px;
+  max-width: 100%;
+  margin-top: 4px;
+  overflow: hidden;
   font-size: var(--t-body);
   line-height: 1.5;
   color: var(--meta);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 .more { display: flex; justify-content: center; margin-top: 28px; }
 
-.answeredTitle {
-  margin: 64px 0 20px;
-  font-size: var(--t-sub);
-  font-weight: 500;
-  line-height: 1.4;
-}
-
-/* 태블릿: 두 줄 */
+/* 태블릿: 세 줄 */
 @media (min-width: 768px) {
-  .cards { grid-template-columns: 1fr 1fr; gap: 16px; }
-  .cardTitle { font-size: var(--t-row); }
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 }
 
-/* PC: 가운데 길을 두고 양쪽에 번갈아 놓아요. 식물은 길 쪽에 서요 */
+/* PC: 네 줄 */
 @media (min-width: 1080px) {
   .field { margin-top: -9rem; }
-  .fieldInner { max-width: 920px; margin: 0 auto; }
+  .fieldInner { max-width: 1000px; margin: 0 auto; }
   .today, .hint { justify-content: center; text-align: center; }
-  .cards { column-gap: 112px; row-gap: 24px; padding-bottom: 96px; }
-  .cards > .item:nth-child(even) { translate: 0 50%; }
-  .cards > .item:nth-child(odd) .card { grid-template-columns: minmax(0, 1fr) var(--plant-w); padding: 14px 14px 14px 28px; }
-  .cards > .item:nth-child(odd) .plantBox { order: 2; }
-  .cards > .item:nth-child(even) .card { padding: 14px 28px 14px 14px; }
-  .card { border-radius: 28px; gap: 20px; }
-  .answeredTitle { margin-top: 40px; text-align: center; }
+  .cards { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px 20px; padding-bottom: 48px; }
 }
 
 /* ---------- ③ 길 끝 쉼터 ---------- */

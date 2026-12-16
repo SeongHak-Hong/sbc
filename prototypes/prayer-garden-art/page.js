@@ -12,7 +12,10 @@
   const plantSrc = (stage) => `${ART}plant-${STAGE_FILES[stage]}.webp`;
   // src/lib/prayers.js 의 stageOf 와 같은 기준: 0 씨앗 · 1 새싹(1~2) · 2 잎(3~5) · 3 무성(6~11) · 4 꽃봉오리(12~) · 5 꽃(응답)
   const stageOf = (p) => (p.answered ? 5 : p.count >= 12 ? 4 : p.count >= 6 ? 3 : p.count >= 3 ? 2 : p.count >= 1 ? 1 : 0);
-  const metaOf = (p) => (p.answered ? '응답됐어요 · 함께 기뻐해요' : `${p.mine ? '내 기도' : p.name || '익명'} · 물 ${p.count}번`);
+  const whoOf = (p) => (p.mine ? '내 기도' : p.name || '익명');
+  // 카드는 폭이 좁아서 한 줄로 짧게, 시트에서는 누가 부탁했는지도
+  const metaOf = (p) => (p.answered ? '응답됐어요' : `${whoOf(p)} · 물 ${p.count}번`);
+  const sheetMetaOf = (p) => (p.answered ? `${whoOf(p)} · 응답됐어요` : metaOf(p));
 
   // 물을 적게 받은 기도부터 (지금 페이지와 같은 순서)
   const OPEN = [
@@ -35,8 +38,13 @@
     { id: 'x', answered: true, title: '아버지가 무사히 퇴원하시도록', text: '아버지가 폐렴으로 입원하셨어요. 숨쉬기 편해지고 무사히 퇴원하시도록 기도해 주세요.', name: '박 권사', count: 21, note: '아버지가 어제 퇴원하셨어요. 함께 기도해 주셔서 정말 고마워요.' },
     { id: 'y', answered: true, title: '딸이 일할 곳을 찾도록', text: '졸업한 딸이 반년째 일자리를 찾고 있어요. 지치지 않고 맞는 곳을 만나도록 기도해 주세요.', count: 32, note: '딸이 12월부터 새 직장에 출근해요. 함께 기도해 주셔서 고마워요.' },
   ];
+  // 물을 적게 받은 기도부터 놓고, 응답의 꽃(최근 것부터)은 따로 빼지 않고 네 개마다 하나씩 사이에 놓아요
+  const GARDEN = [];
+  const blooms = [...ANSWERED];
+  OPEN.forEach((p, i) => { GARDEN.push(p); if ((i + 1) % 4 === 0 && blooms.length) GARDEN.push(blooms.shift()); });
+  GARDEN.push(...blooms);
   const FIRST = 10; // 처음에는 기도 10개만
-  const byId = new Map([...OPEN, ...ANSWERED].map((p) => [p.id, p]));
+  const byId = new Map(GARDEN.map((p) => [p.id, p]));
 
   /* ── 카드 ── */
   const cardHTML = (p, hidden) => `
@@ -47,12 +55,10 @@
       </button>
     </li>`;
   const openList = document.getElementById('openList');
-  const answeredList = document.getElementById('answeredList');
-  openList.innerHTML = OPEN.map((p, i) => cardHTML(p, i >= FIRST)).join('');
-  answeredList.innerHTML = ANSWERED.map((p) => cardHTML(p, false)).join('');
+  openList.innerHTML = GARDEN.map((p, i) => cardHTML(p, i >= FIRST)).join('');
 
   const more = document.getElementById('more');
-  const rest = OPEN.length - FIRST;
+  const rest = GARDEN.length - FIRST;
   if (rest > 0) {
     more.innerHTML = `<button type="button" class="btn btnSecondary">기도 ${rest}개 더 보기</button>`;
     more.firstElementChild.addEventListener('click', () => {
@@ -92,12 +98,18 @@
   const backdrop = document.getElementById('backdrop');
   const closeBtn = document.getElementById('close');
   const waterBtn = document.getElementById('water');
+  const joyBtn = document.getElementById('joy');
+  const joyed = new Set();
   const img = document.getElementById('sheetImg');
   const next = document.getElementById('sheetNext');
   let current = null;
   let opener = null;
 
   const setWaterButton = () => {
+    // 응답된 기도는 물 대신 '함께 기뻐해요' (실제로 세려면 서버에 물 준 횟수 같은 칸이 하나 더 필요해요)
+    joyBtn.hidden = !current.answered;
+    joyBtn.disabled = joyed.has(current.id);
+    joyBtn.textContent = joyed.has(current.id) ? '함께 기뻐했어요' : '함께 기뻐해요';
     waterBtn.hidden = current.answered;
     const done = watered.has(current.id);
     waterBtn.disabled = done;
@@ -110,7 +122,7 @@
     img.src = plantSrc(stageOf(p));
     next.classList.remove('show');
     document.getElementById('sheetTitle').textContent = p.title;
-    document.getElementById('sheetMeta').textContent = metaOf(p);
+    document.getElementById('sheetMeta').textContent = sheetMetaOf(p);
     document.getElementById('sheetText').textContent = p.text;
     const note = document.getElementById('sheetNote');
     note.hidden = !p.note;
@@ -141,11 +153,17 @@
     if (sheet.hidden) return;
     if (e.key === 'Escape') closeSheet();
     if (e.key === 'Tab') { // 시트 안에서만 돌기
-      const items = [closeBtn, waterBtn].filter((el) => !el.hidden && !el.disabled);
+      const items = [closeBtn, waterBtn, joyBtn].filter((el) => !el.hidden && !el.disabled);
       const i = items.indexOf(document.activeElement);
       e.preventDefault();
       items[(i + (e.shiftKey ? -1 : 1) + items.length) % items.length].focus();
     }
+  });
+
+  joyBtn.addEventListener('click', () => {
+    if (!current || !current.answered) return;
+    joyed.add(current.id);
+    setWaterButton();
   });
 
   // 물 주기: 한 단계 넘어가면 식물이 바닥에서부터 살짝 자라며 바뀐다
@@ -157,7 +175,7 @@
     const after = stageOf(current);
     renderToday();
     setWaterButton();
-    document.getElementById('sheetMeta').textContent = metaOf(current);
+    document.getElementById('sheetMeta').textContent = sheetMetaOf(current);
     const card = document.querySelector(`.card[data-id="${current.id}"]`);
     card.setAttribute('aria-label', `${current.title}. ${metaOf(current)}`);
     card.querySelector('.cardMeta').textContent = metaOf(current);

@@ -4,29 +4,41 @@
 
 ## 그림이 이어지는 방법
 
-새가족 페이지처럼 장면 몇 장을 위에서 아래로 쌓아요. 새가족 페이지도 한 장을 늘린 게 아니라, 보는 자리가 다른 세 장면을 쌓았어요. 이음매가 하늘색끼리, 초록끼리 빈 바탕에서 만나서 한 장처럼 보여요. 기도 정원에서는 흰 구름이 그 빈 바탕이에요(2026-12-16).
+새가족 페이지처럼 장면 몇 장을 위에서 아래로 쌓아요. 새가족 페이지도 한 장을 늘린 게 아니라, 보는 자리가 다른 세 장면을 쌓았어요. 이음매가 하늘색끼리, 초록끼리 빈 바탕에서 만나서 한 장처럼 보여요. 기도 정원에서는 정원 바닥(⑦)과 흰 구름이 그 빈 바탕이에요(2026-12-16).
 
-- **첫 그림**: ① 첫 화면을 미드저니 Reframe(예전 에디터)으로 아래로 한 번만 늘려요. PC는 S자로 휘는 구간 1, 휴대폰은 세로 틀(②-0)이에요. 맨 아래는 제가 페이지 바탕색으로 풀어서, 길이 흰 안개 속으로 들어가듯 끝나요.
-- **가운데**: 구름 빛 흰 바탕 위에 기도 카드가 차례로 놓여요. 카드마다 ④ 자라는 식물이 붙어서 정원에 심은 기도처럼 보여요. 굽이마다 기도를 하나씩 놓던 배치 대신이에요. 글자가 그림 위에 얹히지 않아 읽기 편하고, 기도가 늘어도 그림을 더 뽑지 않아요.
+- **첫 그림**: ① 첫 화면을 미드저니 Reframe(예전 에디터)으로 위로 한 번, 아래로 한 번 늘려요. 위로 늘린 하늘에는 빛줄기가 쏟아지고, 그 하늘에 제목이 놓여요(①-위). 아래로는 PC가 S자로 휘는 구간 1, 휴대폰이 세로 틀(②-0)이에요. 맨 아래는 제가 정원 바닥(⑦)으로 부드럽게 풀어요.
+- **가운데**: 정원 바닥(⑦) 위에 진주빛 아치 틀(⑧) 카드가 고르게 놓여요. 휴대폰은 두 줄, 태블릿은 세 줄, PC는 네 줄이에요. 아치 안에서 ④ 식물이 자라고, 아래 매끈한 칸에 기도 제목이 놓여요. 글자가 그림 위에 얹히지 않아 읽기 편하고, 기도가 늘어도 그림을 더 뽑지 않아요.
 - **맨 아래**: ③ 길 끝 쉼터는 따로 새로 뽑아요. 위쪽 구름 속에서 길이 다시 나와 쉼터에 닿아요. 안개로 들어간 길이 구름에서 나오니 한 길로 읽혀요.
-- 처음에는 기도 10~12개만 보여요. 더 있으면 '더 보기'를 누를 때 그 자리에 카드가 더 붙어요.
+- 처음에는 기도 10개만 보여요. 더 있으면 '더 보기'를 누를 때 그 자리에 카드가 더 붙어요.
+- **응답의 꽃**: 따로 모으지 않고 정원 안에 섞여요. 물을 적게 받은 기도부터 놓고, 꽃이 핀 응답은 네 개마다 하나씩 사이에 놓아요. 응답된 기도의 시트에는 '물 주며 기도했어요' 대신 '함께 기뻐해요' 단추가 있어요(2026-12-16).
+- **움직임**: 물을 주면 ⑤ 물뿌리개가 물을 붓고, ④ 식물이 다음 단계로 자라요. 둘 다 미드저니 영상이에요. 움직임 줄이기를 켠 분에게는 바뀐 그림만 보여요.
+- **바꾼 까닭 (2026-12-16, 사용자 의견)**: 첫 화면 위를 코드로 흰빛을 덮었더니 그림이 끊겨 보였어요. 빈 자리가 필요하면 미드저니로 그림을 늘려요. 카드를 길 양쪽에 번갈아 놓던 지그재그는 굽은 길 그림을 따라가려던 배치예요. 그 그림을 쓰지 않으니 고르게 놓아요. 구름 빛 단색 바탕도 그림이 끊겨 보여서 정원 바닥 그림으로 바꿔요.
 
 ## 그림 목록
 
 | 그림 | 비율 | 장 수 | 쓰는 곳 | 비워 둘 곳 |
 |---|---|---|---|---|
-| ① 첫 화면 | PC `16:9` (나왔어요) | 1장 | 맨 위 | 위쪽 35% (제목) |
-| ② 첫 그림 아래쪽 | 휴대폰 `3:5` / PC `4:3` | 휴대폰 1장, PC 1장 (PC 구간 1 나왔어요, ①과 이어 붙였어요) | 첫 화면 아래로 이어 붙임 | 맨 아래는 흰빛으로 풀어요 (기도 카드가 시작되는 곳) |
+| ① 첫 화면 | PC `16:9` (나왔어요), 위로 늘려 `4:3` | 1장 + 하늘 늘리기 1장 | 맨 위 | 위로 늘린 하늘 (제목) |
+| ② 첫 그림 아래쪽 | 휴대폰 `3:5` / PC `4:3` | 휴대폰 1장, PC 1장 (PC 구간 1 나왔어요, ①과 이어 붙였어요) | 첫 화면 아래로 이어 붙임 | 맨 아래는 정원 바닥으로 풀어요 (기도 카드가 시작되는 곳) |
 | ③ 길 끝 쉼터 | 휴대폰 `1:2`, PC `4:3` | 각 1장 (PC 나왔어요) | 맨 아래 (따로 뽑음) | 위쪽 10%, 아래쪽 45% 구름 (화요 기도회·말씀) |
-| ④ 자라는 식물 | `3:1`, `3:2` | 2장 (여섯 단계 나왔어요) | 기도 카드 옆 | 흰 바탕 (오려 냄) |
-| ⑤ 물뿌리개 | `2:3` | 1장 (나왔어요) | '오늘 물 준 화분' 옆 | 흰 바탕 (오려 냄) |
+| ④ 자라는 식물 | `3:1`, `3:2`, 영상 `2:3` | 2장 (여섯 단계 나왔어요) + 자라는 영상 5개 | 아치 카드 안, 시트 | 흰 바탕 (오려 냄) |
+| ⑤ 물뿌리개 | `2:3` | 1장 (나왔어요) + 물 주는 영상 1개 | '오늘 물 준 화분' 옆, 시트 | 흰 바탕 (오려 냄) |
 | ⑥ 앞쪽 꽃 덤불 (고르면) | `2:3` | 2장 (왼쪽 나왔어요) | 첫 화면 양옆 아래, 내릴 때 움직임 | 흰 바탕 (오려 냄) |
+| ⑦ 정원 바닥 | `1:1` | 1장 | 첫 그림과 쉼터 사이, 카드 뒤에 이어 깔기 | 전체가 옅고 고르게 (카드가 놓임) |
+| ⑧ 진주빛 아치 틀 | `3:5` | 1장 | 기도 카드 하나하나 | 안쪽 매끈한 칸 (식물과 기도 제목) |
 
 ## 뽑기 전에
 
 - **그림체**: ②③ 모두 ① 첫 화면 그림을 스타일 참조(`--sref`)로 써요. 주소가 프롬프트 끝에 있으니 스타일 참조 칸은 비워 둬요. 늘리는 그림(②)은 V8.2 편집 모델이 그려서, 첫 화면이 결을 잡아 주지 않으면 조금씩 뭉개져요. 따로 뽑는 ③은 ①을 뽑은 프롬프트의 색·화풍 문장을 그대로 써요. ①을 뽑을 때 스타일 참조 칸에 들어간 그림은 다른 분의 작품이라 다시 쓰지 않아요(아래 ①의 '나온 그림'). 보내 주신 정원 그림도 다른 작가의 작품이라 참조로 넣지 않아요.
 - **색**: 정원 전체가 흰빛이에요(2026-12-15). ②③은 ①의 색을 그대로 이어 받고, ⑥도 같은 흰빛이에요. 풀밭은 연초록으로 남겨요. ④ 자라는 식물은 일부러 색을 남겨요. 흰 정원에서 기도의 꽃만 색이 있어서 눈에 잘 띄어요.
-- **순서**: 남은 그림은 휴대폰 ②-0과 ③ 두 장이에요(2026-12-16). 교회 분들 대부분이 휴대폰으로 봐서 이 두 장이 먼저예요. 그다음은 고르실 것들이에요. ⑥ 오른쪽 꽃 덤불을 다시 뽑을지, 응답의 꽃을 세 가지 색으로 할지요.
+- **순서 (2026-12-16)**: 화면이 가장 많이 바뀌는 것부터 뽑아요.
+  1. ⑧ 진주빛 아치 틀
+  2. ⑦ 정원 바닥
+  3. ①-위 하늘(PC)과 ②-0 휴대폰 첫 화면
+  4. ③ 휴대폰 쉼터
+  5. ④ 자라는 영상 다섯 개, ⑤ 물 주는 영상 하나
+
+  고르실 것: ⑥ 오른쪽 꽃 덤불을 다시 뽑을지, 응답의 꽃을 세 가지 색으로 할지.
 - **크기**: 고른 그림은 업스케일해서 받아요. PC `4:3` 구간은 늘린 그림이 가로 2,528px이고, 업스케일하면 5,056px이라 넉넉해요.
 - **고칠 때**: 길이 끊기거나 길 위에 풀밭이 끼어들면 Select로 그 부분만 골라 다시 그려요.
 - **받은 그림**: 원본 PNG를 그대로 `src/assets/prayer/`에 넣어 주세요. 제가 `originals/src/assets/prayer/`로 옮기고, 이름 앞에 단계 번호, 뒤에 작업 번호를 붙여요(예: `3-pc-d49c5912.png`). `originals/`는 깃에 올라가지 않는 보관 폴더라 원본은 이 컴퓨터에만 있어요. PNG 안에 프롬프트가 남아 있어서 다시 뽑을 때 써요. WebP로 바꾸는 건 제가 해요(2026-12-16).
@@ -60,9 +72,27 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, tall vertical composition. A holy and mysterious garden of heaven resting above a soft sea of white clouds, seen from a gently raised viewpoint, looking down a garden path: a pearly-white stone path begins at the center of the bottom edge and winds softly up through the garden to a small rounded pearly-white archway covered in white climbing roses, standing open just below the middle of the frame at the far edge of the garden. Through the open archway there is no more land, only a soft sea of rounded white clouds. Far away across the clouds, a pearly-white heavenly city is glimpsed in pieces: tall slender towers, rounded arches and great arched gateways with pale gold trim, half hidden by drifting clouds. A few small floating grassy islands with round white blossoming trees drift low among the clouds, with thin flat ribbons of water falling from their edges into the clouds below. Both sides of the path are lined with soft drifts of small flowers in white, ivory, blush pink and pale butter yellow, with low rounded pale sage hedges behind them, and two soft rounded trees with white blossoms frame the left and right edges. The far edges of the lawn melt into soft clouds on both sides. Two small white doves flutter beside the top of the archway. Soft misty white light with gentle dappled leaf shadows on the path, and a few faint pale beams slanting down from high above onto the distant city, with no light source visible, holy, peaceful and quietly mysterious mood. The upper 40% of the frame is a smooth, uncluttered misty white and pale sky-blue sky, empty negative space for text overlay --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, greek temple, dome, minaret, pagoda, castle --ar 3:5 --sw 35 --stylize 130
 ```
 
-## ② 첫 그림 아래쪽 (한 번만 늘리고 흰빛으로 끝내기)
+### ①-위 하늘 늘리기 (2026-12-16)
 
-첫 화면은 Reframe으로 한 번만 아래로 늘려요. 늘린 그림의 맨 아래는 제가 페이지 바탕색으로 풀어서, 길이 흰 안개 속으로 사라지며 첫 그림이 끝나요. 그 아래 흰 바탕에 기도 카드가 놓이고, 맨 아래 ③ 쉼터에서 길이 구름 밖으로 다시 나와요(2026-12-16).
+첫 화면 위쪽을 코드로 흰빛을 덮었더니 그림이 끊겨 보였어요. 그래서 미드저니로 위쪽을 하늘로 늘려요. 하늘에는 따사로운 은혜처럼 빛줄기가 쏟아지고, 제목은 그 하늘 위에 놓여요. 빛이 나오는 곳(해, 빛나는 원)은 보이지 않게 해요. 빛줄기는 해가 아니라서 괜찮아요.
+
+1. ① 첫 화면(`b1987db0`)을 에디터에서 열고 **Reframe**으로 틀을 `4:3`으로 바꿔요.
+2. 그림 폭은 틀 폭에 맞춘 그대로 두고, 그림을 틀 **맨 아래**에 붙여요. 위쪽 1/4이 새 하늘이 돼요.
+3. 아래 프롬프트를 넣어요. 비율은 틀이 정하니 `--ar`는 넣지 않아요.
+4. 빛줄기가 하늘을 가로질러 쏟아지되, 제목이 놓일 위쪽 가운데는 잔잔한 그림을 골라요. 해나 빛나는 원이 생겼으면 다시 돌려요.
+5. 업스케일해서 받아요. ①과 구간 1에 이어 붙이는 건 제가 해요.
+
+- 하늘은 그릴 것이 적어서, 편집 모델이 그려도 뭉개질 걱정이 거의 없어요.
+- 빛줄기가 너무 세거나 많으면 `many soft`를 `a few soft`로 바꿔요. 너무 약하면 `soft`를 빼요.
+- 휴대폰은 ②-0에서 같은 하늘과 빛줄기를 함께 그려요.
+
+```
+Extend this image upward in exactly the same art style, keeping the whole garden, the archway, the sea of clouds and the distant city as they are. Above them, continue the same misty white and pale sky-blue sky, high and open, with many soft pale golden beams of light streaming down from far above the top edge, slanting gently across the sky and falling toward the garden and the distant city, warm, gracious and holy, with no light source visible. Behind the beams the upper sky stays smooth and calm, empty space for a title --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, greek temple, dome, minaret, pagoda, castle --sref https://s.mj.run/a9CdS7LGOmw --sw 100 --raw
+```
+
+## ② 첫 그림 아래쪽 (한 번만 늘리고 정원 바닥으로 풀기)
+
+첫 화면은 Reframe으로 한 번만 아래로 늘려요. 늘린 그림의 맨 아래는 제가 정원 바닥(⑦)으로 풀어서, 길이 안개 속으로 사라지듯 첫 그림이 끝나요. 그 아래 정원 바닥에 기도 카드가 놓이고, 맨 아래 ③ 쉼터에서 길이 구름 밖으로 다시 나와요(2026-12-16).
 
 ### 늘리는 법
 
@@ -82,8 +112,8 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 
 | 단계 | 앞 그림 | 틀 | 놓이는 것 |
 |---|---|---|---|
-| ②-0 휴대폰 첫 화면 | ① | `3:5` | 제목, '기도 부탁하기'·'내 기도' 단추. 아래를 흰빛으로 푼 자리에서 기도 카드가 시작돼요 |
-| ②-1 PC 구간 1 (나왔어요) | ① | `4:3` | 아래를 흰빛으로 푼 자리에서 기도 카드가 시작돼요 |
+| ②-0 휴대폰 첫 화면 | ① | `3:5` | 제목, '기도 부탁하기'·'내 기도' 단추. 아래를 정원 바닥으로 푼 자리에서 기도 카드가 시작돼요 |
+| ②-1 PC 구간 1 (나왔어요) | ① | `4:3` | 아래를 정원 바닥으로 푼 자리에서 기도 카드가 시작돼요 |
 
 **지금까지 나온 그림**
 - PC 첫 화면은 `b1987db0`(그리드 `f578b723`의 4번째), 구간 1은 `1c3e3e93`(업스케일한 것)을 써요.
@@ -92,10 +122,10 @@ pearl white, warm ivory, misty pale sky-blue, pale sage-green, soft blush-pink a
 
 ### ②-0 휴대폰 첫 화면 (①을 세로 틀로)
 
-이 단계만 그림을 키워요. 틀을 `3:5`로 바꾸고, 그림 폭을 틀 폭의 1.4배쯤으로 키워서 양옆을 조금 잘라요. 오른쪽 금빛 아치 문이 잘리지 않을 만큼이에요. 그림 위쪽 끝은 틀 높이의 1/4쯤 내려오게 둬요. 위로는 제목이 놓일 하늘이 새로 그려져요. 아래로는 다가오는 길이 새로 그려져요. 맨 아래는 제가 흰빛으로 풀어요.
+이 단계만 그림을 키워요. 틀을 `3:5`로 바꾸고, 그림 폭을 틀 폭의 1.4배쯤으로 키워서 양옆을 조금 잘라요. 오른쪽 금빛 아치 문이 잘리지 않을 만큼이에요. 그림 위쪽 끝은 틀 높이의 1/4쯤 내려오게 둬요. 위로는 제목이 놓일 하늘이 새로 그려지고, ①-위처럼 빛줄기가 쏟아져요(2026-12-16). 아래로는 다가오는 길이 새로 그려져요. 맨 아래는 제가 정원 바닥으로 풀어요.
 
 ```
-Reframe this image into a tall vertical frame in exactly the same art style, keeping the archway, the sea of clouds, the distant city and the garden as they are. Above them, continue the same smooth, uncluttered misty white and pale sky-blue sky, so that the upper 40% of the frame is empty sky for text, with a few faint pale beams slanting down from high above and no light source visible. Below them, the same pearly-white stone path comes on toward the viewer between the same soft drifts of small flowers and low rounded hedges, and reaches the center of the bottom edge --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, greek temple, dome, minaret, pagoda, castle --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
+Reframe this image into a tall vertical frame in exactly the same art style, keeping the archway, the sea of clouds, the distant city and the garden as they are. Above them, continue the same smooth, uncluttered misty white and pale sky-blue sky, so that the upper 40% of the frame is open sky for text, with many soft pale golden beams of light streaming down from far above the top edge, slanting gently through the sky toward the garden and the distant city, warm, gracious and holy, with no light source visible. Behind the beams the sky stays smooth and calm. Below them, the same pearly-white stone path comes on toward the viewer between the same soft drifts of small flowers and low rounded hedges, and reaches the center of the bottom edge --no sun, glowing circle, halo, sunburst, lens flare, text, people, outlines, photorealistic, 3d render, greek temple, dome, minaret, pagoda, castle --sref https://cdn.midjourney.com/f578b723-081c-4dde-a5ff-38e3075f34d5/0_3.png --sw 100 --raw
 ```
 
 ### ②-1 PC 구간 1 (나왔어요)
@@ -144,12 +174,58 @@ soft sage-green, warm cream, soft coral, soft pink and butter-yellow color palet
 
 꽃 모양이 여섯 단계의 마지막 꽃과 많이 다르면, 여섯 단계 그림에서 마지막 꽃만 Vary Region으로 칠해 색만 바꿔요.
 
+### 자라는 영상 (2026-12-16)
+
+물을 주어 한 단계 넘어갈 때, 시트 안에서 식물이 실제로 자라는 짧은 영상이에요. 단계마다 하나씩 다섯 개를 뽑아요(0→1, 1→2, 2→3, 3→4, 4→5). 마지막 4→5(꽃이 핌)는 응답됐다고 알릴 때 써요.
+
+- **시작 장면과 끝 장면**: 여섯 단계 그림을 흰 바탕 `2:3` 틀의 같은 자리에 놓아 `originals/src/assets/prayer/start-frames/`에 두었어요(`plant-0.png` ~ `plant-5.png`). 앞 단계 그림을 시작 장면(Starting Frame)으로 넣고, 다음 단계 그림 주소를 `--end` 뒤에 붙여요. 시작과 끝이 정해져 있어서 영상이 카드의 단계 그림과 어긋나지 않아요.
+- **카메라는 고정**: 화면이 흔들리거나, 확대되거나, 바탕이 움직이는 영상은 쓰기 어려워요.
+- **고를 때**: 흙더미가 제자리에 있고, 잎이 자연스럽게 펴지는 것. 흰 바탕에 그림자나 얼룩이 생기지 않은 것.
+- `--bs 2`를 붙이면 한 번에 두 개씩만 뽑아서 GPU 시간을 아껴요.
+- 받은 MP4는 `src/assets/prayer/`에 넣어 주세요. 제가 1~2초로 잘라 웹용으로 줄여요.
+
+0→1 (시작 `plant-0`, 끝 `plant-1`)
+```
+The tiny sprout slowly sheds its seed shell and grows a little taller, opening into a small sprout with round leaves. The soil mound stays exactly in place. Static locked-off camera with no camera movement and no zoom, the plain pure white background stays perfectly still and clean, no new objects --motion low --raw --end <plant-1 주소>
+```
+
+1→2 (시작 `plant-1`, 끝 `plant-2`)
+```
+The small sprout slowly grows taller, its round leaves growing longer and new leaves gently unfolding. The soil mound stays exactly in place. Static locked-off camera with no camera movement and no zoom, the plain pure white background stays perfectly still and clean, no new objects --motion low --raw --end <plant-2 주소>
+```
+
+2→3 (시작 `plant-2`, 끝 `plant-3`)
+```
+The young seedling slowly grows into a bushy leafy plant, new leaves gently unfolding one after another. The soil mound stays exactly in place. Static locked-off camera with no camera movement and no zoom, the plain pure white background stays perfectly still and clean, no new objects --motion low --raw --end <plant-3 주소>
+```
+
+3→4 (시작 `plant-3`, 끝 `plant-4`)
+```
+The leafy plant slowly grows taller and one closed coral flower bud gently rises on a new stem. The soil mound stays exactly in place. Static locked-off camera with no camera movement and no zoom, the plain pure white background stays perfectly still and clean, no new objects --motion low --raw --end <plant-4 주소>
+```
+
+4→5 (시작 `plant-4`, 끝 `plant-5`)
+```
+The closed coral flower bud slowly opens into one soft coral tulip-like flower in full bloom, its leaves gently spreading. The soil mound stays exactly in place. Static locked-off camera with no camera movement and no zoom, the plain pure white background stays perfectly still and clean, no new objects --motion low --raw --end <plant-5 주소>
+```
+
 ## ⑤ 물뿌리개
 
 **나온 그림 (2026-12-16)**: `6b216e43`을 써요. ④ 여섯 단계 그림을 스타일 참조로 넣고 `2:3`으로 뽑혔어요. 아래는 PNG에 남은 프롬프트 그대로예요. 바닥 그림자는 잘라 냈고, 손잡이 구멍은 비워서 뒤가 보여요.
 
 ```
 pale sky-blue, warm cream and soft sage-green color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One small simple rounded watering can in pale sky blue with a long thin spout, standing on its own, a few tiny water drops falling from the spout. Isolated sticker on a plain pure white background, centered with wide white space around it, no shadow --no sun, glowing circle, halo, text, letters, outlines, ground, grass, scenery --ar 2:3 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200 --v 9
+```
+
+### 물 주는 영상 (2026-12-16)
+
+미드저니에서 물뿌리개 그림(`6b216e43`)을 열고 **Animate → Manual**로 아래 프롬프트를 넣어요. `--loop`는 끝 장면을 시작 장면과 같게 맞춰요. 그래서 물을 붓고 다시 똑바로 서는 한 번의 움직임이 돼요. 시트에서 '물 주며 기도했어요'를 누르면 식물 곁에서 이 영상이 한 번 돌고, 이어서 식물이 자라요.
+
+- 기울이는 방향은 상관없어요. 식물 쪽으로 붓게 제가 좌우를 뒤집어 놓아요.
+- 물줄기가 화면 밖으로 길게 흐르거나, 바닥에 물웅덩이가 생긴 영상은 고르지 않아요.
+
+```
+The small watering can slowly tilts forward and pours a gentle stream of tiny water drops from its long spout, then slowly tilts back upright. Static locked-off camera with no camera movement and no zoom, the plain pure white background stays perfectly still and clean, no puddle, no new objects --motion low --raw --loop
 ```
 
 ## ⑥ 앞쪽 꽃 덤불 (움직임용, 고르면)
@@ -167,15 +243,41 @@ pale sage-green, pearl white, warm ivory and soft blush-pink color palette only.
 - 고를 때는 확대해서 잎과 꽃 위에 글씨 자국이 없는지 봐요.
 - 그동안 시안은 왼쪽 그림을 뒤집어 양쪽에 써요.
 
+## ⑦ 정원 바닥 (2026-12-16)
+
+첫 그림과 쉼터 사이, 기도 카드 뒤에 까는 정원 바닥이에요. 시안의 구름 빛 단색 바탕을 바꾸는 그림이에요. 위에서 내려다본 연한 잔디밭에 작은 꽃이 드문드문 흩어져 있어요. 카드와 글씨가 잘 보이게 아주 옅고 고르게 뽑아요. 한 장을 위아래, 양옆으로 이어 깔아요.
+
+- `--tile`은 이어 붙여도 이음매가 없게 그려 달라는 말이에요. 미드저니가 이 버전에서는 안 된다고 하면 빼고 뽑으세요. 이음매는 제가 맞춰요.
+- 꽃이 많거나 진하면 카드가 묻혀요. 그럴 땐 `sparsely`를 `very sparsely`로 바꿔요.
+- 길이나 돌, 큰 얼룩이 생긴 그림은 고르지 않아요. 이어 깔면 같은 무늬가 되풀이되어 눈에 띄어요.
+
+```
+pearl white, warm ivory, pale sage-green, soft blush-pink and pale butter-yellow color palette only, mostly very pale and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, no outlines. A soft garden lawn seen from directly above, filling the whole frame evenly from edge to edge: very pale sage-green grass with a soft painterly texture, with small clusters of tiny white, ivory, blush-pink and pale butter-yellow flowers and a few small round clover leaves scattered sparsely and evenly across it. One flat, even surface with no path, no stones, no objects, no horizon and no sky, low contrast, calm and quiet, like a soft background pattern --no sun, glowing circle, halo, text, letters, people, outlines, photorealistic, 3d render, path, stones, buildings, sky, horizon, shadows, vignette --ar 1:1 --tile --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
+```
+
+## ⑧ 진주빛 아치 틀 (2026-12-16)
+
+기도 카드 한 장의 틀이에요. 첫 화면의 장미 아치를 닮은 작은 진주빛 아치예요. 아치 안 위쪽에서 ④ 식물이 자라고, 아래 매끈한 칸에 기도 제목이 놓여요. 한 장을 모든 카드에 돌려 써요. 사용자가 화분 상자보다 이 틀을 골랐어요(2026-12-16).
+
+- **비율 `3:5`**: 시안에서 재 보니, 가장 긴 제목(24자)이 휴대폰 카드(폭 약 165px)에서 세 줄로 들어가요. PC 카드는 폭 약 235px이에요.
+- **장미는 아치 꼭대기에만**: 카드가 열 장 넘게 되풀이돼요. 장식이 많으면 어지럽고 제목 칸이 좁아져요.
+- **안쪽은 매끈하게**: 안쪽 칸에 무늬나 그림이 있으면 글씨가 읽히지 않아요. 창문처럼 하늘이나 풍경이 비치는 그림은 고르지 않아요.
+- 똑바로 앞에서 본, 좌우가 같은 그림을 골라요. 기울었거나 그림자가 있으면 다시 돌려요.
+- 받으면 제가 흰 바탕을 지우고 안쪽 칸 자리를 재서, 식물과 글씨를 그 안에 맞춰 놓아요.
+
+```
+pearl white, warm ivory, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One empty tall arched frame seen straight from the front, perfectly symmetrical, like a small pearly-white arched niche: a slender pearly-white frame with a rounded semicircular arch at the top and a flat base, thin pale gold trim along its inner edge, and a few small white climbing roses with soft sage leaves only around the top of the arch. Inside the frame is one smooth, plain, empty warm-ivory panel with nothing in it, filling most of the frame. Centered with wide white margin around it, isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, numbers, outlines, people, window, glass, sky, landscape, door, ground, grass, scenery --ar 3:5 --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
+```
+
 ## 그림을 받은 뒤에 (제가 한 일, 2026-12-16)
 
 - PC는 ①과 구간 1의 겹친 부분을 찾아 맞추고 섞어서 첫 그림 한 장으로 이었어요(② '지금까지 나온 그림'). 겹친 곳은 앞 그림 원본을 그대로 쓰고, 새로 그린 곳으로 넘어가는 자리에서만 섞었어요. 늘린 그림의 겹친 부분은 한 번 더 그려진 거라 원본보다 조금 흐려요. 휴대폰은 ②-0 한 장이 첫 그림이 돼요.
-- 첫 그림 아래쪽과 ③ 위아래 구름은 페이지 바탕색으로 부드럽게 풀어서, 사이 바탕과 이음매가 보이지 않게 해요. 시안에서는 첫 그림 아래 1/3쯤부터 풀어요.
+- 첫 그림 아래쪽과 ③ 위아래 구름은 사이 바탕으로 부드럽게 풀어서 이음매가 보이지 않게 해요. 시안에서는 첫 그림 아래 1/3쯤부터 풀어요. 지금 사이 바탕은 구름 빛 단색이고, ⑦ 정원 바닥이 오면 바꿔요.
 - ④ 여섯 단계, ⑤ 물뿌리개, ⑥ 왼쪽 꽃 덤불은 흰 바탕을 지웠어요. 꽃잎과 잎 가장자리에 흰 테가 남지 않게 했고, 어두운 바탕과 정원 그림 위에 얹어 확인했어요.
-- 기도 카드는 두 그림 사이 바탕에 차례로 놓고, 카드마다 ④ 식물을 붙여요. 바탕과 카드 색은 두 가지를 시안에 넣었어요. 구름 빛 바탕(`#EDF1F5`)에 흰 카드, 또는 흰 바탕에 옅은 카드(`#F2F5F8`)예요.
+- 기도 카드는 진주빛 아치 모양으로 고르게 놓았어요(휴대폰 두 줄, 태블릿 세 줄, PC 네 줄). ⑧ 틀 그림이 오기 전까지는 흰 아치 모양으로 자리만 잡아 두었어요. 처음에 넣은 지그재그 배치와 '응답의 꽃' 칸은 뺐어요(2026-12-16). 바탕과 카드 색을 바꿔 보는 단추(구름 빛 바탕 `#EDF1F5`에 흰 카드, 흰 바탕에 옅은 카드 `#F2F5F8`)는 ⑦ 정원 바닥이 올 때까지만 둬요.
 - 기도 카드는 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 맞춰요. 응답 소식 글은 누르면 열리는 시트에서 보여요.
 - 기도가 많아도 그림은 그대로예요. 카드만 늘고, 쉼터는 늘 맨 끝이에요.
-- 시안은 `prototypes/prayer-garden-art/index.html`이에요. 지금 화면과 휴대폰 시안을 나란히 놓고, 아래에 PC 시안을 놓았어요. 휴대폰 ②-0과 ③이 오기 전까지는 PC 그림을 키워 가운데만 보여 줘요.
+- 시안은 `prototypes/prayer-garden-art/index.html`이에요. 지금 화면과 휴대폰 시안을 나란히 놓고, 아래에 PC 시안을 놓았어요. 휴대폰 ②-0과 ③이 오기 전까지는 PC 그림을 키워 가운데만 보여 줘요. 첫 화면 위의 흰빛도 ①-위 하늘이 오면 없애요.
 
 웹에 쓰는 그림 (`src/assets/prayer/`, 이름 앞은 모두 `shintanjin-baptist-church-prayer-garden-`)
 
