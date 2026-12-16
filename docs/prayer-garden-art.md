@@ -7,12 +7,12 @@
 새가족 페이지처럼 장면 몇 장을 위에서 아래로 쌓아요. 새가족 페이지도 한 장을 늘린 게 아니라, 보는 자리가 다른 세 장면을 쌓았어요. 이음매가 하늘색끼리, 초록끼리 빈 바탕에서 만나서 한 장처럼 보여요. 기도 정원에서는 정원 바닥(⑦)과 흰 구름이 그 빈 바탕이에요(2026-12-16).
 
 - **첫 그림**: ① 첫 화면을 미드저니 Reframe(예전 에디터)으로 위로 한 번, 아래로 한 번 늘려요. 위로 늘린 하늘에는 빛줄기가 쏟아지고, 그 하늘에 제목이 놓여요(①-위). 아래로는 PC가 S자로 휘는 구간 1, 휴대폰이 세로 틀(②-0)이에요. 맨 아래는 제가 정원 바닥(⑦)으로 부드럽게 풀어요.
-- **가운데**: 정원 바닥(⑦) 위에 진주빛 아치 틀(⑧) 카드가 고르게 놓여요. 휴대폰은 두 줄, 태블릿은 세 줄, PC는 네 줄이에요. 아치 안에서 ④ 식물이 자라고, 아래 매끈한 칸에 기도 제목이 놓여요. 글자가 그림 위에 얹히지 않아 읽기 편하고, 기도가 늘어도 그림을 더 뽑지 않아요.
+- **가운데**: 정원 바닥(⑦) 위에 가로로 긴 화분 상자(⑧) 카드가 고르게 놓여요. 휴대폰은 한 줄에 하나, 태블릿은 둘, PC는 셋이에요. 상자 왼쪽 흙에서 ④ 식물이 위로 자라고, 상자 앞면 매끈한 칸에 기도 제목이 놓여요. 글자가 그림 위에 얹히지 않아 읽기 편하고, 기도가 늘어도 그림을 더 뽑지 않아요.
 - **맨 아래**: ③ 길 끝 쉼터는 따로 새로 뽑아요. 위쪽 구름 속에서 길이 다시 나와 쉼터에 닿아요. 안개로 들어간 길이 구름에서 나오니 한 길로 읽혀요.
 - 처음에는 기도 10개만 보여요. 더 있으면 '더 보기'를 누를 때 그 자리에 카드가 더 붙어요.
 - **응답의 꽃**: 따로 모으지 않고 정원 안에 섞여요. 물을 적게 받은 기도부터 놓고, 꽃이 핀 응답은 네 개마다 하나씩 사이에 놓아요. 응답된 기도의 시트에는 '물 주며 기도했어요' 대신 '함께 기뻐해요' 단추가 있어요(2026-12-16).
 - **움직임**: 물을 주면 ⑤ 물뿌리개가 물을 붓고, ④ 식물이 다음 단계로 자라요. 둘 다 미드저니 영상이에요. 움직임 줄이기를 켠 분에게는 바뀐 그림만 보여요.
-- **바꾼 까닭 (2026-12-16, 사용자 의견)**: 첫 화면 위를 코드로 흰빛을 덮었더니 그림이 끊겨 보였어요. 빈 자리가 필요하면 미드저니로 그림을 늘려요. 카드를 길 양쪽에 번갈아 놓던 지그재그는 굽은 길 그림을 따라가려던 배치예요. 그 그림을 쓰지 않으니 고르게 놓아요. 구름 빛 단색 바탕도 그림이 끊겨 보여서 정원 바닥 그림으로 바꿔요.
+- **바꾼 까닭 (2026-12-16, 사용자 의견)**: 첫 화면 위를 코드로 흰빛을 덮었더니 그림이 끊겨 보였어요. 빈 자리가 필요하면 미드저니로 그림을 늘려요. 카드를 길 양쪽에 번갈아 놓던 지그재그는 굽은 길 그림을 따라가려던 배치예요. 그 그림을 쓰지 않으니 고르게 놓아요. 구름 빛 단색 바탕도 그림이 끊겨 보여서 정원 바닥 그림으로 바꿔요. 카드 틀은 처음에 진주빛 아치(세로)를 골랐다가, 목록 카드는 가로로 길어야 해서 화분 상자로 바꿨어요(2026-12-17).
 
 ## 그림 목록
 
@@ -21,18 +21,18 @@
 | ① 첫 화면 | PC `16:9` (나왔어요), 위로 늘려 `4:3` | 1장 + 하늘 늘리기 1장 | 맨 위 | 위로 늘린 하늘 (제목) |
 | ② 첫 그림 아래쪽 | 휴대폰 `3:5` / PC `4:3` | 휴대폰 1장, PC 1장 (PC 구간 1 나왔어요, ①과 이어 붙였어요) | 첫 화면 아래로 이어 붙임 | 맨 아래는 정원 바닥으로 풀어요 (기도 카드가 시작되는 곳) |
 | ③ 길 끝 쉼터 | 휴대폰 `1:2`, PC `4:3` | 각 1장 (PC 나왔어요) | 맨 아래 (따로 뽑음) | 위쪽 10%, 아래쪽 45% 구름 (화요 기도회·말씀) |
-| ④ 자라는 식물 | `3:1`, `3:2`, 영상 `2:3` | 2장 (여섯 단계 나왔어요) + 자라는 영상 5개 | 아치 카드 안, 시트 | 흰 바탕 (오려 냄) |
+| ④ 자라는 식물 | `3:1`, `3:2`, 영상 `2:3` | 2장 (여섯 단계 나왔어요) + 자라는 영상 5개 | 화분 상자 위, 시트 | 흰 바탕 (오려 냄) |
 | ⑤ 물뿌리개 | `2:3` | 1장 (나왔어요) + 물 주는 영상 1개 | '오늘 물 준 화분' 옆, 시트 | 흰 바탕 (오려 냄) |
 | ⑥ 앞쪽 꽃 덤불 (고르면) | `2:3` | 2장 (왼쪽 나왔어요) | 첫 화면 양옆 아래, 내릴 때 움직임 | 흰 바탕 (오려 냄) |
 | ⑦ 정원 바닥 | `1:1` | 1장 | 첫 그림과 쉼터 사이, 카드 뒤에 이어 깔기 | 전체가 옅고 고르게 (카드가 놓임) |
-| ⑧ 진주빛 아치 틀 | `3:5` | 1장 | 기도 카드 하나하나 | 안쪽 매끈한 칸 (식물과 기도 제목) |
+| ⑧ 화분 상자 | `5:2` (상자는 가로가 세로의 세 배쯤) | 1장 | 기도 카드 하나하나 | 앞면 매끈한 칸 (기도 제목), 위쪽 흙 (식물) |
 
 ## 뽑기 전에
 
 - **그림체**: ②③ 모두 ① 첫 화면 그림을 스타일 참조(`--sref`)로 써요. 주소가 프롬프트 끝에 있으니 스타일 참조 칸은 비워 둬요. 늘리는 그림(②)은 V8.2 편집 모델이 그려서, 첫 화면이 결을 잡아 주지 않으면 조금씩 뭉개져요. 따로 뽑는 ③은 ①을 뽑은 프롬프트의 색·화풍 문장을 그대로 써요. ①을 뽑을 때 스타일 참조 칸에 들어간 그림은 다른 분의 작품이라 다시 쓰지 않아요(아래 ①의 '나온 그림'). 보내 주신 정원 그림도 다른 작가의 작품이라 참조로 넣지 않아요.
 - **색**: 정원 전체가 흰빛이에요(2026-12-15). ②③은 ①의 색을 그대로 이어 받고, ⑥도 같은 흰빛이에요. 풀밭은 연초록으로 남겨요. ④ 자라는 식물은 일부러 색을 남겨요. 흰 정원에서 기도의 꽃만 색이 있어서 눈에 잘 띄어요.
 - **순서 (2026-12-16)**: 화면이 가장 많이 바뀌는 것부터 뽑아요.
-  1. ⑧ 진주빛 아치 틀
+  1. ⑧ 화분 상자
   2. ⑦ 정원 바닥
   3. ①-위 하늘(PC)과 ②-0 휴대폰 첫 화면
   4. ③ 휴대폰 쉼터
@@ -255,18 +255,20 @@ pale sage-green, pearl white, warm ivory and soft blush-pink color palette only.
 pearl white, warm ivory, pale sage-green, soft blush-pink and pale butter-yellow color palette only, mostly very pale and airy. minimal flat illustration with soft grainy risograph texture, soft rounded shapes, gentle frosted gradients, soft airbrush shading, no outlines. A soft garden lawn seen from directly above, filling the whole frame evenly from edge to edge: very pale sage-green grass with a soft painterly texture, with small clusters of tiny white, ivory, blush-pink and pale butter-yellow flowers and a few small round clover leaves scattered sparsely and evenly across it. One flat, even surface with no path, no stones, no objects, no horizon and no sky, low contrast, calm and quiet, like a soft background pattern --no sun, glowing circle, halo, text, letters, people, outlines, photorealistic, 3d render, path, stones, buildings, sky, horizon, shadows, vignette --ar 1:1 --tile --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
 ```
 
-## ⑧ 진주빛 아치 틀 (2026-12-16)
+## ⑧ 화분 상자 (2026-12-17)
 
-기도 카드 한 장의 틀이에요. 첫 화면의 장미 아치를 닮은 작은 진주빛 아치예요. 아치 안 위쪽에서 ④ 식물이 자라고, 아래 매끈한 칸에 기도 제목이 놓여요. 한 장을 모든 카드에 돌려 써요. 사용자가 화분 상자보다 이 틀을 골랐어요(2026-12-16).
+기도 카드 한 장의 틀이에요. 가로로 긴 진주빛 화분 상자예요. 상자 위 흙에서 ④ 식물이 자라고, 상자 앞면 매끈한 칸에 기도 제목이 놓여요. 한 장을 모든 카드에 돌려 써요.
 
-- **비율 `3:5`**: 시안에서 재 보니, 가장 긴 제목(24자)이 휴대폰 카드(폭 약 165px)에서 세 줄로 들어가요. PC 카드는 폭 약 235px이에요.
-- **장미는 아치 꼭대기에만**: 카드가 열 장 넘게 되풀이돼요. 장식이 많으면 어지럽고 제목 칸이 좁아져요.
-- **안쪽은 매끈하게**: 안쪽 칸에 무늬나 그림이 있으면 글씨가 읽히지 않아요. 창문처럼 하늘이나 풍경이 비치는 그림은 고르지 않아요.
-- 똑바로 앞에서 본, 좌우가 같은 그림을 골라요. 기울었거나 그림자가 있으면 다시 돌려요.
-- 받으면 제가 흰 바탕을 지우고 안쪽 칸 자리를 재서, 식물과 글씨를 그 안에 맞춰 놓아요.
+- **가로로 긴 상자**: 처음에는 진주빛 아치(세로 `3:5`)를 골랐어요. 그런데 목록 카드는 가로로 길어야 해서 화분 상자로 바꿨어요(2026-12-17, 사용자 의견). 휴대폰은 한 줄에 상자 하나, PC는 한 줄에 셋이에요.
+- **상자는 가로가 세로의 세 배쯤**: 시안에서 재 보니, 휴대폰(상자 폭 343px)에서는 가장 긴 제목(24자)이 앞면에 한 줄로 들어가요. 좁은 휴대폰(상자 폭 288px)에서도 제목 두 줄과 이름 줄까지 들어가요. 상자가 이보다 납작하면 제목 칸이 모자라요. 그림 틀은 `5:2`로 뽑고, 둘레 흰 여백은 제가 잘라 내요.
+- **흙은 비워 두기**: 식물은 제가 상자 왼쪽 흙 위에 올려요. 흙에 새싹이나 꽃이 그려진 그림은 고르지 않아요.
+- **장미는 양 끝에만, 조금**: 상자가 열 개 넘게 되풀이돼서 장식이 많으면 어지러워요. 왼쪽 끝 장미가 흙 위를 덮으면 식물 자리가 없어요.
+- **앞면은 매끈하게**: 앞면에 무늬, 나뭇결, 이름표가 있으면 글씨가 읽히지 않아요.
+- 앞에서 조금 위로 본, 좌우가 같은 그림을 골라요. 기울었거나 그림자가 있으면 다시 돌려요.
+- 받으면 제가 흰 바탕을 지우고, 흙 높이와 앞면 칸을 재서 식물과 글씨를 맞춰 놓아요.
 
 ```
-pearl white, warm ivory, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One empty tall arched frame seen straight from the front, perfectly symmetrical, like a small pearly-white arched niche: a slender pearly-white frame with a rounded semicircular arch at the top and a flat base, thin pale gold trim along its inner edge, and a few small white climbing roses with soft sage leaves only around the top of the arch. Inside the frame is one smooth, plain, empty warm-ivory panel with nothing in it, filling most of the frame. Centered with wide white margin around it, isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, numbers, outlines, people, window, glass, sky, landscape, door, ground, grass, scenery --ar 3:5 --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
+pearl white, warm ivory, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One empty long, low rectangular garden planter box, about three times as wide as it is tall, seen from the front and slightly above, perfectly symmetrical: smooth pearly-white painted wood with softly rounded corners, thin pale gold trim around its front edge, and a thin strip of bare soft brown soil showing along its open top with nothing growing in it. A few small white roses with soft sage leaves hang down over its two short ends only. Its front is one smooth, plain, empty warm-ivory panel with nothing on it. Centered with white margin around it, isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, numbers, outlines, people, sprouts, seedlings, ground, grass, sky, scenery, wood grain, nails, label, sign --ar 5:2 --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
 ```
 
 ## 그림을 받은 뒤에 (제가 한 일, 2026-12-16)
@@ -274,7 +276,7 @@ pearl white, warm ivory, pale sage-green, soft blush-pink and a touch of pale go
 - PC는 ①과 구간 1의 겹친 부분을 찾아 맞추고 섞어서 첫 그림 한 장으로 이었어요(② '지금까지 나온 그림'). 겹친 곳은 앞 그림 원본을 그대로 쓰고, 새로 그린 곳으로 넘어가는 자리에서만 섞었어요. 늘린 그림의 겹친 부분은 한 번 더 그려진 거라 원본보다 조금 흐려요. 휴대폰은 ②-0 한 장이 첫 그림이 돼요.
 - 첫 그림 아래쪽과 ③ 위아래 구름은 사이 바탕으로 부드럽게 풀어서 이음매가 보이지 않게 해요. 시안에서는 첫 그림 아래 1/3쯤부터 풀어요. 지금 사이 바탕은 구름 빛 단색이고, ⑦ 정원 바닥이 오면 바꿔요.
 - ④ 여섯 단계, ⑤ 물뿌리개, ⑥ 왼쪽 꽃 덤불은 흰 바탕을 지웠어요. 꽃잎과 잎 가장자리에 흰 테가 남지 않게 했고, 어두운 바탕과 정원 그림 위에 얹어 확인했어요.
-- 기도 카드는 진주빛 아치 모양으로 고르게 놓았어요(휴대폰 두 줄, 태블릿 세 줄, PC 네 줄). ⑧ 틀 그림이 오기 전까지는 흰 아치 모양으로 자리만 잡아 두었어요. 처음에 넣은 지그재그 배치와 '응답의 꽃' 칸은 뺐어요(2026-12-16). 바탕과 카드 색을 바꿔 보는 단추(구름 빛 바탕 `#EDF1F5`에 흰 카드, 흰 바탕에 옅은 카드 `#F2F5F8`)는 ⑦ 정원 바닥이 올 때까지만 둬요.
+- 기도 카드는 가로로 긴 화분 상자로 고르게 놓았어요(휴대폰 한 줄에 하나, 태블릿 둘, PC 셋). 식물은 상자 왼쪽 위에서 자라고, 제목은 상자 앞면에 있어요. ⑧ 상자 그림이 오기 전까지는 흰 상자로 자리만 잡아 두었어요. 처음에 넣은 지그재그 배치와 '응답의 꽃' 칸은 뺐어요(2026-12-16). 진주빛 아치(세로)도 넣어 봤지만, 목록 카드는 가로형이어야 해서 뺐어요(2026-12-17). 바탕과 카드 색을 바꿔 보는 단추(구름 빛 바탕 `#EDF1F5`에 흰 카드, 흰 바탕에 옅은 카드 `#F2F5F8`)는 ⑦ 정원 바닥이 올 때까지만 둬요.
 - 기도 카드는 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 맞춰요. 응답 소식 글은 누르면 열리는 시트에서 보여요.
 - 기도가 많아도 그림은 그대로예요. 카드만 늘고, 쉼터는 늘 맨 끝이에요.
 - 시안은 `prototypes/prayer-garden-art/index.html`이에요. 지금 화면과 휴대폰 시안을 나란히 놓고, 아래에 PC 시안을 놓았어요. 휴대폰 ②-0과 ③이 오기 전까지는 PC 그림을 키워 가운데만 보여 줘요. 첫 화면 위의 흰빛도 ①-위 하늘이 오면 없애요.

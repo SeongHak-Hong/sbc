@@ -51,7 +51,7 @@
     <li class="item"${hidden ? ' hidden' : ''}>
       <button type="button" class="card" data-id="${p.id}" aria-label="${p.title}. ${metaOf(p)}">
         <span class="plantBox" aria-hidden="true"><img class="plant" src="${plantSrc(stageOf(p))}" width="324" height="486" alt="" loading="lazy" decoding="async"></span>
-        <span class="cardText"><span class="cardTitle">${p.title}</span><span class="cardMeta">${metaOf(p)}</span></span>
+        <span class="box"><span class="cardTitle">${p.title}</span><span class="cardMeta">${metaOf(p)}</span></span>
       </button>
     </li>`;
   const openList = document.getElementById('openList');
