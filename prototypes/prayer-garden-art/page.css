@@ -607,13 +607,274 @@ button {
 .sheetNote { margin: 14px 0 0; padding: 16px 18px; border-radius: 20px; background-color: #FDF3EE; font-size: var(--t-lead); line-height: 1.7; }
 .water { width: 100%; margin-top: 24px; }
 
+/* ---------- ④ 손에 든 기도 편지 (2026-12-22) ----------
+   종이는 3:5 (⑨-종이 그림 틀과 같은 비율). 폭은 위아래 단추 줄 사이 칸에 들어가는 가장 큰 크기예요.
+   움직임은 page.js 가 스프링으로 transform 만 바꿔요. 여기서는 자리와 모양만. */
+.lock, .lock body { overflow: hidden; }
+
+.letters {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  touch-action: none; /* 옆으로 미는 손짓은 코드가, 종이 안 글 내리기만 브라우저가 */
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+.letters[hidden] { display: none; }
+
+.lettersScrim {
+  position: absolute;
+  inset: 0;
+  background-color: rgba(236, 240, 244, 0.74);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.lettersTop,
+.lettersBottom {
+  position: relative;
+  z-index: 3;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.letters.on .lettersScrim,
+.letters.on .lettersTop,
+.letters.on .lettersBottom { opacity: 1; }
+
+.lettersTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 6px;
+}
+
+.lettersCount {
+  margin: 0;
+  font-size: var(--t-body);
+  font-weight: 500;
+  line-height: 1.4;
+  color: var(--slate-700);
+}
+
+.lettersClose {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 14px 0 18px;
+  border: 0;
+  border-radius: 22px;
+  background-color: rgba(255, 255, 255, 0.92);
+  font-size: var(--t-body);
+  font-weight: 500;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.lettersClose svg { width: 18px; height: 18px; }
+.lettersClose:active { transform: scale(0.97); transition-duration: 0.12s; }
+.lettersClose:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+
+.lettersStage {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+  container-type: size; /* 종이 크기를 이 칸 크기에 맞춰요 */
+  cursor: grab;
+}
+
+.lettersStage.dragging { cursor: grabbing; }
+
+/* 종이 폭: 3:5 종이와 그 위로 뒤 종이가 보이는 자리(폭의 8%)가 칸에 들어가는 가장 큰 크기, 400px까지.
+   첫 줄은 칸 크기를 못 재는 옛 브라우저용이에요. */
+.hold {
+  --pw: min(400px, calc(100vw - 64px), calc((100dvh - 250px) * 0.6));
+  position: relative;
+  width: var(--pw);
+  margin-top: calc(var(--pw) * 0.1);
+  aspect-ratio: 3 / 5;
+  opacity: 0;
+  transition: opacity 0.28s ease;
+  will-change: transform;
+}
+
+.letters.on .hold { opacity: 1; }
+
+@supports (width: 1cqh) {
+  .hold {
+    --pw: min(400px, calc(100cqw - 56px), calc((100cqh - 16px) * 0.57));
+    margin-top: calc(var(--pw) * 0.08);
+  }
+}
+
+/* 종이 한 장: 맨 위 식물(편지 머리), 제목, 부탁한 분, 기도 전문, 물 주는 단추 */
+.paper {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 8%;
+  border-radius: 6px;
+  background-color: #FFFDF9;
+  box-shadow: 0 1px 2px rgba(53, 45, 39, 0.06), 0 14px 32px rgba(53, 45, 39, 0.14);
+  transform-origin: 50% 85%;
+  will-change: transform;
+  outline: none;
+}
+
+.paper[hidden] { display: none; }
+
+.paperPlant {
+  position: relative;
+  flex: none;
+  height: 17%;
+  aspect-ratio: 2 / 3;
+  margin: -2% auto 2%;
+}
+
+.paperCan { height: 12%; aspect-ratio: 674 / 492; margin: 4% auto 5%; }
+
+.paperImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  transform-origin: 50% 100%;
+  pointer-events: none; /* 마우스로 밀 때 그림이 끌려 나오지 않게 */
+}
+
+.paperImg.next { opacity: 0; transform: scale(0.92); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+.paperImg.next.show { opacity: 1; transform: none; }
+
+.paperTitle {
+  flex: none;
+  margin: 0;
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.4;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.paperMeta {
+  flex: none;
+  margin: 4px 0 0;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--meta);
+  text-align: center;
+}
+
+/* 글이 길면 종이 안에서만 내려가요 */
+.paperBody {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 14px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* 아직 아래에 글이 더 있으면 끝을 흐리게 (page.js 가 붙이고 떼요) */
+.paperBody.hasMore {
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
+}
+
+.paperText { margin: 0; font-size: var(--t-row); line-height: 1.7; }
+
+.paperNote {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background-color: #FDF3EE;
+  font-size: var(--t-body);
+  line-height: 1.6;
+}
+
+.paperBtn { flex: none; width: 100%; margin-top: 12px; }
+.paperActs { display: grid; gap: 8px; margin-top: 12px; }
+.paperActs .paperBtn { margin-top: 0; }
+
+/* 손 자리: ⑨-손 그림이 오면 이 점선 모양을 그림으로 바꿔요.
+   손 상자 폭 = 종이 폭의 46%. 엄지가 종이 가장자리를 잡는 점(그림 안 120, 150)을
+   왼손은 종이 왼쪽 72% 높이, 오른손은 오른쪽 64% 높이에 맞췄어요. */
+.hand {
+  position: absolute;
+  z-index: 50;
+  width: 46%;
+  pointer-events: none;
+}
+
+.hand svg { display: block; width: 100%; height: auto; overflow: visible; }
+.handL { left: -27.6%; top: 51.3%; }
+.handR { right: -27.6%; top: 43.3%; transform-origin: 40% 24.2%; will-change: transform; }
+.handR svg { transform: scaleX(-1); }
+
+.handShape {
+  fill: rgba(241, 211, 190, 0.92);
+  stroke: #B88C72;
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.lettersBottom {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 8px var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px));
+}
+
+.lettersHint {
+  margin: 0;
+  padding: 2px 14px;
+  border-radius: 16px;
+  background-color: rgba(255, 255, 255, 0.8);
+  font-size: var(--t-body);
+  line-height: 1.6;
+  color: var(--slate-700);
+  transition: opacity 0.3s ease;
+}
+
+.lettersHint.gone { opacity: 0; }
+
+.lettersNav { display: flex; gap: 8px; width: 100%; max-width: 440px; }
+.lettersNav .btn { min-height: 56px; }
+.lettersNav .btnSecondary { flex: none; min-width: 104px; background-color: rgba(255, 255, 255, 0.92); }
+.lettersNav .btnPrimary { flex: 1; }
+
+/* 낮은 화면(주소창이 있는 작은 휴대폰)에서는 종이를 크게: 안내 문구를 빼고 식물을 조금 작게.
+   안내가 없어도 아래 단추로 넘길 수 있어요. */
+@media (max-height: 720px) {
+  .lettersHint { display: none; }
+  .paperPlant { height: 15%; }
+}
+
+@media (min-width: 1080px) {
+  .paperTitle { font-size: 1.5rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .item { transform: none; transition: opacity 0.3s ease; }
   .gateImg, .tulip { will-change: auto; }
   .sheet, .dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
   .sheet { transform: none; opacity: 0; }
   .sheet.on { opacity: 1; }
-  .sheetImg.next { transform: none; transition: opacity 0.3s ease; }
+  .sheetImg.next, .paperImg.next { transform: none; transition: opacity 0.3s ease; }
+  .hold, .paper, .handR { will-change: auto; }
 }
 
 @media (prefers-reduced-motion: reduce) and (min-width: 768px) {

@@ -39,10 +39,15 @@
 
 <header class="intro">
   <h1>기도 정원 그림 시안 · 미드저니 그림을 넣은 모습</h1>
-  <p>왼쪽은 지금 기도 정원 화면, 가운데는 새 시안이에요. 휴대폰 화면 안을 내려 보고, 화분 상자를 눌러 ‘물 주며 기도했어요’를 눌러 보세요. 아래쪽에 PC 화면도 있어요. (2026-12-17 고침: 가로 화분 상자 카드, 응답의 꽃 섞기, 지그재그 뺌)</p>
+  <p>왼쪽은 지금 기도 정원 화면, 가운데는 새 시안이에요. 휴대폰 화면 안을 내려 보고, 화분 상자를 눌러 ‘물 주며 기도했어요’를 눌러 보세요. 아래쪽에 PC 화면도 있어요. (2026-12-17 고침: 가로 화분 상자 카드, 응답의 꽃 섞기, 지그재그 뺌 / 2026-12-22 더함: 화분을 누르면 손에 든 기도 편지가 열려요)</p>
 </header>
 
 <div class="controls">
+  <div class="group" role="group" aria-label="화분을 누르면">
+    <span>화분을 누르면</span>
+    <button type="button" data-open="letters" aria-pressed="true">손에 든 편지</button>
+    <button type="button" data-open="sheet" aria-pressed="false">아래 시트</button>
+  </div>
   <div class="group" role="group" aria-label="그림 사이 바탕">
     <span>바탕</span>
     <button type="button" data-bg="mist" aria-pressed="true">구름 빛 바탕 + 흰 카드</button>
@@ -65,6 +70,19 @@
     <div class="phoneWrap"><iframe class="phone garden" src="./page.html" title="새 기도 정원 시안 휴대폰"></iframe></div>
   </figure>
   <section class="notes" aria-label="시안 설명">
+    <h2>손에 든 기도 편지 (2026-12-22)</h2>
+    <ul>
+      <li>화분 상자를 누르면 그 기도부터 정원 순서대로 편지 묶음이 손에 들려 올라와요. 맨 앞 종이 위쪽에 그 기도의 식물이 있고, 기도 제목, 부탁한 분, 기도 전문, ‘물 주며 기도했어요’가 차례로 있어요. 물을 주면 종이 위 식물이 자라요.</li>
+      <li>옆으로 밀거나 ‘다음 기도’를 누르면, 오른손이 맨 앞 종이를 옆으로 빼서 묶음 뒤로 넣어요. 한 번에 0.5초쯤이에요. 조금만 밀다 놓으면 제자리로 돌아오고, 빨리 튕기면 조금만 밀어도 넘어가요. ‘이전’은 맨 뒤 종이를 앞으로 가져와요.</li>
+      <li>끝으로 갈수록 묶음이 얇아지고, 마지막 기도 다음에는 ‘다 둘러봤어요’ 종이가 나와요. 닫으면 마지막으로 본 기도의 화분으로 돌아가요.</li>
+      <li>점선 모양은 손 그림 자리예요. 흰 종이와 함께 ⑨ 그림(종이, 두 손)이 오면 바꿔요.</li>
+    </ul>
+    <h2>편지에서 보고 알려 주실 것</h2>
+    <ul>
+      <li>넘기는 빠르기와 모양 (종이가 옆으로 나갔다가 묶음 뒤로 들어가요)</li>
+      <li>종이 크기와 글자 크기, 오른손이 종이를 따라 움직이는 모습</li>
+      <li>위의 단추로 예전 아래 시트와 바꿔 보며 어느 쪽이 나은지</li>
+    </ul>
     <h2>이렇게 이어져요</h2>
     <ul>
       <li>첫 그림은 첫 화면과 구간 1을 이어 붙인 한 장이에요. 길이 S자로 내려오다 아래에서 바탕으로 풀려요.</li>
@@ -104,7 +122,8 @@
       const b = e.target.closest('button');
       if (!b) return;
       group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
-      send(b.dataset.bg ? { bg: b.dataset.bg } : { tulips: b.dataset.tulips });
+      const { bg, tulips, open } = b.dataset;
+      send(bg ? { bg } : open ? { open } : { tulips });
     });
   });
   // PC 화면은 상자 폭에 맞춰 줄인다
