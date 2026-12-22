@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>기도 정원 · Juice 시안 두 가지와 지금 시안</title>
+<style>
+  /* 비교용 판: Juice 시안(a/, b/)은 받은 그대로 두고, 이 판은 나란히 보는 틀만 그려요 */
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 24px 64px; background: #F5F5F7; color: #1d1d1f; font: 16px/1.6 system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif; letter-spacing: -0.02em; word-break: keep-all; }
+  header { max-width: 1320px; margin: 0 auto 28px; }
+  h1 { margin: 0 0 8px; font-size: 26px; font-weight: 600; }
+  h2 { margin: 48px auto 16px; max-width: 1320px; font-size: 20px; font-weight: 600; }
+  p { margin: 0; color: #515154; }
+  .row { display: flex; gap: 28px; max-width: 1320px; margin: 0 auto; overflow-x: auto; padding-bottom: 8px; }
+  .col { flex: none; width: 390px; }
+  .label { margin: 0 0 4px; font-size: 18px; font-weight: 600; color: #1d1d1f; }
+  .desc { min-height: 78px; margin: 0 0 12px; font-size: 15px; }
+  .phone { display: block; width: 390px; height: 844px; border: 0; border-radius: 28px; background: #fff; box-shadow: 0 0 0 10px #1d1d1f; margin: 10px; }
+  .open { display: inline-block; margin-top: 22px; font-size: 15px; color: #0066CC; }
+  .pcRow { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; max-width: 1320px; margin: 0 auto; }
+  .pcFrame { position: relative; width: 100%; aspect-ratio: 1440 / 900; overflow: hidden; border-radius: 12px; background: #fff; box-shadow: 0 0 0 1px #d2d2d7; }
+  .pcFrame iframe { position: absolute; top: 0; left: 0; width: 1440px; height: 900px; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>기도 정원 · Juice 시안 두 가지 (2026-12-22)</h1>
+  <p>휴대폰 화면 안을 내려 보고, 화분을 눌러 ‘물 주며 기도했어요’를 눌러 보세요. 맨 왼쪽은 지금 시안(미드저니 그림)이에요. Juice 시안의 사진과 그림은 Juice가 만든 것이에요.</p>
+</header>
+
+<div class="row">
+  <div class="col">
+    <p class="label">지금 시안</p>
+    <p class="desc">미드저니 그림이 이어지는 정원 위에 가로 화분 상자. 상자 그림(⑧)이 오기 전이라 흰 상자로 자리만 잡았어요.</p>
+    <iframe class="phone" src="../prayer-garden-art/page.html" title="지금 시안"></iframe>
+    <a class="open" href="../prayer-garden-art/page.html" target="_blank">전체 화면으로 열기</a>
+  </div>
+  <div class="col">
+    <p class="label">A안 (Juice)</p>
+    <p class="desc">크림빛 바탕에 초록 단추. 식물 사진 카드마다 ‘씨앗·새싹·네 잎…’ 단계 이름표. 첫 화면 그림은 없고, 맨 아래 꽃밭 쉼터.</p>
+    <iframe class="phone" src="a/index.html" title="A안"></iframe>
+    <a class="open" href="a/index.html" target="_blank">전체 화면으로 열기</a>
+  </div>
+  <div class="col">
+    <p class="label">B안 (Juice)</p>
+    <p class="desc">흰 하늘빛. 첫 화면에 구름 위 거룩한 성 그림, 흰 화분 사진 카드. 카드 오른쪽 작은 단추로 물 주기.</p>
+    <iframe class="phone" src="b/index.html" title="B안"></iframe>
+    <a class="open" href="b/index.html" target="_blank">전체 화면으로 열기</a>
+  </div>
+</div>
+
+<h2>PC 화면 (1440 × 900을 줄여서)</h2>
+<div class="pcRow">
+  <div>
+    <p class="label">A안 (Juice) · 가운데 한 줄</p>
+    <div class="pcFrame"><iframe src="a/index.html" title="A안 PC" tabindex="-1"></iframe></div>
+  </div>
+  <div>
+    <p class="label">B안 (Juice) · 카드 두 줄</p>
+    <div class="pcFrame"><iframe src="b/index.html" title="B안 PC" tabindex="-1"></iframe></div>
+  </div>
+</div>
+
+<script>
+  // PC 틀: 1440px 화면을 틀 폭에 맞춰 줄여요
+  const fit = (frame) => { frame.querySelector('iframe').style.transform = `scale(${frame.clientWidth / 1440})`; };
+  const ro = new ResizeObserver((entries) => entries.forEach((e) => fit(e.target)));
+  document.querySelectorAll('.pcFrame').forEach((f) => { fit(f); ro.observe(f); });
+</script>
+</body>
+</html>

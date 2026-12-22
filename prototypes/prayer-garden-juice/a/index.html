@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>함께 물 주는 기도 정원 · 신탄진침례교회</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&family=Noto+Serif+KR:wght@400;600&family=Outfit:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      /* Palette from Juice-1 Style System */
+      --sky-top: #ffffff;
+      --sky-mid: #f6e8d1;
+      --sky-horizon: #f8d9b6;
+      --cloud-ground: #f0ebe3;
+
+      --ink: #6c5740;
+      --ink-deep: #4e3d2b;
+      --ink-on-green: #ffffff;
+
+      --green: #16c941;
+      --green-pressed: #18b83c;
+      --green-check: #19ab45;
+      --green-soft: #e9f9ed;
+
+      --surface: #ffffff;
+      --panel-bg: #f1e9dc;
+      --more-bg: #f2e9dd;
+      --rim: #e8e3d9;
+      --today-border: #eeeeee;
+      --bar-border: #e5e2d8;
+      --well-bg: #e7eadf;
+      --stone-ground: #e5e2d8;
+
+      --muted-today: #c29d6d;
+      --muted-water: #c58e55;
+      --muted-answered: #c9a06a;
+      --muted-credit: #d1b48c;
+
+      --shadow-panel: 0 2px 7px #e3d8c8;
+      --shadow-box: 0 3px 7px #eadfcd;
+      --shadow-stone: 0 4px 9px #c9bca8;
+
+      --radius-panel: 22px;
+      --radius-box: 18px;
+      --radius-well: 12px;
+      --radius-btn: 8px;
+      --radius-pill: 30px;
+
+      --font-serif: "Noto Serif KR", Georgia, serif;
+      --font-sans: "Outfit", "Noto Sans KR", -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: #ffffff;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      color: var(--ink);
+      background: linear-gradient(
+        180deg,
+        var(--sky-top) 0%,
+        var(--sky-top) 30%,
+        var(--sky-mid) 70%,
+        var(--sky-horizon) 100%
+      );
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Heavenly Sky Backdrop: Warm Light Beams + Distant Holy City + Clouds */
+    .heavenly-backdrop {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .light-beams {
+      position: absolute;
+      inset: -10% -20% 0 -20%;
+      background:
+        linear-gradient(112deg, transparent 18%, rgba(255, 248, 232, 0.72) 26%, rgba(255, 241, 214, 0.25) 34%, transparent 42%),
+        linear-gradient(106deg, transparent 44%, rgba(255, 250, 238, 0.65) 52%, rgba(255, 239, 208, 0.2) 60%, transparent 68%),
+        linear-gradient(118deg, transparent 66%, rgba(255, 247, 228, 0.55) 74%, transparent 84%);
+      animation: beamDrift 16s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    @keyframes beamDrift {
+      0% {
+        transform: translateX(-1.5%) skewX(-1deg);
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateX(1.5%) skewX(1deg);
+        opacity: 0.95;
+      }
+    }
+
+    /* Distant Holy City glimpsed through the clouds */
+    .holy-city-horizon {
+      position: absolute;
+      top: 165px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(760px, 120vw);
+      height: 120px;
+      opacity: 0.42;
+      mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 65%, transparent 100%);
+      -webkit-mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.85) 0%, rgba(0, 0, 0, 0.25) 65%, transparent 100%);
+    }
+
+    .holy-city-horizon svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Page Container */
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 680px;
+      margin: 0 auto;
+      padding-bottom: 108px;
+    }
+
+    /* Top Header / Hero */
+    .garden-header {
+      padding: 28px 18px 18px;
+    }
+
+    .church-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted-today);
+      letter-spacing: 0.02em;
+      margin-bottom: 8px;
+    }
+
+    .header-title-wrap {
+      overflow: hidden;
+    }
+
+    .garden-title {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 32px;
+      line-height: 1.25;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+      animation: titleReveal 700ms cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes titleReveal {
+      from {
+        transform: translateY(100%);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .garden-intro {
+      margin: 12px 0 18px;
+      font-family: var(--font-serif);
+      font-size: 16px;
+      line-height: 1.65;
+      color: var(--ink);
+      max-width: 480px;
+      animation: fadeUp 600ms ease-out 140ms both;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      animation: fadeUp 450ms ease-out 220ms both;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 150ms ease, transform 120ms ease, box-shadow 120ms ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background-color: var(--green);
+      color: var(--ink-on-green);
+      font-size: 16px;
+      line-height: 22px;
+      padding: 13px 22px;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 3px 10px rgba(22, 201, 65, 0.25);
+      min-height: 48px;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-pressed);
+    }
+
+    .btn-secondary {
+      background-color: var(--panel-bg);
+      color: var(--ink);
+      font-size: 16px;
+      line-height: 22px;
+      padding: 13px 20px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--rim);
+      min-height: 48px;
+    }
+
+    .btn-secondary:hover {
+      background-color: var(--rim);
+    }
+
+    .btn-secondary.is-active {
+      background-color: var(--ink);
+      color: #ffffff;
+      border-color: var(--ink);
+    }
+
+    /* Today Watering Panel */
+    .today-panel {
+      margin: 6px 18px 0;
+      padding: 20px 20px;
+      background-color: var(--panel-bg);
+      border: 1px solid var(--today-border);
+      border-radius: var(--radius-panel);
+      box-shadow: var(--shadow-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      animation: fadeUp 600ms ease-out 260ms both;
+    }
+
+    .today-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .watering-can-badge {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background-color: #ffffff;
+      border: 1px solid var(--rim);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--ink);
+      flex-shrink: 0;
+    }
+
+    .today-title {
+      margin: 0 0 4px;
+      font-family: var(--font-serif);
+      font-weight: 400;
+      font-size: 19px;
+      line-height: 24px;
+      color: var(--muted-today);
+    }
+
+    .today-sub {
+      margin: 0;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .water-slots {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .water-slot {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 2px solid var(--green);
+      background-color: rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--green);
+      position: relative;
+      overflow: hidden;
+      transition: background-color 260ms ease, transform 260ms ease;
+    }
+
+    .water-slot.filled {
+      background-color: var(--green);
+      color: #ffffff;
+      animation: slotFill 340ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes slotFill {
+      0% { transform: scale(0.85); }
+      60% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    /* Filter Banner (shown when "내 기도" is active) */
+    .filter-banner {
+      display: none;
+      margin: 16px 18px 0;
+      padding: 12px 16px;
+      background: #ffffff;
+      border: 1px solid var(--rim);
+      border-radius: 14px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 15px;
+      color: var(--ink);
+      box-shadow: var(--shadow-box);
+    }
+
+    .filter-banner.visible {
+      display: flex;
+    }
+
+    .filter-reset {
+      background: var(--panel-bg);
+      color: var(--ink);
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Instruction Line */
+    .garden-instruction {
+      margin: 22px 18px 18px;
+      font-size: 15px;
+      line-height: 1.5;
+      color: var(--ink);
+      animation: fadeUp 500ms ease-out 400ms both;
+    }
+
+    /* Game-UI Landscape Planter Box List */
+    .garden-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      padding: 0 18px;
+    }
+
+    .planter-box {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      background-color: var(--surface);
+      border: 1px solid var(--rim);
+      border-radius: var(--radius-box);
+      box-shadow: var(--shadow-box);
+      padding: 10px;
+      gap: 14px;
+      cursor: pointer;
+      text-align: left;
+      width: 100%;
+      font-family: inherit;
+      color: inherit;
+      transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+      opacity: 0;
+      transform: translateY(16px);
+    }
+
+    .planter-box.revealed {
+      opacity: 1;
+      transform: translateY(0);
+      transition: opacity 550ms ease-out, transform 550ms cubic-bezier(0.22, 1, 0.36, 1), border-color 200ms ease, box-shadow 200ms ease;
+    }
+
+    .planter-box:hover {
+      border-color: var(--muted-credit);
+      box-shadow: 0 5px 14px #e5d8c3;
+    }
+
+    .planter-box:active {
+      transform: translateY(1px);
+    }
+
+    /* Game-UI planter rim accent at bottom */
+    .planter-box::after {
+      content: "";
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 0;
+      height: 4px;
+      border-radius: 0 0 10px 10px;
+      background: linear-gradient(90deg, #efe7d9, #e5dac7, #efe7d9);
+      pointer-events: none;
+    }
+
+    .planter-box.is-answered::after {
+      background: linear-gradient(90deg, #f7dce5, #f3c9d6, #f7dce5);
+    }
+
+    .plant-well {
+      width: 104px;
+      height: 104px;
+      flex-shrink: 0;
+      border-radius: var(--radius-well);
+      background-color: var(--well-bg);
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .plant-well img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 240ms ease;
+    }
+
+    .planter-box:hover .plant-well img {
+      transform: scale(1.04);
+    }
+
+    .planter-front {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 4px 4px 6px 0;
+      gap: 8px;
+    }
+
+    .planter-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 1.4;
+      font-weight: 600;
+      color: var(--ink);
+      word-break: keep-all;
+    }
+
+    .planter-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .planter-count {
+      font-size: 14px;
+      line-height: 1.3;
+      font-weight: 500;
+      color: var(--muted-water);
+    }
+
+    .planter-box.is-answered .planter-count {
+      color: var(--muted-answered);
+      font-weight: 600;
+    }
+
+    .planter-stage-pill {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 20px;
+      background-color: #f6f3ec;
+      color: var(--ink);
+    }
+
+    .planter-box.is-answered .planter-stage-pill {
+      background-color: #fdf0f4;
+      color: #a96379;
+    }
+
+    .planter-box.is-mine .planter-stage-pill {
+      background-color: var(--green-soft);
+      color: var(--green-check);
+    }
+
+    /* More Button */
+    .more-wrap {
+      margin: 26px 18px 56px;
+      text-align: center;
+    }
+
+    .btn-more {
+      min-width: 200px;
+      min-height: 48px;
+      padding: 13px 26px;
+      background-color: var(--more-bg);
+      color: var(--ink);
+      border: 1px solid var(--rim);
+      border-radius: var(--radius-btn);
+      box-shadow: var(--shadow-panel);
+      font-size: 16px;
+      font-weight: 600;
+    }
+
+    .btn-more:hover {
+      background-color: var(--rim);
+    }
+
+    /* Cloud Band above Resting Place */
+    .cloud-horizon-band {
+      position: relative;
+      width: 100%;
+      height: 120px;
+      background-color: var(--cloud-ground);
+      overflow: hidden;
+      margin-bottom: -24px;
+      z-index: 1;
+    }
+
+    .cloud-horizon-band img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      opacity: 0.92;
+    }
+
+    .cloud-horizon-band::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(248, 217, 182, 0.6) 0%, rgba(255, 255, 255, 0.2) 100%);
+      pointer-events: none;
+    }
+
+    /* Resting Place (Stone in Alpine Meadow) */
+    .resting-place {
+      position: relative;
+      width: 100%;
+      min-height: 520px;
+      padding: 56px 18px 64px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--stone-ground);
+    }
+
+    .meadow-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .stone-card {
+      position: relative;
+      z-index: 1;
+      width: min(332px, 100%);
+      min-height: 360px;
+      border-radius: var(--radius-panel);
+      overflow: hidden;
+      box-shadow: var(--shadow-stone);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 36px 26px;
+      background: radial-gradient(circle at center, #faf8f5 0%, #f0ede7 65%, #e8e5df 100%);
+    }
+
+    .stone-photo {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.32;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .stone-content {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .stone-heading {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: 20px;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+      color: var(--ink-deep);
+    }
+
+    .stone-copy {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-deep);
+      max-width: 260px;
+      word-break: keep-all;
+    }
+
+    .stone-divider {
+      width: 36px;
+      height: 1px;
+      background-color: var(--muted-today);
+      opacity: 0.6;
+    }
+
+    .stone-verse {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 17px;
+      line-height: 1.65;
+      color: var(--ink-deep);
+      max-width: 260px;
+      word-break: keep-all;
+    }
+
+    .stone-ref {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 15px;
+      color: var(--ink);
+    }
+
+    /* Credit */
+    .garden-credit {
+      text-align: center;
+      padding: 24px 18px 16px;
+      font-size: 13px;
+      color: var(--muted-credit);
+      background-color: #ffffff;
+    }
+
+    /* Fixed Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      background-color: rgba(255, 255, 255, 0.95);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      border-top: 1px solid var(--bar-border);
+      padding: 10px 18px calc(10px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-bar-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .bar-btn-mine {
+      background: transparent;
+      color: var(--ink);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 16px;
+      border-radius: 12px;
+      min-height: 46px;
+    }
+
+    .bar-btn-mine:hover {
+      background-color: var(--panel-bg);
+    }
+
+    .bar-btn-post {
+      background-color: var(--green);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 600;
+      padding: 12px 24px;
+      border-radius: var(--radius-pill);
+      min-height: 46px;
+      box-shadow: 0 3px 10px rgba(22, 201, 65, 0.24);
+    }
+
+    .bar-btn-post:hover {
+      background-color: var(--green-pressed);
+    }
+
+    /* Bottom Sheet Modal */
+    .sheet-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background-color: rgba(78, 61, 43, 0.42);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 220ms ease, visibility 220ms ease;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-backdrop.open {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .sheet-panel {
+      width: 100%;
+      max-width: 540px;
+      background-color: #ffffff;
+      border-radius: 26px 26px 0 0;
+      padding: 14px 22px calc(24px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 28px rgba(78, 61, 43, 0.16);
+      transform: translateY(100%);
+      transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+      max-height: 88vh;
+      overflow-y: auto;
+    }
+
+    .sheet-backdrop.open .sheet-panel {
+      transform: translateY(0);
+    }
+
+    .sheet-handle {
+      width: 42px;
+      height: 5px;
+      border-radius: 99px;
+      background-color: var(--rim);
+      margin: 0 auto 16px;
+    }
+
+    .sheet-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .sheet-close {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid var(--rim);
+      background-color: var(--panel-bg);
+      color: var(--ink);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .sheet-plant-stage {
+      width: 148px;
+      height: 148px;
+      margin: 0 auto 18px;
+      border-radius: 20px;
+      background-color: var(--well-bg);
+      overflow: hidden;
+      position: relative;
+      box-shadow: inset 0 0 0 1px var(--rim);
+    }
+
+    .sheet-plant-stage img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .sheet-plant-stage.growing img {
+      transform: scale(1.1);
+    }
+
+    .sheet-title {
+      margin: 0 0 6px;
+      font-family: var(--font-serif);
+      font-size: 22px;
+      line-height: 1.4;
+      color: var(--ink);
+      text-align: center;
+      word-break: keep-all;
+    }
+
+    .sheet-meta {
+      margin: 0 0 18px;
+      font-size: 15px;
+      color: var(--muted-water);
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .sheet-body {
+      background-color: #faf7f2;
+      border: 1px solid var(--rim);
+      border-radius: 16px;
+      padding: 18px;
+      font-size: 17px;
+      line-height: 1.7;
+      color: var(--ink-deep);
+      margin-bottom: 20px;
+      word-break: keep-all;
+    }
+
+    .sheet-thankyou-label {
+      display: inline-block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #a96379;
+      background-color: #fdf0f4;
+      padding: 4px 10px;
+      border-radius: 99px;
+      margin-bottom: 10px;
+    }
+
+    .sheet-action-btn {
+      width: 100%;
+      min-height: 54px;
+      font-size: 18px;
+      font-weight: 600;
+      border-radius: var(--radius-pill);
+      background-color: var(--green);
+      color: #ffffff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(22, 201, 65, 0.28);
+      transition: background-color 150ms ease, transform 120ms ease;
+    }
+
+    .sheet-action-btn:hover {
+      background-color: var(--green-pressed);
+    }
+
+    .sheet-action-btn.is-done {
+      background-color: var(--panel-bg);
+      color: var(--ink);
+      box-shadow: none;
+    }
+
+    .sheet-feedback {
+      text-align: center;
+      margin: 12px 0 0;
+      font-size: 15px;
+      color: var(--green-check);
+      font-weight: 600;
+      min-height: 22px;
+    }
+
+    /* Post Prayer Form inside Sheet */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 7px;
+    }
+
+    .form-input,
+    .form-textarea {
+      width: 100%;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      color: var(--ink-deep);
+      background-color: #faf7f2;
+      border: 1px solid var(--rim);
+      border-radius: 12px;
+      padding: 13px 14px;
+      outline: none;
+    }
+
+    .form-input:focus,
+    .form-textarea:focus {
+      border-color: var(--green);
+      background-color: #ffffff;
+    }
+
+    .form-textarea {
+      min-height: 110px;
+      resize: vertical;
+      line-height: 1.6;
+    }
+
+    .form-check {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 15px;
+      color: var(--ink);
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    .form-check input {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--green);
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(12px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Desktop Enhancements */
+    @media (min-width: 720px) {
+      .garden-header {
+        padding: 40px 24px 22px;
+      }
+
+      .garden-title {
+        font-size: 38px;
+      }
+
+      .today-panel {
+        margin: 8px 24px 0;
+        padding: 22px 24px;
+      }
+
+      .garden-instruction {
+        margin: 24px 24px 20px;
+      }
+
+      .garden-list {
+        padding: 0 24px;
+        gap: 18px;
+      }
+
+      .plant-well {
+        width: 118px;
+        height: 118px;
+      }
+
+      .planter-title {
+        font-size: 19px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .light-beams,
+      .garden-title,
+      .garden-intro,
+      .header-actions,
+      .today-panel,
+      .garden-instruction,
+      .water-slot.filled {
+        animation: none !important;
+      }
+
+      .planter-box {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Heavenly Sky Backdrop: Gracious Light Beams & Distant Holy City -->
+  <div class="heavenly-backdrop" aria-hidden="true">
+    <div class="light-beams"></div>
+    <div class="holy-city-horizon">
+      <svg viewBox="0 0 800 140" fill="none" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMax slice">
+        <!-- Soft distant silhouettes of a holy city above the clouds -->
+        <path d="M0 140 L0 112 Q80 98 150 110 Q210 92 260 105 L260 88 L272 88 L272 74 L282 64 L292 74 L292 88 L308 88 L308 66 L326 66 L326 52 Q342 36 358 52 L358 66 L378 66 L378 46 L392 30 L406 46 L406 66 L424 66 L424 54 Q438 40 452 54 L452 72 L472 72 L472 86 L490 86 L490 68 L502 58 L514 68 L514 96 Q580 88 640 106 Q720 96 800 112 L800 140 Z" fill="#efe4d2" />
+        <path d="M120 140 Q200 114 290 124 Q395 102 500 122 Q600 112 700 140 Z" fill="#f7efe3" opacity="0.85" />
+      </svg>
+    </div>
+  </div>
+
+  <div class="page-shell">
+    <!-- 1. Top Header -->
+    <header class="garden-header">
+      <div class="church-badge">신탄진침례교회</div>
+      <div class="header-title-wrap">
+        <h1 class="garden-title">함께 물 주는 기도 정원</h1>
+      </div>
+      <p class="garden-intro">
+        기도 제목 하나하나가 작은 씨앗이에요. 기도할 때마다 물을 주고, 자라게 하시는 하나님을 함께 기다려요.
+      </p>
+      <div class="header-actions">
+        <button type="button" class="btn btn-primary" id="openPostTop">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          기도 부탁하기
+        </button>
+        <button type="button" class="btn btn-secondary" id="toggleMineTop">내 기도</button>
+      </div>
+    </header>
+
+    <!-- 2. Today Watered Panel -->
+    <section class="today-panel" aria-label="오늘 물 준 화분">
+      <div class="today-left">
+        <div class="watering-can-badge" aria-hidden="true">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 10h9v8a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-8z" />
+            <path d="M14 12l5-4" />
+            <path d="M18 7l2 2" />
+            <path d="M7 10V7a3 3 0 0 1 6 0v3" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="today-title">오늘 물 준 화분</h2>
+          <p class="today-sub" id="todayStatusText">오늘 1개의 화분에 물을 주었어요</p>
+        </div>
+      </div>
+      <div class="water-slots" id="waterSlots" aria-label="오늘 물 준 횟수">
+        <div class="water-slot filled" aria-label="물 줌 1">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+        </div>
+        <div class="water-slot" aria-label="빈 물방울 2">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5C12 3.5 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3.5 12 3.5z" />
+          </svg>
+        </div>
+        <div class="water-slot" aria-label="빈 물방울 3">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3.5C12 3.5 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3.5 12 3.5z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Filter Active Banner -->
+    <div class="filter-banner" id="filterBanner">
+      <span><strong>내 기도</strong>만 모아 보고 있어요.</span>
+      <button type="button" class="filter-reset" id="resetFilterBtn">전체 기도 보기</button>
+    </div>
+
+    <!-- 3. Instruction Line -->
+    <p class="garden-instruction">
+      물을 적게 받은 화분부터 놓고, 꽃이 핀 응답은 사이사이에 놓았어요.
+    </p>
+
+    <!-- 4. Planter Boxes -->
+    <main class="garden-list" id="gardenList" aria-label="기도 화분 목록">
+      <!-- Rendered statically and enhanced by JS -->
+    </main>
+
+    <div class="more-wrap" id="moreWrap">
+      <button type="button" class="btn btn-more" id="loadMoreBtn">기도 6개 더 보기</button>
+    </div>
+
+    <!-- Horizon Cloud Band -->
+    <div class="cloud-horizon-band" aria-hidden="true">
+      <img
+        src="images/0.jpg"
+        alt="illustration: wide band of soft blurred cream and white clouds at the horizon"
+        data-img="8"
+      />
+    </div>
+
+    <!-- 5. Resting Place -->
+    <section class="resting-place" aria-label="기도하는 곳">
+      <img
+        class="meadow-bg"
+        src="images/1.jpg"
+        alt="illustration: wide panoramic alpine meadow dense with small yellow, orange, red and pink wildflowers and deep green foliage"
+        data-img="6"
+      />
+      <div class="stone-card">
+        <img
+          class="stone-photo"
+          src="images/2.jpg"
+          alt="upright pale rounded river stone with finely pitted chalky surface softly lit from upper left"
+          data-img="7"
+        />
+        <div class="stone-content">
+          <h2 class="stone-heading">기도하는 곳</h2>
+          <p class="stone-copy">
+            매주 화요일 오전 10시 30분, 소예배실에서 중보기도팀이 이 기도 제목들을 들고 함께 기도해요.
+          </p>
+          <div class="stone-divider" aria-hidden="true"></div>
+          <p class="stone-verse">
+            나는 심었고 아볼로는 물을 주었으되 오직 하나님은 자라나게 하셨나니
+          </p>
+          <p class="stone-ref">(고린도전서 3:6)</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="garden-credit">신탄진침례교회 · 기도 정원</footer>
+  </div>
+
+  <!-- 7. Fixed Bottom Bar -->
+  <nav class="bottom-bar" aria-label="빠른 메뉴">
+    <div class="bottom-bar-inner">
+      <button type="button" class="btn bar-btn-mine" id="toggleMineBottom">내 기도</button>
+      <button type="button" class="btn bar-btn-post" id="openPostBottom">기도 부탁하기</button>
+    </div>
+  </nav>
+
+  <!-- 6. Prayer Detail Bottom Sheet -->
+  <div class="sheet-backdrop" id="detailSheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <span style="font-size: 14px; font-weight: 600; color: var(--muted-today);" id="sheetStageBadge">씨앗 단계</span>
+        <button type="button" class="sheet-close" id="closeDetailSheet" aria-label="닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <div class="sheet-plant-stage" id="sheetPlantWrap">
+        <img id="sheetPlantImg" src="images/3.jpg" alt="기도 화분 식물" data-img="0" />
+      </div>
+      <h3 class="sheet-title" id="sheetTitle">기도 제목</h3>
+      <p class="sheet-meta" id="sheetMeta">익명 · 물 0번</p>
+      <div class="sheet-body" id="sheetBody"></div>
+      <button type="button" class="sheet-action-btn" id="sheetActionBtn">물 주며 기도했어요</button>
+      <p class="sheet-feedback" id="sheetFeedback" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <!-- Post New Prayer Bottom Sheet -->
+  <div class="sheet-backdrop" id="postSheet" role="dialog" aria-modal="true" aria-labelledby="postSheetTitle">
+    <div class="sheet-panel">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <div class="sheet-header">
+        <h3 style="margin: 0; font-family: var(--font-serif); font-size: 21px; color: var(--ink);" id="postSheetTitle">기도 씨앗 심기</h3>
+        <button type="button" class="sheet-close" id="closePostSheet" aria-label="닫기">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18" />
+            <line x1="6" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+      </div>
+      <form id="postPrayerForm">
+        <div class="form-group">
+          <label class="form-label" for="prayerTitleInput">기도 제목 (화분 앞에 보여요)</label>
+          <input class="form-input" id="prayerTitleInput" type="text" placeholder="예: 어머니 무릎 수술이 잘 끝나도록" required maxlength="40" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prayerFullInput">함께 나눌 기도 내용</label>
+          <textarea class="form-textarea" id="prayerFullInput" placeholder="다음 주 화요일에 어머니가 무릎 수술을 받으세요. 수술이 잘 끝나고, 회복하시는 동안 덜 아프시도록 기도해 주세요." required></textarea>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="prayerNameInput">이름 (선택)</label>
+          <input class="form-input" id="prayerNameInput" type="text" placeholder="예: 김 집사" maxlength="16" />
+          <label class="form-check">
+            <input type="checkbox" id="prayerAnonCheck" checked />
+            익명으로 올리기
+          </label>
+        </div>
+        <button type="submit" class="sheet-action-btn">기도 정원에 씨앗 심기</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STAGE_IMAGES = {
+        0: {
+          src: "images/3.jpg",
+          alt: "illustration: glossy brown seed resting on soft mossy green moss on pale sage ground",
+          dataImg: "0",
+          label: "씨앗"
+        },
+        1: {
+          src: "images/4.jpg",
+          alt: "illustration: slender bright-green sprout rising from dark earth on pale sage ground",
+          dataImg: "1",
+          label: "새싹"
+        },
+        2: {
+          src: "images/5.jpg",
+          alt: "illustration: small green plant with four rounded leaves fanning out of earth on pale sage ground",
+          dataImg: "2",
+          label: "네 잎"
+        },
+        3: {
+          src: "images/6.jpg",
+          alt: "illustration: fuller leafy green bushy plant with several stems growing from soil on pale sage ground",
+          dataImg: "3",
+          label: "무성한 잎"
+        },
+        4: {
+          src: "images/7.jpg",
+          alt: "illustration: leafy green plant topped by one closed pointed bud on pale sage ground",
+          dataImg: "4",
+          label: "꽃봉오리"
+        },
+        5: {
+          src: "images/8.jpg",
+          alt: "illustration: single soft pink five-petal flower with warm yellow centre on pale sage ground",
+          dataImg: "5",
+          label: "응답 꽃"
+        }
+      };
+
+      const INITIAL_PRAYERS = [
+        {
+          id: 1,
+          title: "남편 건강 검진 결과가 좋도록",
+          author: "익명",
+          waters: 0,
+          stage: 0,
+          answered: false,
+          mine: false,
+          fullText: "이번 주 목요일에 남편이 종합 건강 검진을 받습니다. 큰 이상 없이 건강한 결과가 나오고, 마음의 염려를 내려놓을 수 있도록 함께 기도해 주세요."
+        },
+        {
+          id: 2,
+          title: "오래 다투던 동생과 화해하도록",
+          author: "한 집사",
+          waters: 1,
+          stage: 1,
+          answered: false,
+          mine: false,
+          fullText: "몇 해 동안 마음이 멀어진 동생과 다시 손을 잡고 싶습니다. 먼저 부드러운 말로 다가갈 용기를 주시고, 서로의 상처가 아물도록 기도해 주세요."
+        },
+        {
+          id: 3,
+          title: "오랜 불면이 나아지도록",
+          author: "익명",
+          waters: 2,
+          stage: 2,
+          answered: false,
+          mine: false,
+          fullText: "밤마다 잠들기 어려워 몸과 마음이 많이 지쳐 있습니다. 주님 안에서 평안히 눕고 단잠을 잘 수 있도록 기도 부탁드립니다."
+        },
+        {
+          id: 4,
+          title: "고3 아들이 진로를 잘 정하도록",
+          author: "내 기도",
+          waters: 3,
+          stage: 3,
+          answered: false,
+          mine: true,
+          fullText: "고3 아들이 앞으로의 진로를 놓고 많이 고민하고 있습니다. 불안해하지 않고 하나님이 주신 은사를 따라 지혜롭게 결정할 수 있도록 기도해 주세요."
+        },
+        {
+          id: 5,
+          title: "아버지가 무사히 퇴원하시도록",
+          author: "응답됐어요",
+          waters: 12,
+          stage: 5,
+          answered: true,
+          mine: false,
+          fullText: "아버지가 어제 퇴원하셨어요. 함께 기도해 주셔서 정말 고마워요."
+        },
+        {
+          id: 6,
+          title: "조카가 자격증 시험을 잘 치르도록",
+          author: "이모",
+          waters: 4,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "오랫동안 열심히 준비해 온 조카가 이번 주말에 자격증 시험을 봅니다. 떨지 않고 준비한 실력을 온전히 발휘할 수 있도록 기도해 주세요."
+        },
+        {
+          id: 7,
+          title: "옮긴 회사에 잘 적응하도록",
+          author: "김○○ 성도",
+          waters: 5,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "새로 옮긴 직장에서 좋은 동료들을 만나고 맡은 일에 빠르게 적응할 수 있도록, 매일의 출근길에 평안을 주시기를 기도합니다."
+        },
+        {
+          id: 8,
+          title: "가게 형편이 나아지도록",
+          author: "익명",
+          waters: 6,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "요즘 손님이 줄어 마음이 무겁습니다. 낙심하지 않고 성실히 문을 열 수 있도록, 필요한 은혜와 길을 열어 주시기를 함께 기도해 주세요."
+        },
+        {
+          id: 9,
+          title: "첫 아이를 건강하게 만나도록",
+          author: "익명",
+          waters: 7,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "출산을 한 달 앞두고 있습니다. 산모와 아기 모두 건강하게 출산의 날을 맞이하고 감사함으로 첫 아이를 품에 안을 수 있도록 기도해 주세요."
+        },
+        {
+          id: 10,
+          title: "딸이 일할 곳을 찾도록",
+          author: "응답됐어요",
+          waters: 15,
+          stage: 5,
+          answered: true,
+          mine: false,
+          fullText: "딸이 감사하게도 원하던 곳에 합격해서 다음 주부터 출근해요. 오래 함께 기도해 주신 성도님들께 진심으로 감사드려요."
+        }
+      ];
+
+      const EXTRA_PRAYERS = [
+        {
+          id: 11,
+          title: "어머니 무릎 수술이 잘 끝나도록",
+          author: "박 권사",
+          waters: 2,
+          stage: 2,
+          answered: false,
+          mine: false,
+          fullText: "다음 주 화요일에 어머니가 무릎 수술을 받으세요. 수술이 잘 끝나고, 회복하시는 동안 덜 아프시도록 기도해 주세요."
+        },
+        {
+          id: 12,
+          title: "군 복무 중인 아들이 안전하도록",
+          author: "익명",
+          waters: 4,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "훈련과 일과 가운데 아들의 몸과 마음을 지켜 주시고, 좋은 선임과 동기들을 만나 건강하게 지내도록 기도해 주세요."
+        },
+        {
+          id: 13,
+          title: "선교사님 가정에 새 힘을 주시도록",
+          author: "선교부",
+          waters: 5,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "타국에서 복음을 전하시는 선교사님 가정의 건강과 사역을 지켜 주시고, 필요한 모든 것을 채워 주시기를 함께 기도해요."
+        },
+        {
+          id: 14,
+          title: "이사할 집이 순조롭게 구해지도록",
+          author: "최 집사",
+          waters: 3,
+          stage: 3,
+          answered: false,
+          mine: false,
+          fullText: "가족이 함께 평안히 지낼 수 있는 좋은 집을 제때에 만나고, 모든 계약과 이사 과정이 순조롭게 진행되도록 기도해 주세요."
+        },
+        {
+          id: 15,
+          title: "손주가 어린이집에 잘 적응하도록",
+          author: "이 권사",
+          waters: 6,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "처음 어린이집에 다니기 시작한 손주가 울지 않고 친구들과 즐겁게 어울리며 건강하게 자라도록 기도 부탁드려요."
+        },
+        {
+          id: 16,
+          title: "교회 여름 성경학교를 위하여",
+          author: "주일학교",
+          waters: 8,
+          stage: 4,
+          answered: false,
+          mine: false,
+          fullText: "준비하는 선생님들에게 지혜와 기쁨을 주시고, 참여하는 모든 아이들이 하나님의 사랑을 깊이 만나는 시간이 되도록 기도해 주세요."
+        }
+      ];
+
+      let prayers = INITIAL_PRAYERS.slice();
+      let extraLoaded = false;
+      let filterMine = false;
+      let todayWateredCount = 1;
+      let activePrayerId = null;
+
+      const gardenList = document.getElementById("gardenList");
+      const moreWrap = document.getElementById("moreWrap");
+      const loadMoreBtn = document.getElementById("loadMoreBtn");
+      const waterSlotsEl = document.getElementById("waterSlots");
+      const todayStatusText = document.getElementById("todayStatusText");
+      const filterBanner = document.getElementById("filterBanner");
+      const toggleMineTop = document.getElementById("toggleMineTop");
+      const toggleMineBottom = document.getElementById("toggleMineBottom");
+      const resetFilterBtn = document.getElementById("resetFilterBtn");
+
+      const detailSheet = document.getElementById("detailSheet");
+      const closeDetailSheet = document.getElementById("closeDetailSheet");
+      const sheetStageBadge = document.getElementById("sheetStageBadge");
+      const sheetPlantWrap = document.getElementById("sheetPlantWrap");
+      const sheetPlantImg = document.getElementById("sheetPlantImg");
+      const sheetTitle = document.getElementById("sheetTitle");
+      const sheetMeta = document.getElementById("sheetMeta");
+      const sheetBody = document.getElementById("sheetBody");
+      const sheetActionBtn = document.getElementById("sheetActionBtn");
+      const sheetFeedback = document.getElementById("sheetFeedback");
+
+      const postSheet = document.getElementById("postSheet");
+      const openPostTop = document.getElementById("openPostTop");
+      const openPostBottom = document.getElementById("openPostBottom");
+      const closePostSheet = document.getElementById("closePostSheet");
+      const postPrayerForm = document.getElementById("postPrayerForm");
+
+      function updateTodaySlots() {
+        const slots = waterSlotsEl.querySelectorAll(".water-slot");
+        slots.forEach((slot, idx) => {
+          if (idx < todayWateredCount) {
+            slot.classList.add("filled");
+            slot.innerHTML =
+              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12" /></svg>';
+          } else {
+            slot.classList.remove("filled");
+            slot.innerHTML =
+              '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5C12 3.5 6 10.2 6 14.5a6 6 0 0 0 12 0C18 10.2 12 3.5 12 3.5z" /></svg>';
+          }
+        });
+        if (todayWateredCount >= 3) {
+          todayStatusText.textContent = "오늘 " + todayWateredCount + "개의 화분에 물을 주었어요 · 감사해요!";
+        } else {
+          todayStatusText.textContent = "오늘 " + todayWateredCount + "개의 화분에 물을 주었어요";
+        }
+      }
+
+      const observer = "IntersectionObserver" in window
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("revealed");
+                  observer.unobserve(entry.target);
+                }
+              });
+            },
+            { threshold: 0.08 }
+          )
+        : null;
+
+      function renderGarden() {
+        const visible = filterMine ? prayers.filter((p) => p.mine) : prayers;
+        gardenList.innerHTML = "";
+
+        visible.forEach((item, index) => {
+          const stageInfo = STAGE_IMAGES[item.stage] || STAGE_IMAGES[0];
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "planter-box" + (item.answered ? " is-answered" : "") + (item.mine ? " is-mine" : "");
+          if (index < 3) btn.classList.add("revealed");
+
+          const metaText = item.answered
+            ? "응답됐어요"
+            : item.author + " · 물 " + item.waters + "번";
+
+          btn.innerHTML =
+            '<div class="plant-well">' +
+              '<img src="' + stageInfo.src + '" alt="' + stageInfo.alt + '" data-img="' + stageInfo.dataImg + '" loading="lazy" />' +
+            '</div>' +
+            '<div class="planter-front">' +
+              '<h3 class="planter-title">' + item.title + '</h3>' +
+              '<div class="planter-meta">' +
+                '<span class="planter-count">' + metaText + '</span>' +
+                '<span class="planter-stage-pill">' + stageInfo.label + '</span>' +
+              '</div>' +
+            '</div>';
+
+          btn.addEventListener("click", () => openDetail(item.id));
+          gardenList.appendChild(btn);
+
+          if (observer && index >= 3) {
+            observer.observe(btn);
+          } else {
+            btn.classList.add("revealed");
+          }
+        });
+
+        moreWrap.style.display = extraLoaded || filterMine ? "none" : "block";
+        filterBanner.classList.toggle("visible", filterMine);
+        toggleMineTop.classList.toggle("is-active", filterMine);
+      }
+
+      function openDetail(id) {
+        const item = prayers.find((p) => p.id === id);
+        if (!item) return;
+        activePrayerId = id;
+        const stageInfo = STAGE_IMAGES[item.stage] || STAGE_IMAGES[0];
+
+        sheetStageBadge.textContent = item.answered ? "응답된 기도" : stageInfo.label + " 단계";
+        sheetPlantImg.src = stageInfo.src;
+        sheetPlantImg.alt = stageInfo.alt;
+        sheetPlantImg.setAttribute("data-img", stageInfo.dataImg);
+        sheetTitle.textContent = item.title;
+        sheetMeta.textContent = item.answered ? "응답됐어요" : item.author + " · 물 " + item.waters + "번";
+
+        if (item.answered) {
+          sheetBody.innerHTML =
+            '<span class="sheet-thankyou-label">감사 인사</span><div>' + item.fullText + "</div>";
+          sheetActionBtn.textContent = "함께 기뻐해요";
+        } else {
+          sheetBody.textContent = item.fullText;
+          sheetActionBtn.textContent = "물 주며 기도했어요";
+        }
+
+        sheetActionBtn.classList.remove("is-done");
+        sheetActionBtn.disabled = false;
+        sheetFeedback.textContent = "";
+        detailSheet.classList.add("open");
+      }
+
+      function closeDetail() {
+        detailSheet.classList.remove("open");
+        activePrayerId = null;
+      }
+
+      sheetActionBtn.addEventListener("click", () => {
+        const item = prayers.find((p) => p.id === activePrayerId);
+        if (!item) return;
+
+        if (item.answered) {
+          sheetActionBtn.classList.add("is-done");
+          sheetActionBtn.textContent = "함께 기뻐했어요";
+          sheetActionBtn.disabled = true;
+          sheetFeedback.textContent = "응답하신 하나님께 함께 감사드려요.";
+          return;
+        }
+
+        item.waters += 1;
+        if (item.stage < 4) {
+          item.stage += 1;
+        }
+        todayWateredCount += 1;
+        updateTodaySlots();
+
+        const nextStage = STAGE_IMAGES[item.stage] || STAGE_IMAGES[4];
+        sheetPlantWrap.classList.add("growing");
+        setTimeout(() => sheetPlantWrap.classList.remove("growing"), 380);
+
+        sheetPlantImg.src = nextStage.src;
+        sheetPlantImg.alt = nextStage.alt;
+        sheetPlantImg.setAttribute("data-img", nextStage.dataImg);
+        sheetStageBadge.textContent = nextStage.label + " 단계";
+        sheetMeta.textContent = item.author + " · 물 " + item.waters + "번";
+        sheetActionBtn.classList.add("is-done");
+        sheetActionBtn.textContent = "기도하며 물을 주었어요";
+        sheetActionBtn.disabled = true;
+        sheetFeedback.textContent = "식물이 한 단계 더 자랐어요. 기도해 주셔서 감사해요!";
+
+        renderGarden();
+      });
+
+      loadMoreBtn.addEventListener("click", () => {
+        if (extraLoaded) return;
+        extraLoaded = true;
+        prayers = prayers.concat(EXTRA_PRAYERS);
+        renderGarden();
+      });
+
+      function toggleMineFilter() {
+        filterMine = !filterMine;
+        renderGarden();
+        if (filterMine) {
+          gardenList.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+
+      toggleMineTop.addEventListener("click", toggleMineFilter);
+      toggleMineBottom.addEventListener("click", toggleMineFilter);
+      resetFilterBtn.addEventListener("click", () => {
+        filterMine = false;
+        renderGarden();
+      });
+
+      closeDetailSheet.addEventListener("click", closeDetail);
+      detailSheet.addEventListener("click", (e) => {
+        if (e.target === detailSheet) closeDetail();
+      });
+
+      function openPost() {
+        postSheet.classList.add("open");
+      }
+
+      function closePost() {
+        postSheet.classList.remove("open");
+      }
+
+      openPostTop.addEventListener("click", openPost);
+      openPostBottom.addEventListener("click", openPost);
+      closePostSheet.addEventListener("click", closePost);
+      postSheet.addEventListener("click", (e) => {
+        if (e.target === postSheet) closePost();
+      });
+
+      postPrayerForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const titleVal = document.getElementById("prayerTitleInput").value.trim();
+        const fullVal = document.getElementById("prayerFullInput").value.trim();
+        const nameVal = document.getElementById("prayerNameInput").value.trim();
+        const isAnon = document.getElementById("prayerAnonCheck").checked;
+
+        if (!titleVal || !fullVal) return;
+
+        const newPrayer = {
+          id: Date.now(),
+          title: titleVal,
+          author: isAnon ? "내 기도" : (nameVal || "내 기도"),
+          waters: 0,
+          stage: 0,
+          answered: false,
+          mine: true,
+          fullText: fullVal
+        };
+
+        prayers.unshift(newPrayer);
+        filterMine = false;
+        renderGarden();
+        postPrayerForm.reset();
+        document.getElementById("prayerAnonCheck").checked = true;
+        closePost();
+        gardenList.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeDetail();
+          closePost();
+        }
+      });
+
+      updateTodaySlots();
+      renderGarden();
+    })();
+  </script>
+</body>
+</html>
