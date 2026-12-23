@@ -1,14 +1,16 @@
 # 기도 섬 모델 만들기 (블렌더 3.2, 명령 줄)
 #   blender -b --factory-startup --python build.py -- <작업 폴더> <내보낼 .glb>
 # 받은 소품: Tiny Treats 'Homely House', 'Pretty Park' (Isa Lousberg, CC0). 나머지(섬·집 두 채·문·다리·동물·성)는 여기서 직접 만든다.
-import bpy, bmesh, sys, os, glob, json, math, random, struct, colorsys, time
+import bpy, bmesh, sys, os, glob, math, random, colorsys, time
 import numpy as np
 from mathutils import Vector, Matrix, noise
 from mathutils.bvhtree import BVHTree
 ROOT = sys.argv[sys.argv.index('--') + 1]
 OUT = sys.argv[sys.argv.index('--') + 2]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import Kit, Surf, IDS, hexc, mix, smooth, direc, spread
+from kit import Kit, Surf, IDS, hexc, mix, smooth, direc
+from glb import Glb, Soup, extract
+import friends
 bpy.ops.wm.read_factory_settings(use_empty=True)
 T0 = time.time()
 
@@ -293,22 +295,6 @@ k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); belly(k, B, '#F6DFC2'); k.b
 k = Kit(n + '_head'); k.blob(H, C); face(k, H, '#F8E3C8', blush='#F09C86')
 for s in (-1, 1): k.ball((s * .262, .02, 1.055), (.118, .070, .115), C, rot=(0, s * 20, 0)); k.ball((s * .260, -.030, 1.053), (.070, .046, .068), '#F5CDAE', rot=(0, s * 20, 0), seg=12, ring=8)
 headdone(k)
-# 어린양
-C = ('#FFFFFE', '#F1EAF1'); F = ('#FCE6D4', '#F1CDB4'); n = 'lamb'; rnd = random.Random(5); dv = lambda az, el: tuple(direc(az, el)); ang = lambda a, b: math.degrees(math.acos(max(-1, min(1, sum(p * q for p, q in zip(a, b))))))
-# 몸: 고르게 편 털뭉치 서른 개를 한 겹으로
-fb = spread([], 30, seed=8); k = Kit(n + '_body'); k.fleece((0, .008, .322), (.238, .208, .252), [(p, .86, .104 * rnd.uniform(.93, 1.09)) for p in fb], C); k.ball((0, .262, .27), (.080, .074, .078), C, seg=12, ring=8); reg(k.done(auto=60)); limbs(n, F, ('#8E7C86', '#6C5C68'))
-LH = Surf(HEADC, [((0, 0, .785), (.352, .325, .305)), ((-.150, -.130, .700), (.185, .175, .155)), ((.150, -.130, .700), (.185, .175, .155))], .15)
-# 머리: 이마를 따라 아치로 일곱 뭉치, 나머지는 뒤통수까지 고르게. 얼굴 쪽 속심은 살 아래로 낮춘다
-ARC = [(0, 44, .138), (31, 37, .126), (-31, 37, .126), (57, 20, .120), (-57, 20, .120), (76, -4, .112), (-76, -4, .112)]; arc = [dv(a, e) for a, e, r in ARC]
-def woolly(d):
-    az = abs(math.degrees(math.atan2(d[0], -d[1]))); el = math.degrees(math.asin(max(-1, min(1, d[2]))))
-    return min(ang(d, a) for a in arc) >= 30 and not (az < 82 and el < 52 - (az / 82) ** 2 * 50) and el > -44
-def brow(d):
-    az = np.degrees(np.arctan2(d[:, 0], -d[:, 1])); el = np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); x = np.clip((np.abs(az / 74) ** 2 + (np.clip(el + 6, 0, 90) / 40) ** 2 - .75) / .55, 0, 1); return .70 + .30 * x * x * (3 - 2 * x)
-k = Kit(n + '_head'); k.blob(LH, F, seg=24, ring=16); face(k, LH, '#FFF3E8', nose='#C98585'); rnd = random.Random(5)
-k.fleece((0, .032, .852), (.338, .308, .256), [(a, .86, r) for a, (_, _, r) in zip(arc, ARC)] + [(p, .84, .134 * rnd.uniform(.93, 1.09)) for p in spread(arc, 19, woolly)], C, hide=LH, shrink=brow)
-for s in (-1, 1): k.ball((s * .418, -.015, .782), (.128, .054, .072), F, rot=(0, s * 27, 0), seg=14, ring=9); k.ball((s * .418, -.043, .778), (.084, .036, .043), '#FFBDB9', rot=(0, s * 27, 0), seg=12, ring=8)
-headdone(k)
 # 고양이
 C = ('#FFD7A2', '#F2AF6C'); n = 'cat'
 k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); belly(k, B, '#FFF6E6')
@@ -337,77 +323,14 @@ k = Kit('scarf'); k.tube([(math.cos(a) * .232, math.sin(a) * .208, .548 + .012 *
 k.box((.115, -.240, .43), (.105, .05, .20), ('#FF9C8C', '#EE6F63'), bevel=.022, rot=(6, 12, 0), pid='scarf'); reg(k.done(auto=60))
 print('MODEL', round(time.time() - T0, 1), 's')
 
+# ── 그림을 보고 빚은 친구들 (friends.py): 가까이 보는 내 동물은 따로 파일 하나씩, 멀리 서 있는 이웃은 가벼운 한 덩어리로 ──
+FRIENDS = {}
+for a, made in friends.MADE.items():
+    FRIENDS[a] = made(); [reg(o) for o in FRIENDS[a].values()]
+print('FRIENDS', list(FRIENDS), round(time.time() - T0, 1), 's')
+
 # ───────── 3. 꺼내기 · 섬 꾸미기 · 그늘 굽기 ─────────
-CACHE = {}
-def extract(ob):
-    if ob.name in CACHE: return CACHE[ob.name]
-    me = ob.data; me.use_auto_smooth = True; me.calc_normals_split(); me.calc_loop_triangles(); L = len(me.loops)
-    vi = np.zeros(L, np.int32); me.loops.foreach_get('vertex_index', vi); nr = np.zeros(L * 3, np.float32); me.loops.foreach_get('normal', nr)
-    co = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('co', co)
-    cl = np.zeros(L * 4, np.float32); me.vertex_colors['Col'].data.foreach_get('color', cl)
-    pid = np.zeros(len(me.polygons), np.int32); me.attributes['pid'].data.foreach_get('value', pid)
-    st = np.zeros(len(me.polygons), np.int32); tt = st.copy(); me.polygons.foreach_get('loop_start', st); me.polygons.foreach_get('loop_total', tt)
-    tri = np.zeros(len(me.loop_triangles) * 3, np.int32); me.loop_triangles.foreach_get('loops', tri)
-    CACHE[ob.name] = (co.reshape(-1, 3)[vi], nr.reshape(-1, 3), cl.reshape(-1, 4)[:, :3], np.repeat(pid, tt)[np.argsort(np.concatenate([np.arange(s, s + n) for s, n in zip(st, tt)]))] if len(st) else pid, tri.reshape(-1, 3))
-    return CACHE[ob.name]
-
-class Soup:
-    def __init__(s, name): s.name = name; s.P, s.N, s.C, s.I, s.T = [], [], [], [], []; s.n = 0; s.extras = {}
-    def add(s, ob, M=None, tint=None):
-        P, N, C, I, T = extract(ob)
-        if M is not None:
-            m = np.array(M); P = P @ m[:3, :3].T + m[:3, 3]; q = m[:3, :3] / np.linalg.norm(m[:3, 0]); N = N @ q.T
-        if tint: C = tint(C.copy(), I)
-        s.P.append(P); s.N.append(N); s.C.append(C); s.I.append(I); s.T.append(T + s.n); s.n += len(P); return s
-    def flat(s): return [np.concatenate(x) for x in (s.P, s.N, s.C, s.I, s.T)]
-
-DIRS = []
-for i in range(36):
-    u = (i + .5) / 36; a = i * 2.39996; r = math.sqrt(u); DIRS.append((r * math.cos(a), r * math.sin(a), math.sqrt(1 - u)))
-def bake(P, N, T, dist, floor=None):
-    """꼭짓점마다 36줄기를 쏘아 가려진 만큼 어둡게 (0 가림 ~ 1 트임)"""
-    verts = [tuple(p) for p in P.tolist()]; polys = [tuple(t) for t in T.tolist()]
-    if floor: z = floor; n = len(verts); verts += [(-50, -50, z), (50, -50, z), (50, 50, z), (-50, 50, z)]; polys += [(n, n + 1, n + 2), (n, n + 2, n + 3)]
-    tree = BVHTree.FromPolygons(verts, polys, all_triangles=True); ao = np.ones(len(P), np.float32)
-    for i in range(len(P)):
-        n = Vector(N[i]); 
-        if n.length < .1: continue
-        n.normalize(); t = n.orthogonal().normalized(); b = n.cross(t); o = Vector(P[i]) + n * .006; s = 0.0
-        ph = (i * .618) % 1 * 6.283; cp, sp = math.cos(ph), math.sin(ph)
-        for x, y, z in DIRS:
-            x, y = x * cp - y * sp, x * sp + y * cp
-            h = tree.ray_cast(o, t * x + b * y + n * z, dist)
-            if h[0] is not None: s += (1 - h[3] / dist) ** .8 if h[1].dot(n) < .999 or True else 0
-        ao[i] = 1 - s / len(DIRS)
-    return ao
-def lin(c): return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
-SHADE = np.array([.60, .55, .74], np.float32)   # 그늘은 회색이 아니라 옅은 보라
-
-nodes, meshes, accs, views, blob, stat = [], [], [], [], bytearray(), []
-def push(data, target, **acc):
-    while len(blob) % 4: blob.append(0)
-    views.append(dict(buffer=0, byteOffset=len(blob), byteLength=len(data), target=target, **({'byteStride': acc.pop('stride')} if 'stride' in acc else {})))
-    blob.extend(data); accs.append(dict(bufferView=len(views) - 1, **acc)); return len(accs) - 1
-def export(name, soup, loc=(0, 0, 0), ao=.35, floor=None, extras=None, Q=2048.0):
-    P, N, C, I, T = soup.flat()
-    p16 = np.round(np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1) * Q); 
-    if np.abs(p16).max() > 32700: Q = Q * 32000 / np.abs(p16).max(); p16 = np.round(np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1) * Q)
-    n8 = np.clip(np.round(np.stack([N[:, 0], N[:, 2], -N[:, 1]], 1) * 127), -127, 127); c8 = np.round(np.clip(C, 0, 1) * 255)
-    key = np.concatenate([p16.astype(np.int32), n8.astype(np.int32), c8.astype(np.int32), I[:, None].astype(np.int32)], 1)
-    uq, inv = np.unique(key, axis=0, return_inverse=True); inv = inv.reshape(-1); idx = inv[T]
-    idx = idx[(idx[:, 0] != idx[:, 1]) & (idx[:, 1] != idx[:, 2]) & (idx[:, 0] != idx[:, 2])]
-    UP = np.stack([uq[:, 0], -uq[:, 2], uq[:, 1]], 1) / Q; UN = np.stack([uq[:, 3], -uq[:, 5], uq[:, 4]], 1) / 127.0
-    col = lin(uq[:, 6:9] / 255.0)
-    if ao:
-        a = bake(UP, UN, idx, ao, floor); a = np.clip((a - .12) / .88, 0, 1) ** 1.15; a = np.maximum(a, .16)
-        keep = np.isin(uq[:, 9], [IDS['lamp']]); a = np.where(keep, 1, a); col = col * (SHADE + (1 - SHADE) * a[:, None]) * (.80 + .20 * a[:, None])
-    nv = len(uq); A = np.zeros((nv, 4), np.int16); A[:, :3] = uq[:, :3]; Bn = np.zeros((nv, 4), np.int8); Bn[:, :3] = uq[:, 3:6]
-    Cc = np.zeros((nv, 4), np.uint8); Cc[:, :3] = np.clip(np.round(col * 255), 0, 255); Cc[:, 3] = uq[:, 9]
-    ia = push(A.tobytes(), 34962, stride=8, componentType=5122, count=nv, type='VEC3', min=[int(x) for x in A[:, :3].min(0)], max=[int(x) for x in A[:, :3].max(0)])
-    ib = push(Bn.tobytes(), 34962, stride=4, componentType=5120, normalized=True, count=nv, type='VEC3'); ic = push(Cc.tobytes(), 34962, stride=4, componentType=5121, normalized=True, count=nv, type='VEC4')
-    ii = push(idx.astype(np.uint16 if nv < 65536 else np.uint32).tobytes(), 34963, componentType=5123 if nv < 65536 else 5125, count=int(idx.size), type='SCALAR')
-    meshes.append(dict(name=name, primitives=[dict(attributes=dict(POSITION=ia, NORMAL=ib, COLOR_0=ic), indices=ii, material=0)]))
-    nodes.append(dict(name=name, mesh=len(meshes) - 1, translation=[round(loc[0], 5), round(loc[2], 5), round(-loc[1], 5)], scale=[1 / Q] * 3, extras=extras or {})); stat.append((name, nv, len(idx)))
+G = Glb(); export, stat = G.export, G.stat
 def g3(p): return [round(p[0], 4), round(p[2], 4), round(-p[1], 4)]   # 블렌더 좌표 → 화면 좌표
 
 S = .27
@@ -415,7 +338,7 @@ def blossom(c, I):
     m = I == IDS['leaf']; lum = c[m].mean(1, keepdims=True); t = np.clip((lum - .35) / .5, 0, 1); c[m] = np.array(hexc('#EFA3B8')) * (1 - t) + np.array(hexc('#FFDDE4')) * t; return c
 def whitefence(c, I): l = c.mean(1, keepdims=True); c[:] = np.array(hexc('#D9CFE2')) * (1 - np.clip(l * 1.5 - .3, 0, 1)) + np.array(hexc('#FFFFFF')) * np.clip(l * 1.5 - .3, 0, 1); return c
 def compose(name, base, items, dock_x=0.0, top=2.0, dist=.85, extras=None):
-    s = Soup(name); isl = MY[base]; s.add(isl); P, N, C, I, T = extract(isl)
+    s = Soup(name); isl = MY[base]; s.add(isl); P, N, C, I, T, *_ = extract(isl)
     tree = BVHTree.FromPolygons([tuple(p) for p in P.tolist()], [tuple(t) for t in T.tolist()], all_triangles=True)
     def gz(x, y): h = tree.ray_cast(Vector((x, y, 5)), Vector((0, 0, -1))); return h[0].z if h[0] else 0
     lamps = []
@@ -466,7 +389,7 @@ def spl(P, n=26):
         for j in range(n // (len(P) - 3)): t = j / (n // (len(P) - 3)); a, b, c, d = P[i - 1:i + 3]; out.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return out + [P[-2]]
 # 물길은 둥근 땅 모양 그대로 따라 눕혀요 (평평하게 두면 가운데가 풀밭에 묻혀요). 섬 끝에서는 땅을 따라 꺾이지 않고 그대로 흘러 나가고, 돌은 끝까지 놓지 않아요
-_P, _, _, _, _T = extract(MY['isle_main']); _g = BVHTree.FromPolygons([tuple(p) for p in _P.tolist()], [tuple(t) for t in _T.tolist()], all_triangles=True)
+_P, _, _, _, _T, *_ = extract(MY['isle_main']); _g = BVHTree.FromPolygons([tuple(p) for p in _P.tolist()], [tuple(t) for t in _T.tolist()], all_triangles=True)
 _z = lambda x, y: (lambda h: h[0].z if h[0] else 0)(_g.ray_cast(Vector((x, y, 5)), Vector((0, 0, -1))))
 def _rim(x, y): shape, rx, ry = SHAPE['isle_main']; return math.hypot(x / rx, y / ry) / shape(math.atan2(y / ry, x / rx))   # 1 = 섬 끝
 _zw = lambda x, y: max(_z(x, y) if _rim(x, y) < 1 else -1, -.045) - _z(0, 0)
@@ -526,17 +449,18 @@ print('HOME', round(time.time() - T0, 1), 's')
 for n in ('slab', 'plank', 'garland', 'pebble', 'gift_flower', 'gift_tea', 'gift_lamp', 'bridge_flower', 'bed_bloom'): export(n, Soup(n).add(MY[n]), ao=.25)
 export('bell', Soup('bell').add(MY['bell'], Matrix.Scale(.86, 4)), ao=.2); export('post', Soup('post').add(MY['post'], Matrix.Scale(.74, 4)), ao=.3)
 for a in ('rabbit', 'bear', 'lamb', 'cat', 'dog', 'fox'):
+    if a in FRIENDS:
+        far = friends.MADE[a](.16, a + '_far', 16); whole = Soup(a)      # 이웃은 늘 위에서 내려다보이니 눈꼬리를 더 내려 둔다
+        for p, o in far.items():
+            if p not in friends.EXTRA: whole.add(o, Matrix.Translation(o.location))
+        export(a, whole, ao=friends.AO, floor=-.004, clay=2); friends.export(FRIENDS[a], os.path.join(os.path.dirname(OUT), f'pet_{a}_raw.glb')); continue
     # 몸·머리·팔·발을 제자리에 놓고 그늘을 함께 구운 뒤, 움직이는 조각은 따로 / 구경하는 동물은 한 덩어리로
     whole = Soup(a)
     for p in ('body', 'head', 'armL', 'armR', 'footL', 'footR'): o = MY[f'{a}_{p}']; whole.add(o, Matrix.Translation(o.location))
     export(a, whole, ao=.34, floor=-.004)
     for p in ('body', 'head', 'armL', 'armR', 'footL', 'footR'): o = MY[f'{a}_{p}']; export(f'{a}_{p}', Soup(p).add(o), loc=o.location, ao=.30)
 export('scarf', Soup('scarf').add(MY['scarf']), ao=.12)
-js = dict(asset=dict(version='2.0', generator='SBC prayer island (Blender)', copyright='Props: Tiny Treats by Isa Lousberg (CC0); rest: SBC'), extensionsUsed=['KHR_mesh_quantization'], extensionsRequired=['KHR_mesh_quantization'], scene=0, scenes=[dict(nodes=list(range(len(nodes))))], nodes=nodes, meshes=meshes,
-          materials=[dict(name='toy', pbrMetallicRoughness=dict(metallicFactor=0, roughnessFactor=.85))], accessors=accs, bufferViews=views, buffers=[dict(byteLength=len(blob))])
-while len(blob) % 4: blob.append(0)
-js['buffers'][0]['byteLength'] = len(blob); jb = json.dumps(js, separators=(',', ':')).encode(); jb += b' ' * (-len(jb) % 4)
-with open(OUT, 'wb') as f: f.write(struct.pack('<4sII', b'glTF', 2, 12 + 8 + len(jb) + 8 + len(blob))); f.write(struct.pack('<I4s', len(jb), b'JSON') + jb); f.write(struct.pack('<I4s', len(blob), b'BIN\0') + blob)
+G.save(OUT, 'Props: Tiny Treats by Isa Lousberg (CC0); rest: SBC')
 print('GLB', os.path.getsize(OUT), 'verts', sum(s[1] for s in stat), 'tris', sum(s[2] for s in stat), round(time.time() - T0, 1), 's')
 for s in stat: print('STAT', *s)
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(ROOT, 'island.blend'))

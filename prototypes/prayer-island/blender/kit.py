@@ -47,21 +47,6 @@ def direc(az, el):
     a, e = math.radians(az), math.radians(el)
     return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
 
-def spread(fixed, count, ok=lambda d: True, seed=3, steps=260):
-    """이미 자리 잡은 방향들(fixed) 둘레에 나머지를 서로 밀어내며 고르게 편다. ok(d)가 거짓인 곳은 비워 둔다"""
-    rng = np.random.default_rng(seed); P = []
-    while len(P) < count:
-        d = rng.normal(size=3); d /= np.linalg.norm(d)
-        if ok(d): P.append(d)
-    P = np.array(P); F = np.array([np.array(f) / np.linalg.norm(f) for f in fixed]) if len(fixed) else np.zeros((0, 3)); i = np.arange(len(P))
-    for s in range(steps):
-        A = np.vstack([P, F]); D = P[:, None] - A[None]; q = np.linalg.norm(D, axis=2) + 1e-6
-        f = D / q[..., None] ** 4; f[i, i] = 0; f = f.sum(1); f -= (f * P).sum(1)[:, None] * P
-        n = np.linalg.norm(f, axis=1)[:, None]; Q = P + f / np.maximum(n, 1e-6) * np.minimum(n * .004, .06 * (1 - s / steps) + .004); Q /= np.linalg.norm(Q, axis=1)[:, None]
-        for j, v in enumerate(Q):
-            if ok(v): P[j] = v
-    return [tuple(v) for v in P]
-
 class Kit:
     """도형 모음 하나 = 오브젝트 하나"""
     def __init__(self, name):
@@ -113,23 +98,6 @@ class Kit:
             for a, b in zip(rings, rings[1:]): t.faces.new((a[i], b[i], b[j], a[j]))
         bmesh.ops.recalc_face_normals(t, faces=t.faces)
         return self._add(t, Matrix.Identity(4), color, pid)
-
-    def fleece(self, center, core, tufts, color, sub=5, soft=.010, hide=None, shrink=None, valley='#DCD1E2', pid='none'):
-        """양털: 속심 타원과 둥근 털뭉치들의 '바깥 겉면 하나'. 공을 따로 붙이지 않아서 사이로 속이 비치지 않는다.
-        tufts = [(방향, 속심에서 앉는 깊이 0~1, 반지름)], hide = 살 겉면(그 속에 묻힌 면은 지운다), shrink = 속심을 살 아래로 낮출 곳"""
-        t = bmesh.new(); bmesh.ops.create_icosphere(t, subdivisions=sub, radius=1.0); t.verts.ensure_lookup_table()
-        R = np.array(core); q = np.array([v.co[:] for v in t.verts]) * R; t0 = np.linalg.norm(q, axis=1); d = q / t0[:, None]; L = [t0 * (shrink(d) if shrink else 1.0)]
-        for v, a, s in tufts:
-            v = np.array(v) / np.linalg.norm(v); p = v * R * a; b = d @ p; k = b * b - (p @ p - s * s); L.append(np.where((k > 0) & (b > 0), b + np.sqrt(np.maximum(k, 0)), 0.0))
-        L = np.array(L); m = L.max(0); T = m + soft * np.log(np.exp((L - m) / soft).sum(0)); hmax = float((T - t0).max()); c = Vector(center)
-        for v, di, r in zip(t.verts, d, T): v.co = c + Vector(di) * float(r)
-        if hide:
-            gone = {v for v in t.verts if hide.f(v.co) < -.030}; bmesh.ops.delete(t, geom=[f for f in t.faces if all(v in gone for v in f.verts)], context='FACES')
-        zs = [v.co.z for v in t.verts]; z0, z1 = min(zs), max(zs); lo, hi, va = hexc(color[1]), hexc(color[0]), hexc(valley)
-        def paint(co, n):   # 털뭉치 사이 골은 아주 옅은 보랏빛
-            r = np.array(co) - np.array(center); u = r / R; u = u / np.linalg.norm(u); h = (np.linalg.norm(r) - np.linalg.norm(u * R)) / hmax
-            return mix(va, mix(lo, hi, smooth((co.z - z0) / (z1 - z0) * 1.6)), smooth(h * 1.25 + .10))
-        return self._add(t, Matrix.Identity(4), paint, pid)
 
     def patch(self, surf, az, el, w, h, color, roll=0, seg=22, off=.006, pid='none', shape=None):
         """겉면에 얹는 둥근 무늬. w·h 는 반너비(각도). 가장자리는 겉면 속으로 살짝 들어가 매끈하다"""

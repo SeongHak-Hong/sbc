@@ -2,8 +2,8 @@
 // 모델: models/island.glb (blender/build.py 로 만든 것). 여기서는 섬을 놓고, 카메라·동물·다리를 움직이기만 해요.
 // 스크롤은 가로채지 않아요. 페이지를 내린 만큼 카메라와 내 동물이 섬길을 따라 걸어요.
 import * as THREE from 'three';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
-import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { SKY, U, toy } from './toy.js';
+import { FRIENDS, PETS, loadFriend, loadModel, makePet, pose } from './pets.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -13,79 +13,11 @@ const inOut = (t) => (t < .5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2);
 const rand = (seed) => { let s = seed * 9301 + 49297; return () => { s = (s * 9301 + 49297) % 233280; return s / 233280; }; };
 const V3 = THREE.Vector3;
 
-export const PETS = ['rabbit', 'bear', 'lamb', 'cat', 'dog', 'fox'];
 export const BRIDGE = 12; // 다리 한 개에 놓는 널빤지 수
 
 // 지붕·문 색: 섬마다 다르게
 const ROOFS = ['#F29A86', '#8FC2E6', '#F3C06B', '#A9D08F', '#C3A9E0', '#F0A3B6', '#7FC4BE', '#F0A56E'];
 const DOORS = ['#5FB4DE', '#F0A37F', '#7FBF9A', '#F3C672', '#EE9DAE', '#8FA9DE'];
-
-// 낮과 저녁 (해는 그리지 않고 하늘빛과 불빛만 바꿔요)
-const SKY = {
-  day: { top: '#A9D6F3', mid: '#DCEFFB', low: '#FFF3EA', mist: '#F8FAFF', c0: '#BFD2F0', c1: '#E6EEFB', c2: '#FFFFFF', haze: '#F3F6FC', sun: '#FFF1DE', sunI: 2.15, sky: '#E3F1FF', ground: '#FBE4D6', hemi: 1.72, night: 0, ray: .55 },
-  eve: { top: '#7E8FD0', mid: '#B9B2E2', low: '#F8D6D2', mist: '#CFCBEC', c0: '#8E95CF', c1: '#B4B4E2', c2: '#E6D8EE', haze: '#CBC3E6', sun: '#FFD2BE', sunI: .95, sky: '#AEB7F0', ground: '#D9B4C6', hemi: 1.42, night: 1, ray: .20 },
-};
-
-// 모든 재질이 함께 쓰는 값
-const U = {
-  uTime: { value: 0 }, uCurve: { value: .0175 }, uFocusZ: { value: 0 }, uNight: { value: 0 }, uGrass: { value: null },
-  uMist: { value: new THREE.Color() }, uHaze: { value: new THREE.Color() }, uHazeR: { value: new THREE.Vector2(11, 26) }, uSway: { value: 1 },
-};
-
-// 장난감 재질: 꼭짓점 색 + 땅 굽음 + 아래쪽은 구름에 잠김 + 지붕·문 색 바꾸기 + 창문 불
-function toy({ roof, door, scarf, lit = 0 } = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
-  const own = {
-    uRoof: { value: new THREE.Color(roof || '#fff') }, uDoor: { value: new THREE.Color(door || '#fff') }, uScarf: { value: new THREE.Color(scarf || '#fff') },
-    uTint: { value: new V3(roof ? 1 : 0, door ? 1 : 0, scarf ? 1 : 0) }, uLit: { value: lit }, uRise: { value: 0 },
-  };
-  m.userData.u = own;
-  m.onBeforeCompile = (s) => {
-    Object.assign(s.uniforms, U, own);
-    s.vertexShader = s.vertexShader
-      .replace('#include <common>', `#include <common>
-        uniform float uTime, uCurve, uFocusZ, uSway, uRise; uniform vec3 uRoof, uDoor, uScarf, uTint;
-        varying vec3 vW; varying float vPid;`)
-      .replace('#include <color_vertex>', `#include <color_vertex>
-        vPid = floor(color.a * 255. + .5); vColor.a = 1.;
-        #ifdef USE_INSTANCING_COLOR
-          if (vPid != 12.) vColor.rgb = color.rgb; // 송이마다 다른 빛깔은 꽃잎에만
-        #endif
-        { float l = dot(vColor.rgb, vec3(.33, .5, .17));
-          if (vPid == 1.) vColor.rgb = mix(vColor.rgb, uRoof * min(1.25, l / .36), uTint.x);
-          else if (vPid == 2.) vColor.rgb = mix(vColor.rgb, uDoor * min(1.2, l / .26), uTint.y);
-          else if (vPid == 8.) vColor.rgb = mix(vColor.rgb, uScarf * min(1.2, l / .40), uTint.z); }`)
-      .replace('#include <project_vertex>', `
-        vec4 wPos = vec4(transformed, 1.);
-        #ifdef USE_INSTANCING
-          wPos = instanceMatrix * wPos;
-        #endif
-        wPos = modelMatrix * wPos;
-        if (vPid > 10.5 && vPid < 12.5) wPos.x += uSway * clamp(wPos.y, 0., 1.6) * (sin(uTime * 1.2 + wPos.x * 1.3 + wPos.z * .9) * .014 + sin(uTime * 2.3 + wPos.x * 3.1) * .005);
-        vW = wPos.xyz;
-        vec4 cPos = wPos; float dz = cPos.z - uFocusZ;
-        cPos.y -= uCurve * dz * dz;
-        vec4 mvPosition = viewMatrix * cPos;
-        gl_Position = projectionMatrix * mvPosition;`);
-    s.fragmentShader = s.fragmentShader
-      .replace('#include <common>', `#include <common>
-        uniform float uTime, uNight, uLit, uFocusZ; uniform vec3 uMist, uHaze; uniform vec2 uHazeR; uniform sampler2D uGrass;
-        varying vec3 vW; varying float vPid;`)
-      .replace('#include <color_fragment>', `#include <color_fragment>
-        float pid = floor(vPid + .5); vec3 glow = vec3(0.);
-        if (pid == 7.) diffuseColor.rgb *= .955 + .13 * texture2D(uGrass, vW.xz * .19).r;
-        else if (pid == 3.) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .78, .40), uLit * .9); glow = uLit * vec3(.34, .22, .07) * (.7 + uNight * 1.1); }
-        else if (pid == 4.) glow = vec3(.50, .34, .12) * (.12 + uNight * .60);
-        else if (pid == 5.) { float w = sin(vW.x * 9. + sin(vW.z * 7. + uTime * 1.1) * 1.3 + uTime * .9) * sin(vW.z * 8. - uTime * 1.3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .98, 1.), smoothstep(.55, .95, w) * .55); }`)
-      .replace('#include <opaque_fragment>', `
-        { float fr = 1. - max(dot(normal, normalize(vViewPosition)), 0.); outgoingLight += diffuseColor.rgb * fr * fr * fr * mix(.30, .22, uNight) + glow; }
-        #include <opaque_fragment>
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, (1. - smoothstep(-2.15, -.62, vW.y)) * .96);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(uHazeR.x, uHazeR.y, uFocusZ - vW.z) * .72);`);
-  };
-  m.customProgramCacheKey = () => 'toy';
-  return m;
-}
 
 const TEX = new THREE.TextureLoader();
 const loadTex = (url, repeat) => new Promise((ok, no) => TEX.load(url, (t) => { if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; ok(t); }, undefined, no));
@@ -93,7 +25,7 @@ const loadTex = (url, repeat) => new Promise((ok, no) => TEX.load(url, (t) => { 
 const loadSheet = (url) => loadTex(url).then((t) => { t.premultiplyAlpha = true; t.anisotropy = 4; t.needsUpdate = true; return t; });
 
 /** 다리 상태 하나: 섬 i 의 자리, 문 앞, 다리 시작 */
-export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = false, onProgress }) {
+export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false, onProgress }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.setClearColor('#DCEFFB');
@@ -101,20 +33,13 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   const camera = new THREE.PerspectiveCamera(34, 1, 2, 90);
 
   const base = new URL('models/', document.baseURI).href;
-  const [gltf, puffTex, seaTex, dayTex] = await Promise.all([
-    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}island.glb`, (e) => onProgress?.(e.total ? e.loaded / e.total : 0)),
+  const [island, own, puffTex, seaTex, dayTex] = await Promise.all([
+    loadModel(`${base}island.glb`, (e) => onProgress?.(e.total ? e.loaded / e.total : 0)), loadFriend(pet, base),
     loadTex(`${base}puffs.webp`), loadTex(`${base}sea.webp`, true), loadSheet(`${base}heaven-day.webp`),
   ]);
   puffTex.colorSpace = THREE.SRGBColorSpace; U.uGrass.value = seaTex;
 
-  // 모델 꺼내기: 압축된 정수 좌표를 그대로 쓰지 않고 실제 크기로 풀어 둬요
-  const GEO = {}; const INFO = {};
-  gltf.scene.children.slice().forEach((o) => {
-    const g = o.geometry; const p = g.attributes.position; const k = o.scale.x; const a = new Float32Array(p.count * 3);
-    for (let i = 0; i < p.count; i++) { a[i * 3] = p.getX(i) * k; a[i * 3 + 1] = p.getY(i) * k; a[i * 3 + 2] = p.getZ(i) * k; }
-    g.setAttribute('position', new THREE.BufferAttribute(a, 3)); g.computeBoundingSphere(); g.computeBoundingBox();
-    GEO[o.name] = g; INFO[o.name] = { ...o.userData, at: o.position.clone() };
-  });
+  const { GEO, INFO } = island;
 
   /* ── 빛 ── */
   const sun = new THREE.DirectionalLight('#fff', 2); const LIGHT = new V3(-.52, 1, .50).normalize();
@@ -345,15 +270,11 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   function addGift(i, kind) { const n = node[i]; const g = new THREE.Mesh(GEO[`gift_${kind}`], giftMat); g.castShadow = true; n.g.add(g); n.gifts.push(g); giftAt(n, g, n.gifts.length - 1); const s = { tea: .84, flower: .92, lamp: 1.05 }[kind]; tween(reduced ? .01 : .5, (t) => { const k = t < 1 ? 1 + Math.sin(t * Math.PI) * .28 * (1 - t) : 1; g.scale.setScalar(s * outCubic(t) * k); }); const w = g.getWorldPosition(new V3()); petals.burst(w, 6, .5, 1); }
 
   /* ── 동물 ── */
-  const petMat = toy({ scarf: '#F0867A' });
-  function makePet(name) {
-    const root = new THREE.Group(); const body = new THREE.Group(); root.add(body); const part = {};
-    ['body', 'head', 'armL', 'armR', 'footL', 'footR'].forEach((k) => { const key = `${name}_${k}`; const m = new THREE.Mesh(GEO[key], petMat); m.position.copy(INFO[key].at); m.castShadow = true; m.receiveShadow = false; (k.startsWith('foot') ? root : body).add(m); part[k] = m; m.userData.p0 = m.position.clone(); });
-    const scarf = new THREE.Mesh(GEO.scarf, petMat); scarf.castShadow = true; body.add(scarf); return { root, body, part, scarf };
-  }
-  const PET = .56; const me = { name: pet, z: 1.25, v: 0, ph: 0, yaw: 0, pos: new V3(0, .05, 1.25), job: null, y: 0, sq: 1, look: 0, walk: 0 };
-  let my = makePet(pet); my.root.scale.setScalar(PET); scene.add(my.root);
-  function setPet(name) { if (!PETS.includes(name)) return; scene.remove(my.root); my = makePet(name); my.root.scale.setScalar(PET); scene.add(my.root); me.name = name; setCrowd(state.crowd); if (!reduced) hop(.34, .30); }
+  const petMat = toy({ scarf: '#F0867A', clay: true });
+  const PET = .56; const me = { name: pet, z: 1.25, v: 0, ph: 0, yaw: 0, pos: new V3(0, .05, 1.25), job: null, y: 0, sq: 1, look: 0, walk: 0, joy: 0 };
+  let my = null; const wear = (p) => { if (my) scene.remove(my.root); my = p; my.root.scale.setScalar(PET); scene.add(my.root); }; wear(makePet(pet, petMat, island, own));
+  /** 내 동물 바꾸기. 새 친구는 조각을 받는 동안 지금 동물이 그대로 서 있다가 폴짝 바뀌어요 */
+  async function setPet(name) { if (!PETS.includes(name)) return; me.name = name; setCrowd(state.crowd); const kit = await loadFriend(name, base); if (me.name !== name) return; wear(makePet(name, petMat, island, kit)); if (!reduced) hop(.34, .30); }
   function hop(h = .26, d = .34) { me.hop = { t: 0, h, d }; }
 
   // 오늘 다녀간 이웃: 마을 섬 광장 + 응답받은 섬의 잔치
@@ -468,11 +389,9 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     }
     me.walk += (moving - me.walk) * (1 - Math.exp(-dt * 12)); me.yaw = heading(me.yaw, face, 1 - Math.exp(-dt * 10)); me.ph += dt * (7 + Math.min(9, Math.abs(me.v)) * 1.1);
     let y = me.pos.y; let sq = 1; if (me.hop) { me.hop.t += dt; const q = me.hop.t / me.hop.d; if (q >= 1) { me.hop = null; me.land = .16; } else { y += 4 * me.hop.h * q * (1 - q); sq = 1.07; } } if (me.land > 0) { me.land -= dt; sq = 1 - .13 * Math.sin(clamp(me.land / .16) * Math.PI); }
-    const w = reduced ? 0 : me.walk; const s = Math.sin(me.ph); const c = Math.cos(me.ph); const p = my.part;
-    my.root.position.set(me.pos.x, y, me.pos.z); my.root.rotation.y = me.yaw; const br = 1 + (reduced ? 0 : Math.sin(t * 2.1) * .010 * (1 - w)); my.root.scale.set(PET * (2 - sq), PET * sq * br, PET * (2 - sq));
-    my.body.position.y = Math.abs(s) * .055 * w; my.body.rotation.z = s * .07 * w; my.body.rotation.x = .06 * w; p.head.rotation.z = -s * .05 * w + (reduced ? 0 : Math.sin(t * .8) * .03 * (1 - w)); p.head.rotation.y = reduced ? 0 : Math.sin(t * .47) * .16 * (1 - w); p.head.rotation.x = me.pray ? .30 * me.pray : 0;
-    const up = me.hop ? -1.9 : 0; p.armL.rotation.x = s * .8 * w - (me.pray || 0) * 1.05; p.armR.rotation.x = -s * .8 * w - (me.pray || 0) * 1.05; p.armL.rotation.z = up * .7 + (me.pray || 0) * .45; p.armR.rotation.z = -up * .7 - (me.pray || 0) * .45;
-    p.footL.position.copy(p.footL.userData.p0); p.footR.position.copy(p.footR.userData.p0); p.footL.position.z += s * .13 * w; p.footR.position.z -= s * .13 * w; p.footL.position.y += Math.max(0, c) * .11 * w; p.footR.position.y += Math.max(0, -c) * .11 * w;
+    my.root.position.set(me.pos.x, y, me.pos.z); my.root.rotation.y = me.yaw; const br = 1 + (reduced ? 0 : Math.sin(t * 2.1) * .010 * (1 - me.walk)); my.root.scale.set(PET * (2 - sq), PET * sq * br, PET * (2 - sq));
+    if (me.joy > 0) me.joy -= dt; me.look += ((moving > .12 ? .4 : 1) - me.look) * (1 - Math.exp(-dt * 6)); // 멈춰 서면 고개를 들어 이쪽을 봐요 (위에서 내려다보는 화면이라 얼굴이 잘 보이게)
+    pose(my, { el: cam.tilt * Math.PI / 180, yaw: me.yaw - cam.yaw, walk: me.walk, ph: me.ph, pray: me.pray || 0, up: !!me.hop, look: me.look * Math.max(0, Math.cos(me.yaw)), joy: me.joy > 0, t, still: reduced });
   }
 
   /* ── 놀이 동작 ── */
@@ -491,16 +410,17 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     await tween(reduced ? .01 : .16, () => {}); const c = n.at((j + .5) / BRIDGE); me.job = { x: c.x, y: c.y - .02, z: c.z, face: 0 }; hop(.24, .34); await tween(.42, () => {}); hooks.step?.();
     if (n.laid < BRIDGE) return { full: false, done: false };
     // 다리가 이어졌어요: 집 앞까지 걸어가고 창문에 불이 켜져요
+    me.joy = 4.2;
     const face = Math.atan2(n.dir.x, n.dir.z); me.job = { x: n.dock.x, y: .045, z: n.dock.z, face }; await tween(.42, () => {}); const d = new V3(-.15 * n.s, .045, .84).applyMatrix4(n.g.matrixWorld); me.job = { x: d.x, y: .045, z: d.z, face }; await tween(.45, () => {}); hooks.light?.(); tween(reduced ? .01 : .9, (t) => { n.lit.value = t; }); petals.burst(n.top.clone().add(P3.set(0, -.5, .6)), 26, 1.5, 1.7); me.job.face = 0; hop(.32, .40); await tween(.55, () => {}); hop(.22, .32); return { full: false, done: true };
   }
-  async function rejoice(i) { const n = node[i]; mode = 'bridge'; goCam(() => focusCam(i, 'bridge', tmpCam), .85); await tween(.5, () => {}); petals.burst(n.top.clone().add(P3.set(0, -.4, .8)), 30, 1.7, 1.8); hop(.32, .4); await tween(.45, () => {}); hop(.24, .34); }
-  let swing = 0; async function ring(hook) { mode = 'bell'; me.job = { x: 0, y: .045, z: -.72, face: 0 }; me.z = 1.25; spot.bell = aim(bellCam(), 66); goCam(bellCam, 1.5); await tween(reduced ? .3 : 1.25, () => {}); swing = 1; cheerT = 3.2; hook?.(); petals.burst(new V3(0, 3.2, -1.1), 40, 2.2, .9); }
+  async function rejoice(i) { const n = node[i]; mode = 'bridge'; me.joy = 2.6; goCam(() => focusCam(i, 'bridge', tmpCam), .85); await tween(.5, () => {}); petals.burst(n.top.clone().add(P3.set(0, -.4, .8)), 30, 1.7, 1.8); hop(.32, .4); await tween(.45, () => {}); hop(.24, .34); }
+  let swing = 0; async function ring(hook) { mode = 'bell'; me.job = { x: 0, y: .045, z: -.72, face: 0 }; me.z = 1.25; spot.bell = aim(bellCam(), 66); goCam(bellCam, 1.5); await tween(reduced ? .3 : 1.25, () => {}); swing = 1; cheerT = 3.2; me.joy = 3.4; hook?.(); petals.burst(new V3(0, 3.2, -1.1), 40, 2.2, .9); }
   /** 기도 기간이 끝난 섬이 내려간 뒤: 광장 꽃밭에 꽃이 한 송이 피어요 */
   async function bloomOne(hook) {
     const i = Math.min(state.bed, BED.length - 1); const at = new V3(...BED[i]); mode = 'bed'; me.job = { x: 1.38, y: .045, z: 1.40, face: .45 }; goCam(bedCam, 1.35);
     await tween(reduced ? .05 : .75, () => {}); petals.burst(P3.set(at.x, 1.15, at.z).clone(), 9, .5, .25); await tween(reduced ? .01 : .75, () => {});
     bed.count = i + 1; hook?.(); await tween(reduced ? .01 : .95, (t) => { const q = outCubic(t); const b = Math.sin(t * Math.PI) * .20 * (1 - t); bedAt(i, Math.max(.02, ss(.15, 1, t) + b), Math.max(.02, q + b)); }); bedAt(i);
-    state.bed = i + 1; petals.burst(at.clone().add(P3.set(0, .25, 0)), 12, .6, 1.0); hop(.26, .36); if (!reduced) cheerT = 1.6; await tween(reduced ? .05 : .7, () => {});
+    state.bed = i + 1; me.joy = 2.2; petals.burst(at.clone().add(P3.set(0, .25, 0)), 12, .6, 1.0); hop(.26, .36); if (!reduced) cheerT = 1.6; await tween(reduced ? .05 : .7, () => {});
   }
   /** 막 부탁한 섬처럼 첫 칸만 남겨요 */
   function fresh(i) { const n = node[i]; n.laid = 1; n.extra = 0; n.gifts.splice(0).forEach((g) => n.g.remove(g)); n.lit.value = 0; layPlanks(n); }
@@ -529,7 +449,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
 
   return {
     L, node, stat, me, U, project, hit, greet, renderer, scene, camera, resize, start, stop, setTime, setPet, setCrowd, setBed, bloomOne, atBed, openIsle, closeIsle, layOne, rejoice, ring, rise, fresh, addGift,
-    onFrame: (f) => after.add(f), get mode() { return mode; }, get time() { return state.time; }, get quality() { return quality; }, get flying() { return !!fly; },
+    onFrame: (f) => after.add(f), get mode() { return mode; }, get petTop() { return my.top * PET + .15; }, warmPets() { FRIENDS.forEach((k) => loadFriend(k, base)); }, get time() { return state.time; }, get quality() { return quality; }, get flying() { return !!fly; },
     /** 종이가 가리는 높이(px)를 알려 줘요 */
     setFree(k, top, bot) { free[k] = { top, bot }; },
     /** 페이지를 내린 정도를 알려 줘요 (k: 첫 화면→섬길, z: 섬길에서의 자리) */

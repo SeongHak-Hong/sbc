@@ -1,0 +1,19 @@
+// 기도 섬 · 캐릭터 화면: 나머지 다섯 친구의 얼굴과 미드저니 문장. 글은 문서에서 읽어 와요 (고칠 때는 docs/prayer-island-characters.md 만 고치면 돼요)
+const DOC = '/docs/prayer-island-characters.md'; const box = document.getElementById('cards');
+const INK = '#3D3225'; const line = (d, w = 4.4) => `<path d="${d}" fill="none" stroke="${INK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; const nose = (c = INK, x = 5.6, y = 4) => `<ellipse cx="60" cy="59" rx="${x}" ry="${y}" fill="${c}"/>`; const cheek = (y, c, o) => `<ellipse cx="25" cy="${y}" rx="11" ry="7" fill="${c}" opacity="${o}"/><ellipse cx="95" cy="${y}" rx="11" ry="7" fill="${c}" opacity="${o}"/>`;
+// 눈·눈썹·입만 그린 얼굴: 표정이 서로 어떻게 다른지 미리 보는 그림
+const FACE = {
+  곰: ['#D8B592', `<circle cx="33" cy="51" r="4.6" fill="${INK}"/><circle cx="87" cy="51" r="4.6" fill="${INK}"/>${nose(INK, 7.5, 5)}${line('M51 69q9 7 18 0', 3.6)}`],
+  토끼: ['#FBE9E4', `${line('M28 28q9-6 17-1', 3.4)}${line('M75 27q8-5 17 1', 3.4)}<circle cx="37" cy="50" r="12.5" fill="${INK}"/><circle cx="83" cy="50" r="12.5" fill="${INK}"/><circle cx="41" cy="45.5" r="4" fill="#fff"/><circle cx="87" cy="45.5" r="4" fill="#fff"/>${nose('#E88E98', 4.4, 3.2)}<ellipse cx="60" cy="73" rx="4.2" ry="5.2" fill="#B04A45"/>`],
+  고양이: ['#CDD0DC', `${line('M72 31q10-8 21-3', 3.8)}${line('M27 40l17 1', 3.8)}<path d="M23 50q12-6 25 0q-3 9-13 9t-12-9z" fill="#fff"/><path d="M72 50q13-6 25 0q-3 9-13 9t-12-9z" fill="#fff"/><path d="M36 47.6q7 0 12 2.4q-3 9 -12 9q-3 -5.6 0 -11.4z" fill="${INK}"/><path d="M85 47.6q7 0 12 2.4q-3 9 -12 9q-3 -5.6 0 -11.4z" fill="${INK}"/>${line('M22 50q13-6 27 0', 3.8)}${line('M71 50q13-6 27 0', 3.8)}${nose('#C9828A', 4.4, 3.2)}${line('M53 70q9 3 15-4', 3.4)}`],
+  강아지: ['#F5E4C8', `${cheek(66, '#F2A08F', .55)}${line('M25 53q11-14 22 0', 4.8)}${line('M73 53q11-14 22 0', 4.8)}${nose(INK, 7.5, 5.2)}${line('M49 69q5.5 7 11 0q5.5 7 11 0', 3.6)}`],
+  여우: ['#F3BA8E', `${cheek(66, '#EE7F77', .8)}${line('M27 40l15-7', 3.8)}${line('M78 33l15 7', 3.8)}<ellipse cx="38" cy="52" rx="4.8" ry="7" fill="${INK}"/><ellipse cx="82" cy="52" rx="4.8" ry="7" fill="${INK}"/>${nose()}${line('M49 71q5.5 -6 11 0t11 0', 3.4)}`],
+};
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
+try {
+  const text = await fetch(DOC).then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); }); const rows = {};
+  text.split('\n').filter((l) => /^\| [가-힣]+ \|/.test(l)).forEach((l) => { const c = l.split('|').map((x) => x.trim()); rows[c[1]] = c; });
+  const cards = text.split(/^## /m).map((s) => { const [, name, mind] = s.match(/^([가-힣]+): ([^\r\n]+)/) || []; const [, p] = s.match(/```\r?\n([\s\S]+?)\r?\n```/) || []; return FACE[name] && p ? { name, mind, p } : null; }).filter(Boolean); if (!cards.length) throw new Error('문장 없음');
+  box.innerHTML = cards.map(({ name, mind, p }) => `<article class="card"><div class="who"><svg viewBox="0 0 120 100" aria-hidden="true"><rect width="120" height="100" rx="42" fill="${FACE[name][0]}"/>${FACE[name][1]}</svg><div><h3>${name}</h3><p>${esc(mind)}. ${esc(rows[name][3])}</p><p>${esc(rows[name][5])}</p></div></div><pre>${esc(p)}</pre><button type="button" data-copy>${name} 문장 복사하기</button></article>`).join('');
+  box.addEventListener('click', async (e) => { const b = e.target.closest('[data-copy]'); if (!b) return; const say = b.textContent; const t = b.parentElement.querySelector('pre').textContent; try { await navigator.clipboard.writeText(t); b.textContent = '복사했어요'; } catch { const r = document.createRange(); r.selectNodeContents(b.parentElement.querySelector('pre')); getSelection().removeAllRanges(); getSelection().addRange(r); b.textContent = 'Ctrl + C를 눌러 복사하세요'; } setTimeout(() => { b.textContent = say; }, 1800); });
+} catch (e) { console.warn(e); box.innerHTML = '<p>문장은 저장소의 docs/prayer-island-characters.md 에 있어요.</p>'; }
