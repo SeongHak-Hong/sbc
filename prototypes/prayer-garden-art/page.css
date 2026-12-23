@@ -166,7 +166,7 @@ button {
 .field .btnSecondary { background-color: var(--card); }
 .btn:disabled { background-color: var(--band); color: var(--meta); cursor: default; }
 .btn:active:not(:disabled) { transform: scale(0.97); transition-duration: 0.12s; }
-.btn:focus-visible, .card:focus-visible, .close:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+.btn:focus-visible, .card:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
 
 @media (hover: hover) and (pointer: fine) {
   .btn:hover:not(:disabled) { transform: translateY(-2px); }
@@ -519,136 +519,55 @@ button {
   .dock.on { transform: translate(-50%, 0); }
 }
 
-/* ---------- 시트: 휴대폰은 아래에서, PC는 가운데 ---------- */
-.backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 60;
-  background-color: rgba(20, 24, 28, 0.32);
-  opacity: 0;
-  transition: opacity 0.3s ease;
-}
-
-.backdrop.on { opacity: 1; }
-
-.sheet {
-  position: fixed;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  z-index: 61;
-  max-height: 88vh;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  padding: 20px var(--gutter) calc(24px + env(safe-area-inset-bottom, 0px));
-  border-radius: 28px 28px 0 0;
-  background-color: #fff;
-  transform: translateY(100%);
-  transition: transform 0.42s var(--ease-drawer);
-}
-
-.sheet.on { transform: none; }
-
-@media (min-width: 768px) {
-  .sheet {
-    left: 50%;
-    right: auto;
-    bottom: auto;
-    top: 50%;
-    width: min(560px, calc(100vw - 48px));
-    padding: 28px 36px 36px;
-    border-radius: 32px;
-    opacity: 0;
-    transform: translate(-50%, -48%) scale(0.97);
-    transition: transform 0.3s var(--ease), opacity 0.3s var(--ease);
-  }
-
-  .sheet.on { opacity: 1; transform: translate(-50%, -50%); }
-}
-
-.close {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  margin: -6px -8px 0 auto;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background-color: var(--band);
-  cursor: pointer;
-}
-
-.close svg { width: 20px; height: 20px; }
-
-.sheetPlant {
-  position: relative;
-  width: 120px;
-  height: 180px;
-  margin: -24px auto 8px;
-}
-
-.sheetImg {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-  object-position: center bottom;
-  transform-origin: 50% 100%;
-}
-
-.sheetImg.next { opacity: 0; transform: scale(0.92); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
-.sheetImg.next.show { opacity: 1; transform: none; }
-
-.sheetTitle { margin: 0; font-size: var(--t-sub); font-weight: 500; line-height: 1.4; text-align: center; }
-.sheetMeta { margin: 6px 0 0; font-size: var(--t-body); color: var(--meta); text-align: center; }
-.sheetText { margin: 18px 0 0; font-size: var(--t-lead); line-height: 1.7; }
-.sheetNote { margin: 14px 0 0; padding: 16px 18px; border-radius: 20px; background-color: #FDF3EE; font-size: var(--t-lead); line-height: 1.7; }
-.water { width: 100%; margin-top: 24px; }
-
-/* ---------- ④ 손에 든 기도 편지 (2026-12-22) ----------
-   종이는 3:5 (⑨-종이 그림 틀과 같은 비율). 폭은 위아래 단추 줄 사이 칸에 들어가는 가장 큰 크기예요.
+/* ---------- ④ 꽃씨 봉투 (2026-12-23) ----------
+   화분 상자를 누르면 그 상자에서 꽃씨 봉투 묶음이 올라와 손에 들려요. 뒤에는 첫 그림을 흐리게 한 정원이 보여요.
+   봉투는 3:5 (⑨-봉투 그림 틀과 같은 비율). 폭은 위아래 단추 줄 사이 칸에 들어가는 가장 큰 크기예요.
    움직임은 page.js 가 스프링으로 transform 만 바꿔요. 여기서는 자리와 모양만. */
 .lock, .lock body { overflow: hidden; }
 
-.letters {
+/* PC: 스크롤 막대가 빠진 만큼 채워서 뒤 화면이 옆으로 밀리지 않게 (--sbw 는 page.js) */
+.lock body { padding-right: var(--sbw, 0px); }
+.lock .header { right: var(--sbw, 0px); }
+.lock .dock { margin-left: calc(var(--sbw, 0px) / -2); }
+
+.seeds {
   position: fixed;
   inset: 0;
   z-index: 70;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
-  touch-action: none; /* 옆으로 미는 손짓은 코드가, 종이 안 글 내리기만 브라우저가 */
+  touch-action: none; /* 옆으로 미는 손짓은 코드가, 봉투 안 글 내리기만 브라우저가 */
   -webkit-user-select: none;
   user-select: none;
 }
 
-.letters[hidden] { display: none; }
+.seeds[hidden] { display: none; }
 
-.lettersScrim {
+/* 뒤 정원: 미리 흐리게 만든 작은 그림이라 휴대폰이 흐리게 하는 일을 하지 않아요 */
+.seedsGarden {
   position: absolute;
   inset: 0;
-  background-color: rgba(236, 240, 244, 0.74);
-  -webkit-backdrop-filter: blur(14px);
-  backdrop-filter: blur(14px);
+  background-color: #DCE6EA;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.32s ease;
 }
 
-.lettersTop,
-.lettersBottom {
+.seedsGarden img { width: 100%; height: 100%; object-fit: cover; }
+
+.seedsTop,
+.seedsBottom {
   position: relative;
   z-index: 3;
   opacity: 0;
-  transition: opacity 0.3s ease;
+  transition: opacity 0.24s ease;
 }
 
-.letters.on .lettersScrim,
-.letters.on .lettersTop,
-.letters.on .lettersBottom { opacity: 1; }
+.seeds.on .seedsGarden,
+.seeds.on .seedsTop,
+.seeds.on .seedsBottom { opacity: 1; }
 
-.lettersTop {
+.seedsTop {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -656,15 +575,15 @@ button {
   padding: calc(10px + env(safe-area-inset-top, 0px)) var(--gutter) 6px;
 }
 
-.lettersCount {
+.seedsCount {
   margin: 0;
   font-size: var(--t-body);
   font-weight: 500;
   line-height: 1.4;
-  color: var(--slate-700);
+  color: var(--ink);
 }
 
-.lettersClose {
+.seedsClose {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -679,23 +598,23 @@ button {
   transition: transform 0.2s ease;
 }
 
-.lettersClose svg { width: 18px; height: 18px; }
-.lettersClose:active { transform: scale(0.97); transition-duration: 0.12s; }
-.lettersClose:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
+.seedsClose svg { width: 18px; height: 18px; }
+.seedsClose:active { transform: scale(0.97); transition-duration: 0.12s; }
+.seedsClose:focus-visible { outline: 2px solid var(--accent-sky); outline-offset: 2px; }
 
-.lettersStage {
+.seedsStage {
   position: relative;
   z-index: 2;
   display: grid;
   place-items: center;
   min-height: 0;
-  container-type: size; /* 종이 크기를 이 칸 크기에 맞춰요 */
+  container-type: size; /* 봉투 크기를 이 칸 크기에 맞춰요 */
   cursor: grab;
 }
 
-.lettersStage.dragging { cursor: grabbing; }
+.seedsStage.dragging { cursor: grabbing; }
 
-/* 종이 폭: 3:5 종이와 그 위로 뒤 종이가 보이는 자리(폭의 8%)가 칸에 들어가는 가장 큰 크기, 400px까지.
+/* 봉투 폭: 3:5 봉투와 그 위로 뒤 봉투가 보이는 자리(폭의 8%)가 칸에 들어가는 가장 큰 크기, 400px까지.
    첫 줄은 칸 크기를 못 재는 옛 브라우저용이에요. */
 .hold {
   --pw: min(400px, calc(100vw - 64px), calc((100dvh - 250px) * 0.6));
@@ -704,11 +623,11 @@ button {
   margin-top: calc(var(--pw) * 0.1);
   aspect-ratio: 3 / 5;
   opacity: 0;
-  transition: opacity 0.28s ease;
+  transition: opacity 0.16s ease 0.2s; /* 닫을 때: 상자에 거의 다 들어간 다음 사라져요 */
   will-change: transform;
 }
 
-.letters.on .hold { opacity: 1; }
+.seeds.on .hold { opacity: 1; transition: opacity 0.12s ease; }
 
 @supports (width: 1cqh) {
   .hold {
@@ -717,34 +636,107 @@ button {
   }
 }
 
-/* 종이 한 장: 맨 위 식물(편지 머리), 제목, 부탁한 분, 기도 전문, 물 주는 단추 */
-.paper {
+/* 봉투 안 글자는 화면 폭이 아니라 봉투 크기를 따라가요: 기본은 휴대폰 글자, 칸이 넉넉하면 PC 글자 */
+.hold { --t-sub: 1.25rem; --t-row: 1.0625rem; --t-lead: 1rem; }
+
+@container (min-width: 700px) and (min-height: 680px) {
+  .hold { --t-sub: 1.5rem; --t-row: 1.1875rem; --t-lead: 1.125rem; }
+}
+
+/* 봉투 한 장: 접힌 띠(구멍), 기도 제목, 부탁한 분, 식물과 심은 날 · 받은 물, 이름표 칸(기도 글과 단추) */
+.packet {
+  --tint: #F9E0D8;
+  --fold: #F2CDC1;
+  --band: calc(var(--pw) * 0.09);
+  --edge: calc(var(--pw) * 0.034);
   position: absolute;
   inset: 0;
   display: flex;
   flex-direction: column;
-  padding: 8%;
-  border-radius: 6px;
-  background-color: #FFFDF9;
-  box-shadow: 0 1px 2px rgba(53, 45, 39, 0.06), 0 14px 32px rgba(53, 45, 39, 0.14);
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(53, 45, 39, 0.08), 0 14px 32px rgba(53, 45, 39, 0.18);
   transform-origin: 50% 85%;
   will-change: transform;
   outline: none;
 }
 
-.paper[hidden] { display: none; }
+.packet[hidden] { display: none; }
+.packet[data-tint="1"] { --tint: #FBEDC6; --fold: #F3DDA0; }
+.packet[data-tint="2"] { --tint: #DDEAD5; --fold: #C4D9B8; }
+.packet[data-tint="3"] { --tint: #D9E8F4; --fold: #BED6EA; }
+.packet[data-tint="end"] { --tint: #F3EFE7; --fold: #E6DFD2; }
 
-.paperPlant {
-  position: relative;
-  flex: none;
-  height: 17%;
-  aspect-ratio: 2 / 3;
-  margin: -2% auto 2%;
+/* 봉투 종이: ⑨-봉투 그림이 오면 이 색 종이를 그림으로 바꾸고 색만 입혀요. 띠 가운데 걸이 구멍은 정말로 뚫려 뒤가 보여요 */
+.packetPaper {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: inherit;
+  background-color: var(--tint);
+  -webkit-mask-image: radial-gradient(circle calc(var(--pw) * 0.022) at 50% calc(var(--band) * 0.5), transparent 92%, #000 100%);
+  mask-image: radial-gradient(circle calc(var(--pw) * 0.022) at 50% calc(var(--band) * 0.5), transparent 92%, #000 100%);
 }
 
-.paperCan { height: 12%; aspect-ratio: 674 / 492; margin: 4% auto 5%; }
+.packetPaper::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: var(--band);
+  background-color: var(--fold);
+  box-shadow: 0 1px 3px rgba(53, 45, 39, 0.16);
+}
 
-.paperImg {
+.packetHead {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+  padding: calc(var(--band) + var(--edge)) 5% 0;
+  text-align: center;
+}
+
+.packetTitle {
+  flex: none;
+  margin: 0;
+  font-size: var(--t-sub);
+  font-weight: 500;
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.packetMeta {
+  flex: none;
+  margin: 2px 0 0;
+  font-size: var(--t-body);
+  line-height: 1.5;
+  color: var(--slate-700);
+}
+
+/* 식물은 가운데 아래에 서고, 양옆에 심은 날과 받은 물 */
+.packetMid {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
+  align-items: flex-end;
+  justify-content: space-between;
+  min-height: calc(var(--pw) * 0.26);
+  margin-top: 4px;
+}
+
+.packetPlant {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  height: min(100%, calc(var(--pw) * 0.6));
+  aspect-ratio: 2 / 3;
+  transform: translateX(-50%);
+  mix-blend-mode: multiply; /* 색종이에 찍힌 그림처럼. 흙 옆 옅은 그림자가 흰 얼룩으로 뜨지 않아요 */
+}
+
+.packetCan { height: min(80%, calc(var(--pw) * 0.34)); bottom: 6%; aspect-ratio: 674 / 492; }
+
+.packetImg {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -755,72 +747,86 @@ button {
   pointer-events: none; /* 마우스로 밀 때 그림이 끌려 나오지 않게 */
 }
 
-.paperImg.next { opacity: 0; transform: scale(0.92); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
-.paperImg.next.show { opacity: 1; transform: none; }
+.packetImg.next { opacity: 0; transform: scale(0.92); transition: opacity 0.7s var(--ease), transform 0.9s var(--ease); }
+.packetImg.next.show { opacity: 1; transform: none; }
 
-.paperTitle {
-  flex: none;
-  margin: 0;
-  font-size: var(--t-sub);
-  font-weight: 500;
-  line-height: 1.4;
-  text-align: center;
-  text-wrap: balance;
-}
-
-.paperMeta {
-  flex: none;
-  margin: 4px 0 0;
+.packetFact {
+  margin: 0 0 10px;
   font-size: var(--t-body);
-  line-height: 1.5;
-  color: var(--meta);
-  text-align: center;
+  line-height: 1.45;
+  color: var(--slate-700);
+  text-align: left;
+  white-space: nowrap;
 }
 
-/* 글이 길면 종이 안에서만 내려가요 */
-.paperBody {
+.packetFact:last-child { text-align: right; }
+.packetFact b { display: block; font-weight: 500; color: var(--ink); }
+
+/* 이름표 칸: 기도 글은 늘 밝은 바탕 위에. 글이 길면 칸이 커지고 그림이 조금 작아져요 */
+.packetLabel {
+  position: relative;
+  display: flex;
+  flex: 0 1 auto;
+  flex-direction: column;
+  min-height: 38%;
+  max-height: 56%; /* 작은 휴대폰에서도 심은 날 · 받은 물 두 줄이 가려지지 않는 데까지 */
+  margin: 0 var(--edge) var(--edge);
+  padding: 4.8% 5%;
+  border-radius: 6px;
+  background-color: #FFFDF9;
+}
+
+/* 그래도 넘치면 이 칸 안에서만 내려가요 */
+.packetBody {
   flex: 1 1 auto;
   min-height: 0;
-  margin-top: 14px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
   touch-action: pan-y;
 }
 
 /* 아직 아래에 글이 더 있으면 끝을 흐리게 (page.js 가 붙이고 떼요) */
-.paperBody.hasMore {
+.packetBody.hasMore {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
   mask-image: linear-gradient(to bottom, #000 calc(100% - 32px), transparent);
 }
 
-.paperText { margin: 0; font-size: var(--t-row); line-height: 1.7; }
+.packetText { margin: 0; font-size: var(--t-row); line-height: 1.7; }
 
-.paperNote {
+.packetNote {
   margin: 12px 0 0;
   padding: 10px 14px;
-  border-radius: 16px;
+  border-radius: 12px;
   background-color: #FDF3EE;
   font-size: var(--t-body);
   line-height: 1.6;
 }
 
-.paperBtn { flex: none; width: 100%; margin-top: 12px; }
-.paperActs { display: grid; gap: 8px; margin-top: 12px; }
-.paperActs .paperBtn { margin-top: 0; }
+.packetBtn { flex: none; width: 100%; margin-top: 12px; }
+.packetActs { display: grid; flex: none; gap: 8px; margin-top: 12px; }
+.packetActs .packetBtn { margin-top: 0; }
+.packetActs .btnSecondary { background-color: var(--tint); }
 
 /* 손 자리: ⑨-손 그림이 오면 이 점선 모양을 그림으로 바꿔요.
-   손 상자 폭 = 종이 폭의 46%. 엄지가 종이 가장자리를 잡는 점(그림 안 120, 150)을
-   왼손은 종이 왼쪽 72% 높이, 오른손은 오른쪽 64% 높이에 맞췄어요. */
+   손 상자 폭 = 봉투 폭의 46%. 엄지가 봉투 가장자리를 잡는 점(그림 안 120, 150)을
+   왼손은 봉투 왼쪽 75% 높이, 오른손은 오른쪽 69% 높이에 맞췄어요 (엄지가 '받은 물'을 가리지 않는 자리). */
 .hand {
   position: absolute;
   z-index: 50;
   width: 46%;
   pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.1s ease;
 }
 
+/* 봉투가 거의 올라왔을 때 손이 아래에서 올라와 받아 들어요 (오른손의 자리는 page.js 가 정해요) */
+.seeds.on .hand { opacity: 1; transition: opacity 0.2s ease 0.14s; }
+
 .hand svg { display: block; width: 100%; height: auto; overflow: visible; }
-.handL { left: -27.6%; top: 51.3%; }
-.handR { right: -27.6%; top: 43.3%; transform-origin: 40% 24.2%; will-change: transform; }
+.handL { left: -29.4%; top: 54.3%; transform: translateY(24%); transition: opacity 0.1s ease, transform 0.2s ease; }
+.seeds.on .handL { transform: none; transition: opacity 0.2s ease 0.14s, transform 0.56s var(--ease) 0.1s; }
+.handR { right: -29.4%; top: 48.3%; transform-origin: 40% 24.2%; will-change: transform; }
 .handR svg { transform: scaleX(-1); }
 
 .handShape {
@@ -831,52 +837,52 @@ button {
   vector-effect: non-scaling-stroke;
 }
 
-.lettersBottom {
+.seedsBottom {
   display: grid;
   justify-items: center;
   gap: 10px;
   padding: 8px var(--gutter) calc(16px + env(safe-area-inset-bottom, 0px));
 }
 
-.lettersHint {
+.seedsHint {
   margin: 0;
   padding: 2px 14px;
   border-radius: 16px;
-  background-color: rgba(255, 255, 255, 0.8);
+  background-color: rgba(255, 255, 255, 0.86);
   font-size: var(--t-body);
   line-height: 1.6;
   color: var(--slate-700);
   transition: opacity 0.3s ease;
 }
 
-.lettersHint.gone { opacity: 0; }
+.seedsHint.gone { opacity: 0; }
 
-.lettersNav { display: flex; gap: 8px; width: 100%; max-width: 440px; }
-.lettersNav .btn { min-height: 56px; }
-.lettersNav .btnSecondary { flex: none; min-width: 104px; background-color: rgba(255, 255, 255, 0.92); }
-.lettersNav .btnPrimary { flex: 1; }
+.seedsNav { display: flex; gap: 8px; width: 100%; max-width: 440px; }
+.seedsNav .btn { min-height: 56px; }
+.seedsNav .btnSecondary { flex: none; min-width: 104px; background-color: rgba(255, 255, 255, 0.92); }
+.seedsNav .btnPrimary { flex: 1; }
 
-/* 낮은 화면(주소창이 있는 작은 휴대폰)에서는 종이를 크게: 안내 문구를 빼고 식물을 조금 작게.
-   안내가 없어도 아래 단추로 넘길 수 있어요. */
+/* 낮은 화면(주소창이 있는 작은 휴대폰)에서는 봉투를 크게: 안내 문구를 빼요. 아래 단추로 넘길 수 있어요. */
 @media (max-height: 720px) {
-  .lettersHint { display: none; }
-  .paperPlant { height: 15%; }
+  .seedsHint { display: none; }
 }
 
-@media (min-width: 1080px) {
-  .paperTitle { font-size: 1.5rem; }
+/* 눕힌 휴대폰처럼 낮고 넓은 칸: 봉투를 옆으로 눕혀 왼쪽에 제목과 식물, 오른쪽에 기도 글. 손은 자리가 없어 빼요 */
+@container (max-height: 400px) and (min-width: 520px) {
+  .hold { --pw: min(640px, calc(100cqw - 96px)); height: calc(100cqh - 24px); aspect-ratio: auto; margin-top: 12px; }
+  .packet { --band: 16px; --edge: 10px; flex-direction: row; }
+  .packetPaper { -webkit-mask-image: none; mask-image: none; }
+  .packetMid { min-height: 0; }
+  .packetLabel { flex: 1.25 1 0; min-height: 0; max-height: none; margin: calc(var(--band) + var(--edge)) var(--edge) var(--edge) 0; padding: 12px 16px; }
+  .hand { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .item { transform: none; transition: opacity 0.3s ease; }
   .gateImg, .tulip { will-change: auto; }
-  .sheet, .dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
-  .sheet { transform: none; opacity: 0; }
-  .sheet.on { opacity: 1; }
-  .sheetImg.next, .paperImg.next { transform: none; transition: opacity 0.3s ease; }
-  .hold, .paper, .handR { will-change: auto; }
-}
-
-@media (prefers-reduced-motion: reduce) and (min-width: 768px) {
-  .sheet, .sheet.on { transform: translate(-50%, -50%); }
+  .dock { transition: opacity 0.2s ease, visibility 0s linear 0.2s; }
+  .packetImg.next { transform: none; transition: opacity 0.3s ease; }
+  .hold, .packet, .handR { will-change: auto; }
+  .hold, .seeds.on .hold, .hand, .seeds.on .hand, .handL, .seeds.on .handL { transition: opacity 0.2s ease; }
+  .handL { transform: none; }
 }

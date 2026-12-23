@@ -10,7 +10,8 @@
 - **가운데**: 정원 바닥(⑦) 위에 가로로 긴 화분 상자(⑧) 카드가 고르게 놓여요. 휴대폰은 한 줄에 하나, 태블릿은 둘, PC는 셋이에요. 상자 왼쪽 흙에서 ④ 식물이 위로 자라고, 상자 앞면 매끈한 칸에 기도 제목이 놓여요. 글자가 그림 위에 얹히지 않아 읽기 편하고, 기도가 늘어도 그림을 더 뽑지 않아요.
 - **맨 아래**: ③ 길 끝 쉼터는 따로 새로 뽑아요. 위쪽 구름 속에서 길이 다시 나와 쉼터에 닿아요. 안개로 들어간 길이 구름에서 나오니 한 길로 읽혀요.
 - 처음에는 기도 10개만 보여요. 더 있으면 '더 보기'를 누를 때 그 자리에 카드가 더 붙어요.
-- **응답의 꽃**: 따로 모으지 않고 정원 안에 섞여요. 물을 적게 받은 기도부터 놓고, 꽃이 핀 응답은 네 개마다 하나씩 사이에 놓아요. 응답된 기도의 시트에는 '물 주며 기도했어요' 대신 '함께 기뻐해요' 단추가 있어요(2026-12-16).
+- **응답의 꽃**: 따로 모으지 않고 정원 안에 섞여요. 물을 적게 받은 기도부터 놓고, 꽃이 핀 응답은 네 개마다 하나씩 사이에 놓아요. 응답된 기도의 꽃씨 봉투(⑨)에는 '물 주며 기도했어요' 대신 '함께 기뻐해요' 단추가 있어요(2026-12-16).
+- **화분 상자를 누르면**: 상자에서 꽃씨 봉투 묶음(⑨)이 올라와 손에 들려요. 뒤에는 첫 그림을 흐리게 한 정원이 보여요. 봉투를 넘기며 기도하고, 닫으면 묶음이 마지막으로 본 기도의 상자로 돌아가요(2026-12-23).
 - **움직임**: 물을 주면 ⑤ 물뿌리개가 물을 붓고, ④ 식물이 다음 단계로 자라요. 둘 다 미드저니 영상이에요. 움직임 줄이기를 켠 분에게는 바뀐 그림만 보여요.
 - **바꾼 까닭 (2026-12-16, 사용자 의견)**: 첫 화면 위를 코드로 흰빛을 덮었더니 그림이 끊겨 보였어요. 빈 자리가 필요하면 미드저니로 그림을 늘려요. 카드를 길 양쪽에 번갈아 놓던 지그재그는 굽은 길 그림을 따라가려던 배치예요. 그 그림을 쓰지 않으니 고르게 놓아요. 구름 빛 단색 바탕도 그림이 끊겨 보여서 정원 바닥 그림으로 바꿔요. 카드 틀은 처음에 진주빛 아치(세로)를 골랐다가, 목록 카드는 가로로 길어야 해서 화분 상자로 바꿨어요(2026-12-17).
 
@@ -21,12 +22,12 @@
 | ① 첫 화면 | PC `16:9` (나왔어요), 위로 늘려 `4:3` | 1장 + 하늘 늘리기 1장 | 맨 위 | 위로 늘린 하늘 (제목) |
 | ② 첫 그림 아래쪽 | 휴대폰 `3:5` / PC `4:3` | 휴대폰 1장, PC 1장 (PC 구간 1 나왔어요, ①과 이어 붙였어요) | 첫 화면 아래로 이어 붙임 | 맨 아래는 정원 바닥으로 풀어요 (기도 카드가 시작되는 곳) |
 | ③ 길 끝 쉼터 | 휴대폰 `1:2`, PC `4:3` | 각 1장 (PC 나왔어요) | 맨 아래 (따로 뽑음) | 위쪽 10%, 아래쪽 45% 구름 (화요 기도회·말씀) |
-| ④ 자라는 식물 | `3:1`, `3:2`, 영상 `2:3` | 2장 (여섯 단계 나왔어요) + 자라는 영상 5개 | 화분 상자 위, 시트 | 흰 바탕 (오려 냄) |
-| ⑤ 물뿌리개 | `2:3` | 1장 (나왔어요) + 물 주는 영상 1개 | '오늘 물 준 화분' 옆, 시트 | 흰 바탕 (오려 냄) |
+| ④ 자라는 식물 | `3:1`, `3:2`, 영상 `2:3` | 2장 (여섯 단계 나왔어요) + 자라는 영상 5개 | 화분 상자 위, 꽃씨 봉투 | 흰 바탕 (오려 냄) |
+| ⑤ 물뿌리개 | `2:3` | 1장 (나왔어요) + 물 주는 영상 1개 | '오늘 물 준 화분' 옆, 꽃씨 봉투 | 흰 바탕 (오려 냄) |
 | ⑥ 앞쪽 꽃 덤불 (고르면) | `2:3` | 2장 (왼쪽 나왔어요) | 첫 화면 양옆 아래, 내릴 때 움직임 | 흰 바탕 (오려 냄) |
 | ⑦ 정원 바닥 | `1:1` | 1장 | 첫 그림과 쉼터 사이, 카드 뒤에 이어 깔기 | 전체가 옅고 고르게 (카드가 놓임) |
 | ⑧ 화분 상자 | `5:2` (상자는 가로가 세로의 세 배쯤) | 1장 | 기도 카드 하나하나 | 앞면 매끈한 칸 (기도 제목), 위쪽 흙 (식물) |
-| ⑨ 기도 편지 (편지 화면을 쓰면) | 종이 `3:5`, 두 손 `3:4` | 각 1장 | 화분 상자를 누르면 손에 들려 올라오는 편지 묶음 | 종이 가운데 전체 (식물, 제목, 기도 전문, 단추). 두 손이 든 종이는 바탕과 같은 흰색 |
+| ⑨ 꽃씨 봉투와 두 손 | 봉투 `3:5`, 두 손 `3:4` | 각 1장 | 화분 상자를 누르면 손에 들려 올라오는 봉투 묶음 | 봉투 앞면 전체 (제목, 식물, 날짜, 기도 글, 단추). 두 손이 든 종이는 바탕과 같은 흰색 |
 
 ## 뽑기 전에
 
@@ -34,12 +35,11 @@
 - **색**: 정원 전체가 흰빛이에요(2026-12-15). ②③은 ①의 색을 그대로 이어 받고, ⑥도 같은 흰빛이에요. 풀밭은 연초록으로 남겨요. ④ 자라는 식물은 일부러 색을 남겨요. 흰 정원에서 기도의 꽃만 색이 있어서 눈에 잘 띄어요.
 - **순서 (2026-12-16)**: 화면이 가장 많이 바뀌는 것부터 뽑아요.
   1. ⑧ 화분 상자
-  2. ⑦ 정원 바닥
-  3. ①-위 하늘(PC)과 ②-0 휴대폰 첫 화면
-  4. ③ 휴대폰 쉼터
-  5. ④ 자라는 영상 다섯 개, ⑤ 물 주는 영상 하나
-
-  편지 화면을 쓰기로 하시면 ⑨ 종이와 두 손은 ⑧ 다음에 뽑아요(2026-12-22).
+  2. ⑨ 꽃씨 봉투와 두 손 (2026-12-23에 정함)
+  3. ⑦ 정원 바닥
+  4. ①-위 하늘(PC)과 ②-0 휴대폰 첫 화면
+  5. ③ 휴대폰 쉼터
+  6. ④ 자라는 영상 다섯 개, ⑤ 물 주는 영상 하나
 
   고르실 것: ⑥ 오른쪽 꽃 덤불을 다시 뽑을지, 응답의 꽃을 세 가지 색으로 할지.
 - **크기**: 고른 그림은 업스케일해서 받아요. PC `4:3` 구간은 늘린 그림이 가로 2,528px이고, 업스케일하면 5,056px이라 넉넉해요.
@@ -179,7 +179,7 @@ soft sage-green, warm cream, soft coral, soft pink and butter-yellow color palet
 
 ### 자라는 영상 (2026-12-16)
 
-물을 주어 한 단계 넘어갈 때, 시트 안에서 식물이 실제로 자라는 짧은 영상이에요. 단계마다 하나씩 다섯 개를 뽑아요(0→1, 1→2, 2→3, 3→4, 4→5). 마지막 4→5(꽃이 핌)는 응답됐다고 알릴 때 써요.
+물을 주어 한 단계 넘어갈 때, 꽃씨 봉투(⑨) 위에서 식물이 실제로 자라는 짧은 영상이에요. 봉투 색 위에 곱하기로 얹어서 영상의 흰 바탕은 저절로 사라져요. 단계마다 하나씩 다섯 개를 뽑아요(0→1, 1→2, 2→3, 3→4, 4→5). 마지막 4→5(꽃이 핌)는 응답됐다고 알릴 때 써요.
 
 - **시작 장면과 끝 장면**: 여섯 단계 그림을 흰 바탕 `2:3` 틀의 같은 자리에 놓아 `originals/src/assets/prayer/start-frames/`에 두었어요(`plant-0.png` ~ `plant-5.png`). 앞 단계 그림을 시작 장면(Starting Frame)으로 넣고, 다음 단계 그림 주소를 `--end` 뒤에 붙여요. 시작과 끝이 정해져 있어서 영상이 카드의 단계 그림과 어긋나지 않아요.
 - **카메라는 고정**: 화면이 흔들리거나, 확대되거나, 바탕이 움직이는 영상은 쓰기 어려워요.
@@ -222,7 +222,7 @@ pale sky-blue, warm cream and soft sage-green color palette only. minimal flat i
 
 ### 물 주는 영상 (2026-12-16)
 
-미드저니에서 물뿌리개 그림(`6b216e43`)을 열고 **Animate → Manual**로 아래 프롬프트를 넣어요. `--loop`는 끝 장면을 시작 장면과 같게 맞춰요. 그래서 물을 붓고 다시 똑바로 서는 한 번의 움직임이 돼요. 시트에서 '물 주며 기도했어요'를 누르면 식물 곁에서 이 영상이 한 번 돌고, 이어서 식물이 자라요.
+미드저니에서 물뿌리개 그림(`6b216e43`)을 열고 **Animate → Manual**로 아래 프롬프트를 넣어요. `--loop`는 끝 장면을 시작 장면과 같게 맞춰요. 그래서 물을 붓고 다시 똑바로 서는 한 번의 움직임이 돼요. 꽃씨 봉투에서 '물 주며 기도했어요'를 누르면 식물 곁에서 이 영상이 한 번 돌고, 이어서 식물이 자라요.
 
 - 기울이는 방향은 상관없어요. 식물 쪽으로 붓게 제가 좌우를 뒤집어 놓아요.
 - 물줄기가 화면 밖으로 길게 흐르거나, 바닥에 물웅덩이가 생긴 영상은 고르지 않아요.
@@ -274,33 +274,36 @@ pearl white, warm ivory, pale sage-green, soft blush-pink and pale butter-yellow
 pearl white, warm ivory, pale sage-green, soft blush-pink and a touch of pale gold color palette only, mostly white and airy. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One empty long, low rectangular garden planter box, about three times as wide as it is tall, seen from the front and slightly above, perfectly symmetrical: smooth pearly-white painted wood with softly rounded corners, thin pale gold trim around its front edge, and a thin strip of bare soft brown soil showing along its open top with nothing growing in it. A few small white roses with soft sage leaves hang down over its two short ends only. Its front is one smooth, plain, empty warm-ivory panel with nothing on it. Centered with white margin around it, isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, numbers, outlines, people, sprouts, seedlings, ground, grass, sky, scenery, wood grain, nails, label, sign --ar 5:2 --exp 30 --raw --sref https://s.mj.run/a9CdS7LGOmw --stylize 200 --v 9
 ```
 
-## ⑨ 기도 편지 종이와 두 손 (2026-12-22)
+## ⑨ 꽃씨 봉투와 두 손 (2026-12-23)
 
-화분 상자를 누르면 그 기도부터 정원 순서대로 편지 묶음이 손에 들려 올라와요. 인스타그램에서 보신 게임 화면처럼, 손이 맨 앞 종이를 뒤로 보내고 다음 기도를 보는 움직임이에요(사용자 의견). 왼손은 묶음을 잡고 가만히 있고, 오른손이 맨 앞 종이를 옆으로 빼서 묶음 뒤로 넣어요.
+화분 상자를 누르면 그 기도부터 정원 순서대로 꽃씨 봉투 묶음이 상자에서 올라와 손에 들려요. 인스타그램에서 보신 게임 화면처럼, 손이 맨 앞 봉투를 뒤로 보내고 다음 기도를 보는 움직임이에요(사용자 의견, 2026-12-22). 왼손은 묶음을 잡고 가만히 있고, 오른손이 맨 앞 봉투를 옆으로 빼서 묶음 뒤로 넣어요. 닫으면 묶음이 마지막으로 본 기도의 상자로 돌아가요.
 
-- **움직임은 코드가, 그림은 미드저니가**: 미드저니는 종이 한 장과 두 손만 그려요. 넘기는 움직임은 코드(스프링)가 해서 손가락을 그대로 따라오고, 도중에 멈추거나 되돌릴 수 있어요. 종이 위 글도 코드로 얹어요. 그래서 크게 키워도 또렷하고, 화면 읽기 프로그램도 읽어요.
-- **영상이나 3D로 하지 않은 까닭**: 기도마다 글이 달라서 영상 속 움직이는 종이에 글을 맞출 수 없어요. 3D(three.js)는 글이 그림처럼 들어가 흐려지고, 오래된 휴대폰에서 버벅일 수 있어요.
-- **시안**: `prototypes/prayer-garden-art/page.html`은 흰 종이와 점선 손 자리로 먼저 만들었어요. 종이는 `3:5`, 손 상자 폭은 종이 폭의 46%예요. 그림이 오면 그림에서 엄지 자리를 재서 맞춰요.
-- **그림체**: ④ 식물이 종이 위에 놓이니, 종이와 두 손 모두 ④ 여섯 단계 그림(`g7xs-InL1qA`)을 스타일 참조로 써요. ⑤ 물뿌리개 프롬프트의 짜임은 그대로 두고 색, 그리는 것, 빼는 것(`--no`), 비율만 바꿨어요. 두 손은 팔이 화면 아래에서 올라와야 해서 '가운데에 두고 둘레를 비우라'는 말을 뺐어요.
+- **편지에서 꽃씨 봉투로 (2026-12-23, 사용자 선택)**: 처음에는 흰 편지 종이였어요. 넘기는 움직임은 좋았는데 정원 느낌이 사라져서, 정원에 있을 법한 물건으로 바꿨어요. 첫 화면의 '기도 제목 하나하나가 작은 씨앗이에요'와도 이어져요. 뒤에 깔던 밝은 막도 첫 그림을 흐리게 한 정원으로 바꿨어요. 이 그림은 새로 뽑지 않아도 돼요.
+- **봉투에 담는 것**: 위에서부터 걸이 구멍이 있는 접힌 띠, 기도 제목, 부탁한 분, 식물 그림이에요. 식물 양옆에 '심은 날'과 '받은 물'이 있고, 응답된 기도는 '받은 물' 대신 '꽃 핀 날'이에요. 아래 밝은 칸에 기도 글과 단추가 있어요. 날짜와 물 준 횟수는 지금도 저장하는 값이라 새로 모으는 정보는 없어요.
+- **봉투 색**: 옅은 분홍, 버터색, 연초록, 하늘색이 돌아가며 나와요. 이웃한 봉투끼리 색이 달라서 넘어가는 게 눈에 잘 띄어요. 색은 제가 입히니 그림은 상아색 봉투 한 장이면 돼요.
+- **움직임은 코드가, 그림은 미드저니가**: 미드저니는 빈 봉투 한 장과 두 손만 그려요. 넘기는 움직임은 코드(스프링)가 해서 손가락을 그대로 따라오고, 도중에 멈추거나 되돌릴 수 있어요. 봉투 위 글도 코드로 얹어요. 그래서 크게 키워도 또렷하고, 화면 읽기 프로그램도 읽어요.
+- **영상이나 3D로 하지 않은 까닭**: 기도마다 글이 달라서 영상 속 움직이는 봉투에 글을 맞출 수 없어요. 3D(three.js)는 글이 그림처럼 들어가 흐려지고, 오래된 휴대폰에서 버벅일 수 있어요.
+- **시안**: `prototypes/prayer-garden-art/page.html`은 색종이 봉투와 점선 손 자리로 먼저 만들었어요. 봉투는 `3:5`, 손 상자 폭은 봉투 폭의 46%예요. 그림이 오면 그림에서 엄지 자리를 재서 맞춰요.
+- **그림체**: ④ 식물이 봉투 위에 놓이니, 봉투와 두 손 모두 ④ 여섯 단계 그림(`g7xs-InL1qA`)을 스타일 참조로 써요. ⑤ 물뿌리개 프롬프트의 짜임은 그대로 두고 색, 그리는 것, 빼는 것(`--no`), 비율만 바꿨어요. 두 손은 팔이 화면 아래에서 올라와야 해서 '가운데에 두고 둘레를 비우라'는 말을 뺐어요.
 
-종이 (`3:5`)
+봉투 (`3:5`)
 
-- **틀은 `3:5`**: 시안 종이와 같은 비율이에요. 종이는 위아래 단추 줄 사이에 들어가는 가장 큰 크기로 놓여요(PC에서는 400×667). 375×667 휴대폰에서도 가장 긴 응답 소식(기도 전문 + 응답 글)까지 종이 안에 들어가요. 이보다 낮은 화면에서는 종이 안에서 글을 내려 보고, 아래쪽이 흐려져서 글이 더 있다는 걸 알려요.
-- **가운데는 비워 두기**: 식물, 제목, 기도 전문, 단추는 제가 얹어요. 줄이 그어진 편지지, 글씨나 도장 자국이 있는 그림은 고르지 않아요.
-- **장식은 위쪽 두 모서리에만**: 엄지가 양옆 가장자리 아래쪽을 잡아요. 가장자리 아래쪽에 장식이 있으면 엄지와 겹쳐요.
-- 받으면 제가 흰 바탕을 지우고 세 장으로 묶음을 만들어요. 뒤 두 장은 살짝 기울여 위로 조금 보이게 겹쳐요.
+- **틀은 `3:5`**: 시안 봉투와 같은 비율이에요. 봉투는 위아래 단추 줄 사이에 들어가는 가장 큰 크기로 놓여요(PC에서는 400×667). 375×667 휴대폰에서도 가장 긴 응답 소식(기도 글 + 응답 글)까지 봉투 안에 들어가요. 이보다 낮은 화면에서는 밝은 칸 안에서 글을 내려 보고, 아래쪽이 흐려져서 글이 더 있다는 걸 알려요. 눕힌 휴대폰에서는 봉투도 옆으로 넓어져서 왼쪽에 식물, 오른쪽에 글이 놓여요.
+- **앞면은 비워 두기**: 제목, 식물, 날짜, 기도 글은 제가 얹어요. 그림이나 글씨, 도장, 이름표가 있는 봉투는 고르지 않아요. 그래서 프롬프트에 씨앗(seed)이라는 말을 넣지 않았어요. 넣으면 꽃 그림과 글자가 찍힌 봉투가 나오기 쉬워요.
+- **접힌 띠는 가늘고 곧게**: 띠가 봉투 높이의 1/8보다 두꺼우면 제목이 아래로 밀려요. 뾰족한 편지 봉투 덮개처럼 접힌 그림은 고르지 않아요. 구멍은 없어도 괜찮아요. 제가 뚫어요.
+- 받으면 제가 흰 바탕을 지우고, 네 가지 색을 입혀 묶음을 만들어요. 뒤 두 장은 살짝 기울여 위로 조금 보이게 겹쳐요.
 
 ```
-warm ivory, pearl white, pale sage-green, soft blush-pink and a touch of pale gold color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One single blank sheet of thick warm-ivory letter paper standing upright, seen straight from the front, perfectly flat and symmetrical, with slightly rounded corners and one thin pale gold border line just inside its edges, two tiny sprigs of small white roses with soft sage leaves only at its two top corners, the rest of the sheet smooth, plain and empty with nothing written or drawn on it. Isolated sticker on a plain pure white background, centered with wide white space around it, no shadow --no sun, glowing circle, halo, text, letters, numbers, handwriting, lines, stamp, wax seal, envelope, outlines, hands, scenery --ar 3:5 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200 --v 9
+warm ivory, pearl white and a touch of pale gold color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. One single blank flat paper packet standing upright, seen straight from the front, perfectly flat and symmetrical: a tall rectangular envelope of thick smooth warm-ivory paper with straight sides and slightly rounded corners, its top edge folded over toward the front into one narrow straight band with one small round hang hole punched through the middle of the band, and a soft crease line just under the fold. The whole front below the band is one smooth, plain, empty surface with nothing printed or drawn on it. Isolated sticker on a plain pure white background, centered with wide white space around it, no shadow --no sun, glowing circle, halo, text, letters, numbers, label, logo, stamp, wax seal, picture, flowers, leaves, seeds, ribbon, string, window, outlines, hands, scenery --ar 3:5 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200 --v 9
 ```
 
 두 손 (`3:4`)
 
 - **두 손을 한 장에**: 따로 뽑으면 두 손의 그림체와 크기가 어긋나요. 제가 왼손과 오른손을 따로 오려 내요.
-- **든 종이는 바탕과 같은 흰색**: 흰 바탕을 지울 때 종이도 같이 지워져서 손과 엄지만 남아요. 그 자리에 ⑨ 종이 묶음을 놓아요.
-- **엄지만 종이 앞에, 가장자리 가까이**: 엄지가 종이 안쪽 깊이 들어오면 글을 가려요. 왼손은 가운데보다 조금 아래, 오른손은 조금 위를 잡아요(시안과 같은 자리).
+- **든 종이는 바탕과 같은 흰색**: 흰 바탕을 지울 때 종이도 같이 지워져서 손과 엄지만 남아요. 그 자리에 봉투 묶음을 놓아요.
+- **엄지만 종이 앞에, 가장자리 가까이**: 엄지가 종이 안쪽 깊이 들어오면 글을 가려요. 손 높이는 제가 맞춰요. 시안에서는 엄지가 '받은 물'을 가리지 않게 봉투의 위에서 70% 높이쯤을 잡아요.
 - **손목은 화면 아래로**: 팔이 화면 아래 가장자리에서 올라오는 그림을 골라요. 소매 색이 진하면 화면 아래가 무거워 보여요.
-- **고를 때**: 확대해서 손가락 수와 엄지 모양을 봐요. 미드저니는 손가락이 어긋나기 쉬워요. 한 손만 어색하면 Vary Region으로 그 손만 다시 그려요. 그래도 어색하면 손 없이 종이 묶음만 넘기는 방식으로 가요.
+- **고를 때**: 확대해서 손가락 수와 엄지 모양을 봐요. 미드저니는 손가락이 어긋나기 쉬워요. 한 손만 어색하면 Vary Region으로 그 손만 다시 그려요. 그래도 어색하면 손 없이 봉투 묶음만 넘기는 방식으로 가요.
 
 ```
 warm ivory, soft peach, pearl white and soft sage-green color palette only. minimal flat illustration with soft grainy risograph texture, soft rounded simple shapes, gentle frosted gradients, soft airbrush shading, no outlines. First-person view of the two gentle hands of a Korean adult holding up one plain blank sheet of pure white paper in front of the viewer, seen straight from the front: the left hand holds the left edge of the sheet a little below its middle and the right hand holds the right edge a little higher, only the two thumbs resting on the front of the sheet close to its edges, the other fingers hidden behind the sheet, soft warm-ivory knit sleeves at the wrists, both forearms rising from the bottom edge of the frame. The sheet is plain pure white with nothing on it, the same white as the background. Isolated on a plain pure white background, no shadow --no sun, glowing circle, halo, text, letters, numbers, outlines, rings, jewelry, nail polish, watch, face, scenery --ar 3:4 --exp 30 --raw --sref https://s.mj.run/g7xs-InL1qA --stylize 200 --v 9
@@ -312,7 +315,7 @@ warm ivory, soft peach, pearl white and soft sage-green color palette only. mini
 - 첫 그림 아래쪽과 ③ 위아래 구름은 사이 바탕으로 부드럽게 풀어서 이음매가 보이지 않게 해요. 시안에서는 첫 그림 아래 1/3쯤부터 풀어요. 지금 사이 바탕은 구름 빛 단색이고, ⑦ 정원 바닥이 오면 바꿔요.
 - ④ 여섯 단계, ⑤ 물뿌리개, ⑥ 왼쪽 꽃 덤불은 흰 바탕을 지웠어요. 꽃잎과 잎 가장자리에 흰 테가 남지 않게 했고, 어두운 바탕과 정원 그림 위에 얹어 확인했어요.
 - 기도 카드는 가로로 긴 화분 상자로 고르게 놓았어요(휴대폰 한 줄에 하나, 태블릿 둘, PC 셋). 식물은 상자 왼쪽 위에서 자라고, 제목은 상자 앞면에 있어요. ⑧ 상자 그림이 오기 전까지는 흰 상자로 자리만 잡아 두었어요. 처음에 넣은 지그재그 배치와 '응답의 꽃' 칸은 뺐어요(2026-12-16). 진주빛 아치(세로)도 넣어 봤지만, 목록 카드는 가로형이어야 해서 뺐어요(2026-12-17). 바탕과 카드 색을 바꿔 보는 단추(구름 빛 바탕 `#EDF1F5`에 흰 카드, 흰 바탕에 옅은 카드 `#F2F5F8`)는 ⑦ 정원 바닥이 올 때까지만 둬요.
-- 기도 카드는 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 맞춰요. 응답 소식 글은 누르면 열리는 시트에서 보여요.
+- 기도 카드는 가장 긴 제목(24자)이 세 줄로 들어가는 높이로 맞춰요. 응답 소식 글은 누르면 올라오는 꽃씨 봉투에서 보여요.
 - 기도가 많아도 그림은 그대로예요. 카드만 늘고, 쉼터는 늘 맨 끝이에요.
 - 시안은 `prototypes/prayer-garden-art/index.html`이에요. 지금 화면과 휴대폰 시안을 나란히 놓고, 아래에 PC 시안을 놓았어요. 휴대폰 ②-0과 ③이 오기 전까지는 PC 그림을 키워 가운데만 보여 줘요. 첫 화면 위의 흰빛도 ①-위 하늘이 오면 없애요.
 
@@ -321,6 +324,7 @@ warm ivory, soft peach, pearl white and soft sage-green color palette only. mini
 | 파일 | 그림 | 크기 |
 |---|---|---|
 | `gate-path.webp` | ① + 구간 1 (PC 첫 그림) | 1920×2174, 320KB |
+| `blur-mobile.webp`, `blur.webp` | ① + 구간 1을 흐리게 (꽃씨 봉투 뒤 정원, 휴대폰은 장미 아치가 봉투 위로 보이게 자름) | 560×1212, 20KB / 1440×900, 42KB |
 | `rest-stream.webp` | ③ PC 쉼터 | 1920×1446, 134KB |
 | `plant-0-seed` ~ `plant-5-bloom.webp` | ④ 여섯 단계 (씨앗, 새싹, 잎 네 장, 무성한 잎, 꽃봉오리, 꽃) | 각 324×486, 11~26KB |
 | `watering-can.webp` | ⑤ 물뿌리개 | 674×492, 35KB |

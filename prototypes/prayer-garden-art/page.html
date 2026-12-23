@@ -82,39 +82,26 @@
   <button type="button" class="btn btnPrimary">기도 부탁하기</button>
 </div>
 
-<div class="backdrop" id="backdrop" hidden></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" hidden>
-  <button type="button" class="close" id="close" aria-label="닫기">
-    <svg viewBox="0 0 20 20" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
-  </button>
-  <div class="sheetPlant" aria-hidden="true">
-    <img class="sheetImg" id="sheetImg" alt="">
-    <img class="sheetImg next" id="sheetNext" alt="">
-  </div>
-  <h2 class="sheetTitle" id="sheetTitle"></h2>
-  <p class="sheetMeta" id="sheetMeta"></p>
-  <p class="sheetText" id="sheetText"></p>
-  <p class="sheetNote" id="sheetNote" hidden></p>
-  <button type="button" class="btn btnPrimary water" id="water">물 주며 기도했어요</button>
-  <button type="button" class="btn btnPrimary water" id="joy" hidden>함께 기뻐해요</button>
-</div>
-
-<!-- ④ 손에 든 기도 편지 (2026-12-22): 화분 상자를 누르면 그 기도부터 정원 순서대로 편지 묶음이 손에 들려 열려요.
-     종이 그림(⑨-종이)과 두 손 그림(⑨-손)이 오기 전에는 흰 종이와 손 자리(점선)만 둬요. -->
-<div class="letters" id="letters" role="dialog" aria-modal="true" aria-label="기도 편지" hidden>
-  <div class="lettersScrim" aria-hidden="true"></div>
-  <div class="lettersTop">
-    <p class="lettersCount" id="lettersCount"></p>
-    <button type="button" class="lettersClose" id="lettersClose">
+<!-- ④ 꽃씨 봉투 (2026-12-23): 화분 상자를 누르면 그 기도부터 정원 순서대로 꽃씨 봉투 묶음이 상자에서 올라와 손에 들려요.
+     뒤에는 첫 그림을 흐리게 한 정원이 보여요. 봉투 그림(⑨-봉투)과 두 손 그림(⑨-손)이 오기 전에는
+     색종이 봉투와 손 자리(점선)만 둬요. -->
+<div class="seeds" id="seeds" role="dialog" aria-modal="true" aria-label="기도 꽃씨 봉투" hidden>
+  <picture class="seedsGarden" aria-hidden="true">
+    <source media="(min-width: 768px)" srcset="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-blur.webp" width="1440" height="900">
+    <img src="../../src/assets/prayer/shintanjin-baptist-church-prayer-garden-blur-mobile.webp" width="560" height="1212" alt="" fetchpriority="low">
+  </picture>
+  <div class="seedsTop">
+    <p class="seedsCount" id="seedsCount"></p>
+    <button type="button" class="seedsClose" id="seedsClose">
       닫기
       <svg viewBox="0 0 20 20" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg>
     </button>
   </div>
-  <div class="lettersStage" id="lettersStage">
+  <div class="seedsStage" id="seedsStage">
     <div class="hold" id="hold">
-      <article class="paper" tabindex="-1"></article>
-      <article class="paper" tabindex="-1"></article>
-      <article class="paper" tabindex="-1"></article>
+      <article class="packet" tabindex="-1"></article>
+      <article class="packet" tabindex="-1"></article>
+      <article class="packet" tabindex="-1"></article>
       <div class="hand handL" aria-hidden="true">
         <svg viewBox="0 0 200 620"><path class="handShape" d="M4 620C10 520 22 420 34 330C42 270 46 228 56 196C68 158 92 124 120 106L120 138C127 128 135 114 142 101C146 92 156 92 154 104C151 120 143 140 134 156C127 168 120 180 116 198C112 240 112 300 116 360C122 440 128 530 132 620Z"/></svg>
       </div>
@@ -123,14 +110,14 @@
       </div>
     </div>
   </div>
-  <div class="lettersBottom">
-    <p class="lettersHint" id="lettersHint">종이를 옆으로 밀어도 넘어가요</p>
-    <div class="lettersNav">
-      <button type="button" class="btn btnSecondary" id="lettersPrev">이전</button>
-      <button type="button" class="btn btnPrimary" id="lettersNext">다음 기도</button>
+  <div class="seedsBottom">
+    <p class="seedsHint" id="seedsHint">봉투를 옆으로 밀어도 넘어가요</p>
+    <div class="seedsNav">
+      <button type="button" class="btn btnSecondary" id="seedsPrev">이전</button>
+      <button type="button" class="btn btnPrimary" id="seedsNext">다음 기도</button>
     </div>
   </div>
-  <p class="sr" id="lettersLive" aria-live="polite"></p>
+  <p class="sr" id="seedsLive" aria-live="polite"></p>
 </div>
 
 <script src="./page.js"></script>
