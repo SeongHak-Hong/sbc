@@ -7,14 +7,15 @@
 // 다른 기기 흉내: '불러오기'에 4827-1956 을 넣으면 'PC에서 부탁한' 기도 2개(공개 1 · 팀에게만 1)가 들어온다.
 // 중보기도팀 화면(관리자 라운지 > 중보기도)용 예시도 있다: 확인 전 기도 3개(많이 힘든 마음이 담긴 글 1개,
 // 자동 검사가 전화번호를 표시한 글 1개. 개발 화면은 OpenAI 에 묻지 않고 낱말 목록만 본다),
-// 고친 글 1개, 감사 한 줄 1개, 지지난 화요일에 함께 기도하고 지난 화요일 기도회는 아직 남기지 않은 기도들.
+// 고친 글 1개, 감사 한 줄 1개, 지지난 화요일에 함께 기도하고 지난 화요일 기도회는 아직 남기지 않은 기도들,
+// 현장에서 받아 팀이 적은 기도 2개(팀에게만 · 기간이 곧 끝나는 것 1개, 홈페이지에는 이름 없이 올린 것 1개).
 // 기도가 하나도 남지 않은 열쇠 기록은 서버처럼 한 달에 한 번 확인해서 지운다 (정원 · 팀 화면을 열 때).
 // 처음 상태로: 브라우저 저장소(localStorage)에서 sbc-prayer-demo 와 sbc-prayer-key 를 지운다.
 import { DEFAULT_THANKS, KEY_CHECK_DAYS, addDays, derive, runPrayerAction, sweepKeys } from './prayerCore.js';
 import { dayKey } from './prayers.js';
 
 const DB_NAME = 'sbc-prayer-demo';
-const VERSION = 6;
+const VERSION = 7;
 const DAY = 86400000;
 
 const day = (offset) => dayKey(new Date(Date.now() + offset * DAY));
@@ -66,6 +67,9 @@ const seed = () => {
             // 연락처가 담긴 글: 정원에 심기 전에 '글 고치기'로 지운다
             prayer('q3', { status: 'pending', title: '아버지 심장 수술이 잘 되도록', text: '아버지가 다음 주에 심장 수술을 받으세요. 수술이 잘 되도록 기도해 주세요. 궁금하신 분은 010-1234-5678로 연락 주세요.', name: '김 집사', createdAt: day(0), createdMs: Date.parse(`${today}T08:20:00`), until: day(30), teamPrayedAt: null }),
             prayer('q1', { status: 'pending', title: '조카가 시험을 잘 치르도록', text: '조카가 다음 주에 자격증 시험을 봐요. 떨지 않고 준비한 만큼 풀 수 있도록 기도해 주세요.', name: '이모', createdAt: day(0), until: day(30), teamPrayedAt: null }),
+            // 현장에서 받아 중보기도팀이 적은 기도: 열쇠가 없고, 부탁하신 분 이름(asker)은 팀만 본다
+            prayer('m1', { by: 'team', asker: '이○○ 권사', vis: 'team', title: '무릎 통증이 가라앉도록', text: '계단을 오르내리실 때 무릎이 많이 아프세요. 통증이 가라앉고 예배 오시는 길이 편안하도록 기도해 주세요.', createdAt: before(2), until: day(5) }),
+            prayer('m2', { by: 'team', asker: '정○○ 집사', title: '손자가 어린이집에 잘 적응하도록', text: '손자가 이번 달부터 어린이집에 다녀요. 낯선 곳에서도 잘 먹고 잘 웃으며 지내도록 기도해 주세요.', count: 4, cheers: [1, 0, 1], createdAt: before(1), until: day(24) }),
             prayer('q2', { vis: 'team', title: '남편 건강 검진 결과가 좋도록', text: '남편이 건강 검진에서 다시 검사를 받으라는 말을 들었어요. 결과가 좋게 나오도록 기도해 주세요.', createdAt: day(-1), until: day(29), teamPrayedAt: null }),
         ],
     };

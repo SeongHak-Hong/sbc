@@ -71,6 +71,7 @@ const MeetingPaper = ({ meeting, lists }) => {
             if (!alive || !col || !page) return;
             const style = getComputedStyle(page);
             const room = page.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom) - SLACK;
+            if (room <= 0) return; // 인쇄하는 동안에는 재는 곳이 빠져 있다: 화면에서 잰 대로 둔다
             const contH = contRef.current?.getBoundingClientRect().height || 0;
             const heights = [...col.children].map((node) => node.getBoundingClientRect().height);
             const out = [];

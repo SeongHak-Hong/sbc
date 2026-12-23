@@ -4,7 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import useMediaQuery from '../../../hooks/useMediaQuery';
 import s from './PrayerTeam.module.css';
 
-// 중보기도팀 화면의 팝업 한 개 (확인할 기도 · 기도 자세히).
+// 중보기도팀 화면의 팝업 한 개 (확인할 기도 · 기도 자세히 · 기도 제목 추가하기).
 // 휴대폰: 아래에서 올라오는 시트 (열기 320ms · 닫기 220ms). 컴퓨터: 화면 가운데 창 (200ms, 0.97배에서 커지며).
 // 안의 카드가 바뀌면(viewKey) 앞 카드는 왼쪽으로 160ms 나가고 새 카드가 오른쪽에서 240ms 들어온다.
 // 움직임 줄이기: 미끄러지지 않고 나타나기만 한다.

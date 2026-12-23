@@ -1,17 +1,18 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { auth } from '../../firebase';
 import { Plant, PrayerArtDefs } from '../../components/prayer/PrayerArt';
 import TeamSheet from '../../components/admin/prayer/TeamSheet';
+import AddCard from '../../components/admin/prayer/AddCard';
 import ReviewCard from '../../components/admin/prayer/ReviewCard';
 import DetailCard from '../../components/admin/prayer/DetailCard';
 import MeetingPaper from '../../components/admin/prayer/MeetingPaper';
 import { Icon } from '../../components/admin/prayer/TeamParts';
 import { formatDay, stageOf, toneOf } from '../../lib/prayers';
 import {
-    MEETING, canMark, dayWithWeekday, isLive, isMeetingDay, meetingLists, metaOf, needsReview, nextMeeting,
+    MEETING, canMark, dayWithWeekday, endsSoon, isHeld, isLive, isMeetingDay, meetingLists, metaOf, needsReview, nextMeeting,
     orderQueue, prayedLine, recordMeeting, reviewKind, reviewQueue, teamApi, who,
 } from '../../lib/prayerTeam';
 import s from '../../components/admin/prayer/PrayerTeam.module.css';
@@ -19,6 +20,8 @@ import s from '../../components/admin/prayer/PrayerTeam.module.css';
 // 관리자 라운지 > 중보기도: 중보기도팀 화면. 시안 prototypes/prayer-team-options C안 '화요 기도회 순서지'.
 // 첫 화면은 화요 중보기도회 순서지(함께 기도할 기도 제목 + '기도했어요'). 새로 온 기도 · 고친 글 · 감사 한 줄은
 // 위 알림의 '확인하기'로 한 장씩 본다. '모든 기도'에서는 열쇠를 잃어버린 분을 대신 도와 드린다.
+// 종이 · 전화 · 말로 받은 기도는 '기도 제목 추가하기'로 적는다 (AddCard). 확인 단계 없이 바로 순서지에 들어가고,
+// 응답과 기간은 '모든 기도'에서 팀이 맡는다 (부탁하신 분께 열쇠가 없어서).
 // 서버 규칙은 src/lib/prayerCore.js, 서버에 묻는 길은 src/lib/prayerTeam.js.
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -33,6 +36,8 @@ const CALL = {
     'drop-note': (p) => teamApi.dropNote(p.id),
     close: (p) => teamApi.close(p.id),
     edit: (p, x) => teamApi.edit(p.id, x),
+    answer: (p, x) => teamApi.answer(p.id, x?.note),
+    extend: (p) => teamApi.extend(p.id),
     rekey: (p) => teamApi.rekey(p.id),
 };
 // 끝나면 아래에 잠깐 보이는 말 (p: 누르기 전 기도, next: 바뀐 뒤 기도)
@@ -50,11 +55,22 @@ const DONE = {
     close: (p) => (p.vis === 'team' ? '마무리했어요. 순서지에서 내려갔어요.' : '마무리했어요. 정원에서 내려갔어요.'),
     edit: (p) => {
         if (p.status === 'pending') return '글을 고쳤어요.';
-        return p.vis === 'team' ? '대신 고쳤어요.' : '대신 고쳤어요. 정원에도 바로 바뀌어요.';
+        const done = p.by === 'team' ? '고쳤어요.' : '대신 고쳤어요.';
+        return p.vis === 'team' ? done : `${done} 정원에도 바로 바뀌어요.`;
     },
+    answer: (p, next) => {
+        if (leftGarden(p, next)) return '응답을 남겼어요. 정원에서 내려가 중보기도팀만 봐요.';
+        return `응답을 남겼어요. 순서지의 ‘감사해요’로 옮겼어요.${next?.vis === 'public' ? ' 정원에도 보여요.' : ''}`;
+    },
+    extend: (p, next) => `2주 늘렸어요. ${formatDay(next.until)}까지 함께 기도해요.`,
 };
-// '모든 기도'에서 연 자세히 창은 이 일을 마치면 닫는다 (고치기 · 새 열쇠는 창 안에서 이어진다)
-const CLOSES_DETAIL = new Set(['approve', 'only', 'show', 'remove', 'apply-edit', 'drop-edit', 'apply-note', 'drop-note', 'close']);
+// '기도 제목 추가하기'로 적은 기도를 저장한 뒤. 많이 힘든 마음이 담긴 글은 공개를 골라도 서버가 팀만 보기로 받아 둔다
+const addedLine = (p) => {
+    if (p.vis === 'public') return '순서지에 넣고 정원에도 심었어요.';
+    return isHeld(p) ? '중보기도팀만 보도록 순서지에 넣었어요. 담당 목사님께 먼저 알려 주세요.' : '순서지에 넣었어요. 화요 기도회에서 함께 기도해요.';
+};
+// '모든 기도'에서 연 자세히 창은 이 일을 마치면 닫는다 (고치기 · 2주 더 · 새 열쇠는 창 안에서 이어진다)
+const CLOSES_DETAIL = new Set(['approve', 'only', 'show', 'remove', 'apply-edit', 'drop-edit', 'apply-note', 'drop-note', 'answer', 'close']);
 
 const scrollTop = () => {
     if (window.lenis) window.lenis.scrollTo(0, { immediate: true });
@@ -86,8 +102,14 @@ const AdminPrayer = () => {
     const [view, setView] = useState('meet'); // 'meet' 순서지 · 'all' 모든 기도
     const [checked, setChecked] = useState(() => new Set());
     const [later, setLater] = useState([]);
-    const [sheet, setSheet] = useState(null); // { type: 'review' } · { type: 'detail', id, snap }
+    // { type: 'review' } · { type: 'detail', id, snap } · { type: 'add', n(이어서 몇 개 적었는지), draft }
+    const [sheet, setSheet] = useState(null);
     const [sheetOpen, setSheetOpen] = useState(false);
+    // 기도 제목을 적다가 시트를 닫으면 이 화면에 있는 동안만 기억한다 (다른 곳에 저장하지 않는다)
+    const draftRef = useRef(null);
+    const keepDraft = useCallback((form) => {
+        draftRef.current = form;
+    }, []);
     const [busy, setBusy] = useState(false);
     // 알림 자리: 'sheet' 시트가 열려 있는 동안(시트 단추를 가리지 않게 화면 위쪽) · 'lifted' 저장 막대 위 · 'bottom'
     const [toast, setToast] = useState(null); // { text, n, place }
@@ -148,6 +170,7 @@ const AdminPrayer = () => {
         try {
             const result = await call(p, extra);
             if (name === 'remove') setPrayers((list) => list.filter((x) => x.id !== p.id));
+            else if (name === 'rekey') setPrayers((list) => list.map((x) => (x.id === p.id ? { ...x, keyed: true } : x)));
             else if (result?.prayer) setPrayers((list) => list.map((x) => (x.id === p.id ? result.prayer : x)));
             if (DONE[name]) say(DONE[name](p, result?.prayer), place);
             return result;
@@ -171,6 +194,29 @@ const AdminPrayer = () => {
         setSheetOpen(true);
     };
     const closeSheet = useCallback(() => setSheetOpen(false), []);
+
+    // 현장에서 받은 기도 적기. 저장하면 순서지의 '처음 기도해요' 맨 위에 바로 보인다.
+    // again: 이어서 적는다 (새 카드로 넘어가고, 보이는 곳 · 기간은 방금 고른 대로)
+    const openAdd = () => openSheet({ type: 'add', n: 0, draft: draftRef.current });
+    const add = async (fields, again) => {
+        if (busy) return false;
+        setBusy(true);
+        try {
+            const { prayer } = await teamApi.add(fields);
+            setPrayers((list) => [prayer, ...list]);
+            setFresh((old) => new Set(old).add(prayer.id));
+            keepDraft(null);
+            say(addedLine(prayer), again ? 'sheet' : 'lifted');
+            if (again) setSheet((old) => ({ type: 'add', n: (old?.n || 0) + 1, draft: { vis: fields.vis, period: fields.period } }));
+            else setSheetOpen(false);
+            return true;
+        } catch (error) {
+            say(error.message || '잠시 문제가 생겼어요. 다시 해 주세요.', 'sheet');
+            return false;
+        } finally {
+            setBusy(false);
+        }
+    };
 
     if (!prayers) {
         return (
@@ -307,6 +353,12 @@ const AdminPrayer = () => {
         </p>
     );
 
+    const addButton = (
+        <button type="button" className={`${s.btn} ${s.sm}`} onClick={openAdd}>
+            <Icon name="add" />기도 제목 추가하기
+        </button>
+    );
+
     /* ── 화요 기도회 순서지 ── */
     const item = (p) => {
         const saved = p.teamPrayedAt === record;
@@ -317,6 +369,7 @@ const AdminPrayer = () => {
         if (p.vis === 'public' && p.status === 'open') bits.push(`물 ${p.count}번`);
         if (p.teamPrayedAt && !saved) bits.push(`${formatDay(p.teamPrayedAt)}에 함께 기도했어요`);
         if (!saved && !can) bits.push('다음 화요 기도회에서 함께 기도해요');
+        if (endsSoon(p, upcoming)) bits.push(`${formatDay(p.until)}에 기간이 끝나요`);
         let end = null;
         if (saved) {
             end = <p className={s.saved}><Icon name="check_circle" />{prayedLine(record, today)}</p>;
@@ -363,6 +416,7 @@ const AdminPrayer = () => {
                     <p className={s.meetNote}>‘기도했어요’는 지난 {formatDay(record)} 기도회에 함께 기도한 것으로 남겨요.</p>
                 )}
                 <div className={s.meetTools}>
+                    {addButton}
                     {markable.length > 0 && (
                         <button type="button" className={`${s.btn} ${s.sm}`} onClick={pickAll}>
                             <Icon name={everyPicked ? 'remove_done' : 'done_all'} />{everyPicked ? '모두 풀기' : '모두 고르기'}
@@ -388,7 +442,7 @@ const AdminPrayer = () => {
     /* ── 모든 기도 ── */
     const allView = () => {
         const q = query.trim();
-        const match = (p) => !q || `${p.title} ${p.name || ''} ${p.text}`.includes(q);
+        const match = (p) => !q || `${p.title} ${p.name || ''} ${p.asker || ''} ${p.text}`.includes(q);
         const groups = [
             ['확인할 기도', queue],
             ['기도 중', prayers.filter((p) => isLive(p, today) && !needsReview(p))],
@@ -421,6 +475,7 @@ const AdminPrayer = () => {
                         onChange={(e) => setQuery(e.target.value)}
                     />
                 </label>
+                <div className={s.allTools}>{addButton}</div>
                 {groups.map(([title, items]) => items.length > 0 && (
                     <React.Fragment key={title}>
                         <h2 className={s.groupTitle}>{title} <span className={s.secCount}>{items.length}개</span></h2>
@@ -445,7 +500,7 @@ const AdminPrayer = () => {
                     </React.Fragment>
                 ))}
                 {!found && <p className={s.empty}>{q ? '찾는 기도가 없어요.' : '아직 받은 기도가 없어요.'}</p>}
-                <p className={s.hint}>기도를 누르면 대신 고치기 · 마무리하기 · 새 열쇠 드리기를 할 수 있어요.</p>
+                <p className={s.hint}>기도를 누르면 응답 남기기 · 2주 더 기도하기 · 대신 고치기 · 새 열쇠 드리기를 할 수 있어요.</p>
             </>
         );
     };
@@ -474,6 +529,20 @@ const AdminPrayer = () => {
         sheetBody = review
             ? <ReviewCard key={sheetKey} prayer={p} today={today} showTitle busy={busy} flat onAct={actInDetail} />
             : <DetailCard key={p.id} prayer={p} today={today} busy={busy} onAct={actInDetail} />;
+    } else if (sheet?.type === 'add') {
+        sheetTitle = sheet.n ? `이어서 적기 · ${sheet.n}개 적었어요` : '기도 제목 추가하기';
+        sheetKey = `add:${sheet.n}`;
+        sheetBody = (
+            <AddCard
+                key={sheetKey}
+                today={today}
+                draft={sheet.draft}
+                startTyping={sheet.n > 0}
+                busy={busy}
+                onSave={add}
+                onDraft={keepDraft}
+            />
+        );
     }
 
     // 위쪽 알림은 위에서, 아래쪽 알림은 아래에서 들어오고 같은 쪽으로 나간다

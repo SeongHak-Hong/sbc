@@ -22,9 +22,12 @@ const send = async (action, body = {}) => {
 
 // 돌려받는 기도 하나(prayerCore.js teamView): 기도 정원에 보이는 칸 + vis(지금 보이는 곳) · asked(부탁한 분이 고른 곳)
 //   · pendingEdit · pendingNote · closedAt · createdMs
+//   · by('team' 현장에서 받아 팀이 적은 기도, 아니면 null) · asker(부탁하신 분, 팀만 보는 이름) · keyed(열쇠가 있는지)
 //   · review(확인할 것이 있음) · crisis(많이 힘든 마음이 보이는 글). 부탁한 분의 열쇠는 오지 않는다.
 export const teamApi = {
     list: () => send('list'), // { prayers, today }
+    // 현장에서 받은 기도 적기: { text, title, asker, vis, name, period, sensitive, consent } → { prayer }
+    add: (fields) => send('add', fields),
     approve: (id, title) => send('approve', { id, title }), // title 이 없으면 지금 제목 그대로
     applyEdit: (id) => send('apply-edit', { id }),
     dropEdit: (id) => send('drop-edit', { id }),
@@ -32,7 +35,9 @@ export const teamApi = {
     dropNote: (id) => send('drop-note', { id }),
     only: (id) => send('only', { id }),
     show: (id, title) => send('show', { id, title }), // 공개에 동의한 기도를 정원에 올린다 (확인 전이면 확인도 함께)
-    edit: (id, fields) => send('edit', { id, ...fields }), // { text, name, title } 가운데 바꿀 것
+    edit: (id, fields) => send('edit', { id, ...fields }), // { text, name, title, asker } 가운데 바꿀 것
+    answer: (id, note) => send('answer', { id, note }), // note 가 없으면 기본 인사
+    extend: (id) => send('extend', { id }), // 2주 더 (끝난 기도는 오늘부터)
     close: (id) => send('close', { id }),
     remove: (id) => send('delete', { id }),
     prayed: (ids, date) => send('prayed', { ids, date }), // { prayers }
@@ -82,7 +87,12 @@ export const isLive = (p, today) => p.status === 'open' && p.until >= today; // 
 // 부탁한 분은 홈페이지 공개에 동의했지만 지금은 중보기도팀만 보는 기도 (힘든 마음이 담겨 받아 둔 글 · 팀이 내린 글)
 export const isHeld = (p) => p.vis === 'team' && p.asked === 'public';
 export const canShow = (p) => isHeld(p) && p.status !== 'closed';
-export const who = (p) => (p.vis === 'team' ? '중보기도팀만' : p.name || '이름 없이');
+// 누가 부탁했는지. 현장에서 받은 기도는 팀만 보는 이름(asker)을 앞에 두고, 홈페이지에 다르게 보이면 그것도 알린다
+export const who = (p) => {
+    if (p.vis === 'team') return p.asker ? `${p.asker} · 중보기도팀만` : '중보기도팀만';
+    if (!p.asker || p.asker === p.name) return p.name || '이름 없이';
+    return `${p.asker} · 홈페이지에는 ${p.name ? `‘${p.name}’` : '이름 없이'}`;
+};
 
 // 화요 기도회 순서지. fresh: 이 화면을 연 뒤로 '아직 함께 기도한 적 없던' 기도 (저장해도 자리가 바뀌지 않게)
 // 확인 전(pending) 기도는 넣지 않는다: 먼저 읽고 정원에 심거나 팀만 기도하기로 정한 뒤에 순서지와 종이에 들어간다
@@ -102,6 +112,10 @@ export const meetingLists = (prayers, today, fresh) => {
 export const canMark = (p, record) => p.teamPrayedAt !== record
     && (p.status === 'answered' ? p.answeredAt : p.createdAt) <= record;
 
+// 현장에서 받은 기도는 기간이 끝나도 부탁하신 분께 알림이 가지 않는다. 끝나기 전 마지막 기도회의 순서지에 알려,
+// 팀이 여쭤보고 응답을 남기거나 2주 늘릴 수 있게 한다
+export const endsSoon = (p, meeting) => p.by === 'team' && p.status === 'open' && p.until < addDays(meeting, 7);
+
 export const prayedLine = (iso, today) => (iso === today ? '오늘 함께 기도했어요' : `${formatDay(iso)}에 함께 기도했어요`);
 
 // '모든 기도' 줄에 붙는 짧은 말
@@ -111,11 +125,13 @@ export const metaOf = (p, today) => {
     }
     if (p.pendingEdit) return '고친 글을 확인해 주세요';
     if (p.pendingNote) return '감사 한 줄을 확인해 주세요';
-    if (p.status === 'answered') return `응답됐어요 · ${formatDay(p.answeredAt)}`;
-    if (p.status === 'closed') return `마무리했어요 · ${formatDay(p.closedAt)}`;
-    if (!isLive(p, today)) return `기간이 끝났어요 · ${formatDay(p.until)}까지`;
+    // 현장에서 받은 기도는 부탁하신 분이 연락 주셨을 때 이름으로 찾으니, 끝난 기도에도 이름을 보인다
+    const asker = p.asker ? `${p.asker} · ` : '';
+    if (p.status === 'answered') return `${asker}응답됐어요 · ${formatDay(p.answeredAt)}`;
+    if (p.status === 'closed') return `${asker}마무리했어요 · ${formatDay(p.closedAt)}`;
+    if (!isLive(p, today)) return `${asker}기간이 끝났어요 · ${formatDay(p.until)}까지`;
     const tail = p.teamPrayedAt === recordMeeting(today) ? prayedLine(p.teamPrayedAt, today) : `${formatDay(p.until)}까지`;
-    return p.vis === 'team' ? `중보기도팀만 · ${tail}` : `${who(p)} · 물 ${p.count}번 · ${tail}`;
+    return p.vis === 'team' ? `${who(p)} · ${tail}` : `${who(p)} · 물 ${p.count}번 · ${tail}`;
 };
 
 // 고친 글: 낱말 단위로 맞춰 보고 빠진 말(del) · 새로 쓴 말(add)을 나눈다 (가장 긴 공통 부분, LCS)

@@ -10,7 +10,9 @@ export const Icon = ({ name, className = '' }) => (
 // 많이 힘든 마음이 담긴 글 (부탁하신 분 화면에는 쓰는 동안 109 상담 전화가 안내된다: PrayerForm.jsx)
 // mode: 'team' 부탁하신 분이 팀에게만 부탁 · 'held' 공개로 부탁했지만 서버가 팀만 보기로 받아 둠
 //       · 'change' 정원에 있는 기도의 고친 글 · 감사 한 줄 (바꾸면 정원에서 내려간다) · 'public' 예전 기도(공개 그대로)
-// phone: 부탁하신 분 화면에 109 안내가 나간 글인지 (감사 한 줄을 적는 칸에는 안내가 없다)
+//       · 'write' 현장에서 받은 기도를 공개로 적는 동안 (저장하면 팀만 보기로 받아 둔다)
+// phone: 'shown' 부탁하신 분 화면에 109 안내가 나갔다 · 'tell' 현장에서 받아 안내가 나가지 않았으니 팀이 알려 드린다
+//        · false 안내 말을 뺀다 (감사 한 줄을 적는 칸에는 안내가 없다)
 const CRISIS_LINES = {
     team: ['함께 기도하기 전에 담당 목사님께 먼저 알려 주세요.'],
     held: [
@@ -22,14 +24,22 @@ const CRISIS_LINES = {
         '정원에 다시 올릴지는 ‘모든 기도’에서 이 기도를 눌러 정할 수 있어요.',
     ],
     public: ['정원에 올리기 전에 담당 목사님께 먼저 알려 주세요. 이런 글은 ‘중보기도팀만 기도하기’를 권해요.'],
+    write: [
+        '함께 기도하기 전에 담당 목사님께 먼저 알려 주세요.',
+        '저장하면 정원에 올리지 않고 중보기도팀만 보도록 받아 둬요. 올릴지는 살펴본 뒤 ‘모든 기도’에서 정할 수 있어요.',
+    ],
 };
-export const CrisisBox = ({ mode = 'team', phone = true }) => (
+const PHONE_LINES = {
+    shown: '부탁하신 분 화면에는 24시간 상담 전화(109)가 함께 안내되었어요.',
+    tell: '부탁하신 분께 24시간 상담 전화(109)도 꼭 알려 주세요.',
+};
+export const CrisisBox = ({ mode = 'team', phone = 'shown' }) => (
     <div className={s.crisis} role="note">
         <p className={s.crisisTitle}><Icon name="volunteer_activism" />많이 힘든 마음이 담긴 글이에요</p>
         {(CRISIS_LINES[mode] ?? CRISIS_LINES.team).map((line) => (
             <p key={line} className={s.crisisLine}>{line}</p>
         ))}
-        {phone && <p className={s.crisisLine}>부탁하신 분 화면에는 24시간 상담 전화(109)가 함께 안내되었어요.</p>}
+        {PHONE_LINES[phone] && <p className={s.crisisLine}>{PHONE_LINES[phone]}</p>}
     </div>
 );
 
