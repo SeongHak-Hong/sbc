@@ -68,7 +68,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent
 /* ---------- 머리 ---------- */
 .header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: var(--header-h); padding: 0 var(--gutter); }
 .header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -2.5rem; background: linear-gradient(rgba(190, 224, 246, 0.95) 30%, rgba(190, 224, 246, 0)); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
-[data-at="trail"] .header::before { opacity: 1; }
+[data-moved="1"] .header::before { opacity: 1; }
 [data-time="eve"] .header::before { background: linear-gradient(rgba(146, 158, 216, 0.95) 30%, rgba(146, 158, 216, 0)); }
 .logo { height: 24px; width: auto; }
 .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
@@ -201,6 +201,13 @@ main .btn, main p, main h1 { pointer-events: auto; }
 [data-wide="1"] .letter .paper, [data-wide="1"] .bell .paper { width: 29rem; max-height: 76vh; border-radius: 32px; }
 [data-wide="1"] .done .paper { margin-bottom: 2rem; border-radius: 28px; }
 [data-wide="1"] .tagBtn { max-width: 15rem; }
+
+/* 주소창 때문에 짧아진 휴대폰: 글을 조금 모아서 하늘 마을이 보일 자리를 남겨요 */
+@media (max-height: 719px) and (max-aspect-ratio: 1/1) {
+  .heroText { padding-top: calc(var(--header-h) + 0.125rem); }
+  .heroLead { margin-top: 0.5rem; }
+  .heroActions { margin-top: 1rem; }
+}
 
 /* 휴대폰을 가로로 눕혔을 때: 모든 종이를 오른쪽에 */
 @media (max-height: 559px) {

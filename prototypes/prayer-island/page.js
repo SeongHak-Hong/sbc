@@ -37,14 +37,17 @@ $('plaza').textContent = `오늘 ${['', '한', '두', '세', '네', '다섯', '�
 $('tuesday').innerHTML = TUESDAY.map((s) => `<span>${s}</span>`).join(' '); [['verseText', VERSE.text], ['verseFrom', VERSE.from], ['bellVerse', VERSE.text], ['bellFrom', VERSE.from]].forEach(([k, v]) => { $(k).textContent = v; });
 
 /* ── 스크롤 ↔ 섬길 ── */
-const view = { w: 0, h: 0, hero: 0, px: 45, z0: 0, z1: 0 };
+const view = { w: 0, h: 0, hero: 0, turn: 0, px: 45, z0: 0, z1: 0 };
 const zAt = (y) => (y <= view.hero ? view.z0 : view.z0 + (y - view.hero) / view.px);
 const yAt = (z) => view.hero + (z - view.z0) * view.px;
 const size = []; const measure = (i) => { const b = tagEl[i].firstElementChild; size[i] = [b.offsetWidth, b.offsetHeight]; };
-function onScroll() { if (!world || !view.w) return; const y = Math.max(0, window.scrollY); root.dataset.at = y < view.hero * .5 ? 'hero' : 'trail'; world.scroll(Math.min(1, y / view.hero), Math.min(view.z1, zAt(y))); }
+function onScroll() { if (!world || !view.w) return; const y = Math.max(0, window.scrollY); root.dataset.moved = y > 12 ? '1' : '0'; root.dataset.at = y < view.turn ? 'hero' : 'trail'; world.scroll(Math.min(1, y / view.hero), Math.min(view.z1, zAt(y))); }
+const textEnd = () => $('hero').querySelector('.heroText').getBoundingClientRect().bottom + window.scrollY;
+// 하늘 마을이 들어갈 하늘이 시작되는 높이: 휴대폰은 첫 화면 단추 아래, 넓은 화면은 머리말 아래
+const skyTop = () => (root.dataset.wide === '1' ? $('header').offsetHeight : textEnd());
 function layout() {
   const c = $('stage'); const w = root.clientWidth; const h = c.clientHeight; if (!world || !w || !h || (w === view.w && h === view.h)) return; const first = !view.w; view.w = w; view.h = h; // 숨겨진 채 열리면 보일 때까지 기다려요
-  world.resize(w, h); const wide = world.L.wide; root.dataset.wide = wide ? '1' : '0'; view.hero = window.innerHeight * (wide ? .9 : .92); view.px = (w / world.L.W) * Math.sin(41 * Math.PI / 180);
+  const wide = w / h >= 1.1; root.dataset.wide = wide ? '1' : '0'; world.resize(w, h, skyTop()); view.hero = window.innerHeight * (wide ? .9 : .92); view.turn = Math.max(view.hero * .5, textEnd() - $('hud').offsetTop + 8); /* 위쪽 도구는 첫 화면 글이 다 지나간 뒤에 나와요 */ view.px = (w / world.L.W) * Math.sin(41 * Math.PI / 180);
   view.z0 = world.isleZ(0) - (wide ? 1.2 : 1.7);
   // 끝까지 내렸을 때 섬길의 마지막 디딤돌이 마무리 글 바로 위에 오도록 페이지 길이를 맞춰요
   const room = view.h - $('closing').offsetHeight - (wide ? 44 : 46); view.z1 = world.L.zEnd + (wide ? 4.2 : 5.4) - (room - view.h * (wide ? .53 : .54)) / view.px;
@@ -137,7 +140,7 @@ const setTime = (t) => { root.dataset.time = t; world?.setTime(t); };
     const { createWorld } = await import('./world.js');
     world = await createWorld({ canvas: $('stage'), isles: PRAYERS, pet, reduced });
   } catch (err) { console.error(err); $('loading').classList.add('gone'); setList(true); $('viewList').hidden = true; return; }
-  world.setCrowd(TODAY); if (query.get('time') === 'eve') { root.dataset.time = 'eve'; world.setTime('eve', true); } layout(); window.addEventListener('resize', layout); window.addEventListener('scroll', onScroll, { passive: true }); world.onFrame(pinTags); document.fonts?.ready.then(() => tagEl.forEach((_, i) => measure(i)));
+  world.setCrowd(TODAY); if (query.get('time') === 'eve') { root.dataset.time = 'eve'; world.setTime('eve', true); } layout(); window.addEventListener('resize', layout); window.addEventListener('scroll', onScroll, { passive: true }); world.onFrame(pinTags); document.fonts?.ready.then(() => { tagEl.forEach((_, i) => measure(i)); world.skyAt(skyTop()); });
   if (query.get('perf')) { const p = $('perf'); p.hidden = false; setInterval(() => { p.textContent = `${world.stat.fps}fps · ${world.stat.calls} · ${(world.stat.tris / 1000).toFixed(0)}k · q${world.quality}`; }, 500); }
   requestAnimationFrame(() => requestAnimationFrame(() => { $('loading').classList.add('gone'); if (query.get('view') === 'list') setList(true); }));
   window.__island = { world, openLetter, pray, next, close, goIsle, setTime, setList, did, PRAYERS, view };

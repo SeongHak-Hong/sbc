@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 ROOT = sys.argv[sys.argv.index('--') + 1]
 OUT = sys.argv[sys.argv.index('--') + 2]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import Kit, Surf, IDS, hexc, mix, smooth, direc
+from kit import Kit, Surf, IDS, hexc, mix, smooth, direc, spread
 bpy.ops.wm.read_factory_settings(use_empty=True)
 T0 = time.time()
 
@@ -244,19 +244,6 @@ k.lathe([(.104, .208), (.116, .218), (.100, .240), (.054, .272), (.022, .284), (
 k.tube([(math.cos(math.radians(d)) * .052, 0, .300 + math.sin(math.radians(d)) * .052) for d in range(-30, 211, 20)], .0105, '#F2C879', seg=8, pid='gold')
 reg(k.done(auto=50))
 
-# 멀리 보이는 흰 성: 넓은 성벽 층 위에 둥근 탑
-k = Kit('city'); rnd = random.Random(4); CW = ('#FFFFFF', '#ECE8F4'); CR = ('#FFF1D3', '#F1D6AE')
-def tower(x, y, r, h, top, z0=-1.0):
-    k.lathe([(r * 1.10, z0), (r * 1.02, h * .4), (r * .96, h), (r * 1.18, h + .05), (r * 1.18, h + .17), (r * .98, h + .19)], CW, loc=(x, y, 0), seg=16)
-    if top == 'dome': k.lathe([(r, h + .18), (r * .99, h + .18 + r * .35), (r * .76, h + .18 + r * .78), (r * .38, h + .18 + r * 1.04), (.035, h + .18 + r * 1.16), (.02, h + .18 + r * 1.7), (0, h + .18 + r * 1.75)], CR, loc=(x, y, 0), seg=16, pid='gold')
-    else: k.lathe([(r * 1.14, h + .16), (r * .62, h + .16 + r * 1.2), (.02, h + .16 + r * 2.6), (0, h + .16 + r * 2.62)], CR, loc=(x, y, 0), seg=14, pid='gold')
-    for i in range(max(1, int(h / 1.1))):
-        z = h - .55 - i * 1.05
-        if z > .3: k.ball((x + rnd.uniform(-.2, .2) * r, y - r * .97, z), (r * .15, .03, r * .28), ('#FFE9B8', '#FFE2A2'), seg=8, ring=6, pid='lamp')
-for r, h in ((4.9, .55), (3.7, 1.35), (2.45, 2.25)): k.lathe([(r * 1.02, -1.2), (r, h), (r * 1.03, h + .05), (r * 1.03, h + .15), (r * .98, h + .17), (0, h + .17)], CW, seg=40, scale=(1, .55, 1))
-for x, y, r, h, t in [(-4.3, -.3, .40, 1.35, 'dome'), (-3.2, -1.0, .46, 2.05, 'cone'), (-2.35, -.2, .42, 3.2, 'dome'), (-1.45, -.7, .50, 2.9, 'dome'), (-.95, .3, .40, 4.35, 'cone'), (0, -.1, .74, 4.7, 'dome'), (.98, .3, .44, 4.05, 'cone'), (1.7, -.6, .52, 3.0, 'dome'), (2.55, -.1, .38, 3.55, 'cone'), (3.35, -.9, .46, 1.95, 'dome'), (4.35, -.2, .38, 1.5, 'cone')]: tower(x, y, r, h, t)
-reg(k.done(auto=45))
-
 # ── 동물 ──
 HEADC = (0, 0, .795)
 def head_surf(cheek=.030, r=(.392, .340, .325)): return Surf(HEADC, [(HEADC, r), ((-.170, -.135, .700), (.205, .178, .165)), ((.170, -.135, .700), (.205, .178, .165))], .16)
@@ -298,18 +285,20 @@ k = Kit(n + '_head'); k.blob(H, C); face(k, H, '#F8E3C8', blush='#F09C86')
 for s in (-1, 1): k.ball((s * .262, .02, 1.055), (.118, .070, .115), C, rot=(0, s * 20, 0)); k.ball((s * .260, -.030, 1.053), (.070, .046, .068), '#F5CDAE', rot=(0, s * 20, 0), seg=12, ring=8)
 headdone(k)
 # 어린양
-C = ('#FFFEFC', '#EFE8EE'); F = ('#FCE6D4', '#F1CDB4'); n = 'lamb'; rnd = random.Random(2)
-def wool(k, center, rad, count, size, zmin=-1.0, ymin=-2):
-    for i in range(count):
-        z = 1 - 2 * (i + .5) / count; a = i * 2.39996; q = math.sqrt(max(0, 1 - z * z)); d = Vector((math.cos(a) * q, math.sin(a) * q, z))
-        if d.z < zmin or d.y < ymin: continue
-        s = size * rnd.uniform(.90, 1.12); k.ball(Vector(center) + Vector((d.x * rad[0], d.y * rad[1], d.z * rad[2])), (s, s, s), C, seg=9, ring=6)
-k = Kit(n + '_body'); k.ball((0, 0, .32), (.255, .225, .27), C, seg=14, ring=9); wool(k, (0, .01, .325), (.222, .197, .232), 30, .112, zmin=-.82); reg(k.done(auto=60)); limbs(n, F, ('#8E7C86', '#6C5C68'))
+C = ('#FFFFFE', '#F1EAF1'); F = ('#FCE6D4', '#F1CDB4'); n = 'lamb'; rnd = random.Random(5); dv = lambda az, el: tuple(direc(az, el)); ang = lambda a, b: math.degrees(math.acos(max(-1, min(1, sum(p * q for p, q in zip(a, b))))))
+# 몸: 고르게 편 털뭉치 서른 개를 한 겹으로
+fb = spread([], 30, seed=8); k = Kit(n + '_body'); k.fleece((0, .008, .322), (.238, .208, .252), [(p, .86, .104 * rnd.uniform(.93, 1.09)) for p in fb], C); k.ball((0, .262, .27), (.080, .074, .078), C, seg=12, ring=8); reg(k.done(auto=60)); limbs(n, F, ('#8E7C86', '#6C5C68'))
 LH = Surf(HEADC, [((0, 0, .785), (.352, .325, .305)), ((-.150, -.130, .700), (.185, .175, .155)), ((.150, -.130, .700), (.185, .175, .155))], .15)
-k = Kit(n + '_head'); k.blob(LH, F, seg=24, ring=16); face(k, LH, '#FFF3E8', nose='#C98585')
-wool(k, (0, .035, .855), (.298, .272, .232), 34, .120, zmin=-.35, ymin=-.55)
-for i in range(5): k.ball((-.17 + i * .085, -.235, 1.02 - abs(i - 2) * .018), (.090, .082, .082), C, seg=9, ring=6)
-for s in (-1, 1): k.ball((s * .420, -.02, .800), (.125, .052, .070), F, rot=(0, s * 24, 0), seg=12, ring=8); k.ball((s * .420, -.046, .797), (.082, .036, .042), '#FFBDB9', rot=(0, s * 24, 0), seg=10, ring=7)
+# 머리: 이마를 따라 아치로 일곱 뭉치, 나머지는 뒤통수까지 고르게. 얼굴 쪽 속심은 살 아래로 낮춘다
+ARC = [(0, 44, .138), (31, 37, .126), (-31, 37, .126), (57, 20, .120), (-57, 20, .120), (76, -4, .112), (-76, -4, .112)]; arc = [dv(a, e) for a, e, r in ARC]
+def woolly(d):
+    az = abs(math.degrees(math.atan2(d[0], -d[1]))); el = math.degrees(math.asin(max(-1, min(1, d[2]))))
+    return min(ang(d, a) for a in arc) >= 30 and not (az < 82 and el < 52 - (az / 82) ** 2 * 50) and el > -44
+def brow(d):
+    az = np.degrees(np.arctan2(d[:, 0], -d[:, 1])); el = np.degrees(np.arcsin(np.clip(d[:, 2], -1, 1))); x = np.clip((np.abs(az / 74) ** 2 + (np.clip(el + 6, 0, 90) / 40) ** 2 - .75) / .55, 0, 1); return .70 + .30 * x * x * (3 - 2 * x)
+k = Kit(n + '_head'); k.blob(LH, F, seg=24, ring=16); face(k, LH, '#FFF3E8', nose='#C98585'); rnd = random.Random(5)
+k.fleece((0, .032, .852), (.338, .308, .256), [(a, .86, r) for a, (_, _, r) in zip(arc, ARC)] + [(p, .84, .134 * rnd.uniform(.93, 1.09)) for p in spread(arc, 19, woolly)], C, hide=LH, shrink=brow)
+for s in (-1, 1): k.ball((s * .418, -.015, .782), (.128, .054, .072), F, rot=(0, s * 27, 0), seg=14, ring=9); k.ball((s * .418, -.043, .778), (.084, .036, .043), '#FFBDB9', rot=(0, s * 27, 0), seg=12, ring=8)
 headdone(k)
 # 고양이
 C = ('#FFD7A2', '#F2AF6C'); n = 'cat'
@@ -488,7 +477,6 @@ print('HOME', round(time.time() - T0, 1), 's')
 
 for n in ('slab', 'plank', 'garland', 'pebble', 'gift_flower', 'gift_tea', 'gift_lamp', 'bridge_flower'): export(n, Soup(n).add(MY[n]), ao=.25)
 export('bell', Soup('bell').add(MY['bell'], Matrix.Scale(.86, 4)), ao=.2); export('post', Soup('post').add(MY['post'], Matrix.Scale(.74, 4)), ao=.3)
-export('city', Soup('city').add(MY['city']), ao=1.2)
 for a in ('rabbit', 'bear', 'lamb', 'cat', 'dog', 'fox'):
     # 몸·머리·팔·발을 제자리에 놓고 그늘을 함께 구운 뒤, 움직이는 조각은 따로 / 구경하는 동물은 한 덩어리로
     whole = Soup(a)

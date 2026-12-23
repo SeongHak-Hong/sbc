@@ -33,11 +33,11 @@ const U = {
 };
 
 // 장난감 재질: 꼭짓점 색 + 땅 굽음 + 아래쪽은 구름에 잠김 + 지붕·문 색 바꾸기 + 창문 불
-function toy({ roof, door, scarf, lit = 0, curve = true, haze = 0, melt = false } = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true, transparent: melt });
+function toy({ roof, door, scarf, lit = 0 } = {}) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   const own = {
     uRoof: { value: new THREE.Color(roof || '#fff') }, uDoor: { value: new THREE.Color(door || '#fff') }, uScarf: { value: new THREE.Color(scarf || '#fff') },
-    uTint: { value: new V3(roof ? 1 : 0, door ? 1 : 0, scarf ? 1 : 0) }, uLit: { value: lit }, uFar: { value: haze }, uRise: { value: 0 }, uMelt: { value: new THREE.Vector2(0, 1) },
+    uTint: { value: new V3(roof ? 1 : 0, door ? 1 : 0, scarf ? 1 : 0) }, uLit: { value: lit }, uRise: { value: 0 },
   };
   m.userData.u = own;
   m.onBeforeCompile = (s) => {
@@ -61,12 +61,12 @@ function toy({ roof, door, scarf, lit = 0, curve = true, haze = 0, melt = false 
         if (vPid > 10.5 && vPid < 12.5) wPos.x += uSway * clamp(wPos.y, 0., 1.6) * (sin(uTime * 1.2 + wPos.x * 1.3 + wPos.z * .9) * .014 + sin(uTime * 2.3 + wPos.x * 3.1) * .005);
         vW = wPos.xyz;
         vec4 cPos = wPos; float dz = cPos.z - uFocusZ;
-        ${curve ? 'cPos.y -= uCurve * dz * dz;' : ''}
+        cPos.y -= uCurve * dz * dz;
         vec4 mvPosition = viewMatrix * cPos;
         gl_Position = projectionMatrix * mvPosition;`);
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform float uTime, uNight, uLit, uFar, uFocusZ; uniform vec3 uMist, uHaze; uniform vec2 uHazeR, uMelt; uniform sampler2D uGrass;
+        uniform float uTime, uNight, uLit, uFocusZ; uniform vec3 uMist, uHaze; uniform vec2 uHazeR; uniform sampler2D uGrass;
         varying vec3 vW; varying float vPid;`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float pid = floor(vPid + .5); vec3 glow = vec3(0.);
@@ -78,15 +78,16 @@ function toy({ roof, door, scarf, lit = 0, curve = true, haze = 0, melt = false 
         { float fr = 1. - max(dot(normal, normalize(vViewPosition)), 0.); outgoingLight += diffuseColor.rgb * fr * fr * fr * mix(.30, .22, uNight) + glow; }
         #include <opaque_fragment>
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, (1. - smoothstep(-2.15, -.62, vW.y)) * .96);
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, max(uFar, smoothstep(uHazeR.x, uHazeR.y, uFocusZ - vW.z) * .72));
-        ${melt ? 'gl_FragColor.a *= smoothstep(uMelt.x, uMelt.y, vW.y);' : ''}`);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(uHazeR.x, uHazeR.y, uFocusZ - vW.z) * .72);`);
   };
-  m.customProgramCacheKey = () => `toy${curve ? 1 : 0}${melt ? 1 : 0}`;
+  m.customProgramCacheKey = () => 'toy';
   return m;
 }
 
 const TEX = new THREE.TextureLoader();
 const loadTex = (url, repeat) => new Promise((ok, no) => TEX.load(url, (t) => { if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; ok(t); }, undefined, no));
+// 투명한 가장자리가 지저분해지지 않게, 색에 투명도를 미리 곱해서 올려요
+const loadSheet = (url) => loadTex(url).then((t) => { t.premultiplyAlpha = true; t.anisotropy = 4; t.needsUpdate = true; return t; });
 
 /** 다리 상태 하나: 섬 i 의 자리, 문 앞, 다리 시작 */
 export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = false, onProgress }) {
@@ -97,9 +98,9 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   const camera = new THREE.PerspectiveCamera(34, 1, 2, 90);
 
   const base = new URL('models/', document.baseURI).href;
-  const [gltf, puffTex, seaTex] = await Promise.all([
+  const [gltf, puffTex, seaTex, dayTex] = await Promise.all([
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(`${base}island.glb`, (e) => onProgress?.(e.total ? e.loaded / e.total : 0)),
-    loadTex(`${base}puffs.webp`), loadTex(`${base}sea.webp`, true),
+    loadTex(`${base}puffs.webp`), loadTex(`${base}sea.webp`, true), loadSheet(`${base}heaven-day.webp`),
   ]);
   puffTex.colorSpace = THREE.SRGBColorSpace; U.uGrass.value = seaTex;
 
@@ -154,12 +155,12 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     const g = new THREE.InstancedBufferGeometry(); const q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
     const at = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); const sz = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
     g.setAttribute('aAt', at); g.setAttribute('aSz', sz); g.instanceCount = 0;
-    const u = { uMap: { value: puffTex }, uLo: seaU.uC1, uHi: seaU.uC2, uHaze: U.uHaze, uTime: U.uTime, uCurve: U.uCurve, uFocusZ: U.uFocusZ, uFade: { value: 1 }, uSoft: { value: -2.12 } };
+    const u = { uMap: { value: puffTex }, uLo: seaU.uC1, uHi: seaU.uC2, uHaze: U.uHaze, uTime: U.uTime, uCurve: U.uCurve, uFocusZ: U.uFocusZ, uFade: { value: 1 }, uSoft: { value: -2.12 }, uOff: { value: new V3() }, uK: { value: 1 } };
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: u, transparent: true, depthWrite: false,
-      vertexShader: `${curveGLSL} attribute vec4 aAt, aSz; uniform float uTime; varying vec2 vUv, vQ; varying float vA, vD, vH;
-        void main(){ vec3 c = aAt.xyz; float ph = aAt.w; c.x += sin(uTime * .05 + ph * 6.28) * .55; c.y += sin(uTime * .16 + ph * 9.) * .05; vD = uFocusZ - c.z; float upY = max(.55, viewMatrix[1][1]); float f = fract(ph * 7.31) > .5 ? -1. : 1.;
-          c.y += position.y * aSz.y / upY; vH = c.y; c.y -= bend(c.z); vec4 v = viewMatrix * vec4(c, 1.); v.x += position.x * aSz.x; gl_Position = projectionMatrix * v;
+      vertexShader: `${curveGLSL} attribute vec4 aAt, aSz; uniform float uTime, uK; uniform vec3 uOff; varying vec2 vUv, vQ; varying float vA, vD, vH;
+        void main(){ vec3 c = aAt.xyz * uK + uOff; float ph = aAt.w; c.x += sin(uTime * .05 + ph * 6.28) * .55; c.y += sin(uTime * .16 + ph * 9.) * .05; vD = uFocusZ - c.z; float upY = max(.55, viewMatrix[1][1]); float f = fract(ph * 7.31) > .5 ? -1. : 1.;
+          c.y += position.y * aSz.y * uK / upY; vH = c.y; c.y -= bend(c.z); vec4 v = viewMatrix * vec4(c, 1.); v.x += position.x * aSz.x * uK; gl_Position = projectionMatrix * v;
           float k = floor(fract(ph * 3.77) * 4.); vec2 cell = vec2(mod(k, 2.), floor(k / 2.)); vUv = (cell + vec2(f > 0. ? uv.x : 1. - uv.x, uv.y)) * .5; vQ = uv; vA = aSz.z; }`,
       fragmentShader: `uniform sampler2D uMap; uniform vec3 uLo, uHi, uHaze; uniform float uFade, uSoft; varying vec2 vUv, vQ; varying float vA, vD, vH;
         void main(){ vec4 t = texture2D(uMap, vUv); float l = clamp((t.r - .62) / .38, 0., 1.); vec3 c = mix(uLo, uHi, l); c = mix(c, uHaze, smoothstep(7., 20., vD) * .8);
@@ -171,7 +172,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     return m;
   }
   const puffs = puffLayer(620); puffs.renderOrder = 6; scene.add(puffs);
-  const farPuffs = puffLayer(40); farPuffs.renderOrder = -7; farPuffs.userData.u.uSoft.value = -9; scene.add(farPuffs);
+  const farPuffs = puffLayer(40); farPuffs.renderOrder = -9; farPuffs.userData.u.uSoft.value = -9; scene.add(farPuffs);
 
   /* ── 섬이 구름에 드리우는 옅은 그늘 ── */
   const shade = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new THREE.ShaderMaterial({
@@ -184,7 +185,25 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   const N = isles.length;
   const home = new THREE.Mesh(GEO.home, toy({ roof: ROOFS[0] })); home.castShadow = home.receiveShadow = true; scene.add(home);
   const HOME = INFO.home; const bell = new THREE.Mesh(GEO.bell, toy()); bell.position.fromArray(HOME.bell); bell.castShadow = true; scene.add(bell);
-  const city = new THREE.Mesh(GEO.city, toy({ curve: false, haze: .60, melt: true })); city.material.userData.u.uFar.value = .60; city.renderOrder = -8; scene.add(city);
+
+  /* ── 멀리 보이는 하늘 마을: 미리 그려 둔 그림(낮·저녁)을 구름 위에 세우고, 물빛만 흐르게 해요. 1 = 마을 너비 ── */
+  const heaven = (() => {
+    const W = 1120; const H = 1090; const pos = []; const uv = []; const bob = []; const idx = [];
+    const quad = (px, py, w, h, x, y, k, ph, amp) => { const n = pos.length / 3; [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([a, b]) => { pos.push(x + (a - .5) * w * k / 1000, y + (b - .5) * h * k / 1000, 0); uv.push((px + a * w) / W, 1 - (py + (1 - b) * h) / H); bob.push(ph, amp); }); idx.push(n, n + 1, n + 2, n, n + 2, n + 3); };
+    quad(0, 900, 190, 190, -.585, .305, .92, 0, .010); quad(190, 900, 190, 190, .590, .430, .84, 2.4, .012); quad(0, 0, 1120, 890, 0, .185, 1, 0, 0);
+    const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('aBob', new THREE.Float32BufferAttribute(bob, 2));
+    const u = { uDay: { value: dayTex }, uEve: { value: dayTex }, uSea: { value: seaTex }, uHaze: U.uHaze, uNight: U.uNight, uTime: U.uTime, uAt: { value: new V3() }, uK: { value: 1 } };
+    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: u, transparent: true, premultipliedAlpha: true, depthWrite: false,
+      vertexShader: 'attribute vec2 aBob; uniform vec3 uAt; uniform float uK, uTime; varying vec2 vUv, vP; varying float vTown; void main(){ vUv = uv; vP = position.xy; vTown = 1. - step(.001, aBob.y); vec4 v = viewMatrix * vec4(uAt, 1.); v.xy += (position.xy + vec2(0., sin(uTime * .55 + aBob.x) * aBob.y)) * uK; gl_Position = projectionMatrix * v; }',
+      fragmentShader: `uniform sampler2D uDay, uEve, uSea; uniform vec3 uHaze; uniform float uNight, uTime; varying vec2 vUv, vP; varying float vTown;
+        void main(){ vec4 d = texture2D(uDay, vUv); vec4 t = mix(d, texture2D(uEve, vUv), uNight);
+          float w = vTown * step(abs(vP.x), mix(.076, .030, smoothstep(-.10, .42, vP.y))) * smoothstep(.02, .10, d.b - d.r); t.rgb += w * t.a * (texture2D(uSea, vec2(vP.x * 5., vP.y * 1.2 + uTime * .05)).r - .46) * .55 * (1. - .4 * uNight);
+          t.rgb = mix(t.rgb, pow(uHaze, vec3(1. / 2.2)) * t.a, .08 + .30 * vTown * smoothstep(.20, -.10, vP.y)); t *= mix(1., smoothstep(-.185, -.035, vP.y), vTown); gl_FragColor = t; }` }));
+    m.frustumCulled = false; m.renderOrder = -8; scene.add(m); loadSheet(`${base}heaven-eve.webp`).then((t) => { u.uEve.value = t; });
+    const bank = puffLayer(30); bank.renderOrder = -6; bank.userData.u.uSoft.value = -99; bank.userData.u.uCurve = bank.material.uniforms.uCurve = { value: 0 }; scene.add(bank);
+    m.setAt = (x, y, z, k) => { u.uAt.value.set(x, y, z); u.uK.value = k; bank.userData.u.uOff.value.set(x, y, z + 1); bank.userData.u.uK.value = k; };
+    m.bank = bank; return m;
+  })();
 
   const TYPES = [1, 2, 3, 4, 5, 6];
   const node = isles.map((p, i) => {
@@ -287,11 +306,13 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     const f1 = HOME.fall[1]; for (let j = 0; j < 4; j++) cl.push([f1[0] - .35 + rnd() * .5, -1.86 + rnd() * .12, f1[2] + .6 + rnd() * .3, 1.7 + rnd() * .7, 1.1 + rnd() * .3, .9, rnd()]);
     const span = (L.wide ? 13 : 7.5); for (let zz = -17; zz < last + 9; zz += L.wide ? .62 : .80) { const w = 3.6 + rnd() * 3.4; cl.push([(rnd() * 2 - 1) * span, -1.92 + rnd() * .22, zz, w, w * (.34 + rnd() * .10), .40 + rnd() * .34, rnd()]); }
     puffs.setAll(cl); glows.setAll(glow);
-    // 먼 하늘의 구름과 흰 성
-    const far = []; const cz = -30; const cx = L.wide ? 7.6 : 4.3; const cy = L.wide ? -2.2 : -1.35; city.position.set(cx, cy, cz); city.scale.setScalar(.60); city.material.userData.u.uMelt.value.set(cy + .30, cy + 1.05);
-    [[-2.9, 3.6], [-1.3, 4.2], [.4, 4.4], [2.0, 4.0], [3.3, 3.4], [-3.5, 3.6], [3.7, 3.6]].forEach(([dx, w], j) => far.push([cx + dx, cy + .16 - (j % 2) * .14, cz + 3.4 + j * .05, w, w * .50, 1, rnd()]));
+    // 먼 하늘의 구름, 그리고 하늘 마을을 받치는 구름 (마을 너비를 1로)
+    const far = []; const cz = -30;
+    const bk = []; for (let j = 0; j < 13; j++) { const q = (j / 12 - .5) * 2; bk.push([q * .66 + (rnd() - .5) * .05, -.085 + Math.abs(q) ** 3 * .035 - (j % 2) * .035 - rnd() * .02, .0, .36 + rnd() * .10, .185 + rnd() * .04, .98, rnd()]); }
+    for (let j = 0; j < 9; j++) { const q = (j / 8 - .5) * 2; bk.push([q * .84, -.165 - rnd() * .03, .02, .46 + rnd() * .12, .21 + rnd() * .05, .95, rnd()]); }
+    heaven.bank.setAll(bk);
     for (let j = 0; j < 15; j++) far.push([(j / 14 - .5) * (L.wide ? 44 : 22) + (rnd() - .5) * 2, (L.wide ? -2.6 : -2.0) + rnd() * 1.1 + (j % 3 ? 0 : .7), cz + 1.5 + rnd() * 4, 7 + rnd() * 4, 3.0 + rnd() * 1.4, .82, rnd()]);
-    farPuffs.setAll(far); farPuffs.userData.u.uCurve = { value: 0 }; farPuffs.material.uniforms.uCurve = { value: 0 };
+    farPuffs.setAll(far); farPuffs.userData.u.uCurve = { value: 0 }; farPuffs.material.uniforms.uCurve = { value: 0 }; aimHeaven();
     node.forEach(layPlanks); syncGifts();
   }
 
@@ -353,7 +374,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   function walkCam(o = {}) {
     // scrollK: 첫 화면(0) → 섬길(1). scrollZ: 섬길에서 본 자리
     const k = inOut(clamp(scrollK)); const wide = L.wide;
-    const hero = wide ? { x: 0, y: .9, z: .2, W: L.W * .84, tilt: 17, yaw: 0, sx: .17, sy: .12 } : { x: 0, y: .9, z: .2, W: 8.35, tilt: 17.5, yaw: 0, sx: 0, sy: .185 };
+    const hero = wide ? { x: 0, y: .9, z: .2, W: L.W * .84, tilt: 17, yaw: 0, sx: .17, sy: .12 } : { x: 0, y: .9, z: .2, W: 8.35, tilt: 17.5, yaw: 0, sx: 0, sy: .185 + clamp((1.95 - size.h / size.w) * .28, 0, .075) * (size.w < 600 ? 1 : 0) };
     const trail = { x: 0, y: .2, z: scrollZ, W: L.W, tilt: wide ? 40 : 41, yaw: 0, sx: 0, sy: wide ? .03 : .04 };
     for (const q in trail) o[q] = lerp(hero[q], trail[q], k); o.z = lerp(hero.z, trail.z, clamp(scrollK)); return o;
   }
@@ -368,11 +389,11 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     const n = node[i]; const wide = L.wide; const x = (n.pos.x + n.s * 1.8 + n.join.x - n.s * .55) / 2; const span = Math.abs(n.pos.x + n.s * 1.8 - n.join.x + n.s * .55); const letter = what === 'letter'; const aside = wide && (letter || L.low);
     return fit(o, { x, z: n.pos.z, up: 2.25, dn: wide ? 2.5 : n.join.z - n.pos.z + .5, need: wide ? span / (L.low ? .42 : letter ? .49 : .62) : Math.max(4.1, span + .5), tilt: letter ? (wide ? 33 : 30) : 36, sx: aside ? (L.low ? -.245 : -.19) : 0, area: free[letter ? 'letter' : 'bridge'] });
   }
-  const bellCam = () => fit({}, { x: 0, z: -1.0, up: 3.3, dn: 2.6, need: L.wide ? 9.5 : 4.7, tilt: 13, sx: L.low ? -.245 : L.wide ? -.17 : 0, area: free.bell });
+  const bellCam = () => { const a = free.bell; const top = L.wide ? a.top : Math.max(a.top + 72, size.h - a.bot - 4.05 * size.w / 4.7); return fit({}, { x: 0, z: -1.0, up: L.wide && !L.low ? 4.9 : 3.3, dn: 2.6, need: L.wide ? 9.5 : 4.7, tilt: 13, sx: L.low ? -.245 : L.wide ? -.17 : 0, area: { top, bot: a.bot } }); };
   const tmpCam = {}; let target = () => walkCam(tmpCam);
   function goCam(fn, d = 1.0) {
     target = fn; if (reduced) { fly = null; Object.assign(cam, fn()); return cut(); }
-    fly = { from: { ...cam }, t: 0, d }; return new Promise((ok) => { fly.ok = ok; });
+    spot.k0 = spot.k; fly = { from: { ...cam }, t: 0, d }; return new Promise((ok) => { fly.ok = ok; });
   }
   let fade = null; function cut() { canvas.style.transition = 'none'; canvas.style.opacity = '.0'; canvas.getBoundingClientRect(); canvas.style.transition = 'opacity .28s ease'; canvas.style.opacity = '1'; clearTimeout(fade); return new Promise((ok) => { fade = setTimeout(ok, 260); }); }
   function applyCam() {
@@ -391,10 +412,22 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   const pv = new V3();
   function project(x, y, z) { const d = z - U.uFocusZ.value; pv.set(x, y - U.uCurve.value * d * d, z).project(camera); return { x: (pv.x * .5 + .5) * size.w, y: (-pv.y * .5 + .5) * size.h, ok: pv.z < 1, d }; }
 
+  /* ── 하늘 마을 자리: 첫 화면과 종 울리는 장면에서, 문 위 십자가 바로 위의 하늘에 맞춰요 ── */
+  const HZ = -30; let skyTop = 70; const spot = { hero: null, bell: null, k: 0, k0: 0 };
+  function aim(view, top) {
+    const keep = { ...cam }; Object.assign(cam, view); applyCam(); const g = project(0, 3.02, HOME.bell[2]).y; const m = L.wide ? 16 : 14;
+    const px = clamp((g - top - m) / .65, L.wide ? 210 : 168, L.wide ? 420 : Math.min(460, size.w * .72)); const base = Math.max(g - .05 * px, top + m + .60 * px); // px: 화면에서 마을 너비
+    P3.set(0, 1 - base / size.h * 2, .5).unproject(camera); const o = camera.position; const d = P3.sub(o); const y = o.y + d.y * (HZ - o.z) / d.z; const depth = Math.hypot(HZ - o.z, y - o.y);
+    Object.assign(cam, keep); applyCam(); return { y, k: px * 2 * Math.tan(camera.fov * Math.PI / 360) * depth / size.h };
+  }
+  function aimHeaven() { const k0 = scrollK; scrollK = 0; const h = walkCam({}); scrollK = k0; spot.hero = aim(h, skyTop); spot.bell = aim(bellCam(), 66); setHeaven(); }
+  function setHeaven() { const { hero: A, bell: B, k } = spot; heaven.setAt(0, lerp(A.y, B.y, k), HZ, lerp(A.k, B.k, k)); }
+  function stepHeaven() { const to = mode === 'bell' ? 1 : 0; if (spot.k === to) return; spot.k = fly ? lerp(spot.k0, to, inOut(clamp(fly.t / fly.d))) : to; setHeaven(); }
+
   /* ── 크기 ── */
   let quality = 1; let dpr = 1;
-  function resize(w, h) {
-    size.w = w; size.h = h; const a = w / h; const wide = a >= 1.1; L.wide = wide; L.low = wide && h < 560;
+  function resize(w, h, top = 70) {
+    size.w = w; size.h = h; skyTop = top; const a = w / h; const wide = a >= 1.1; L.wide = wide; L.low = wide && h < 560;
     if (wide) { L.H = 9.9; L.W = L.H * a; L.side = clamp(L.W * .5 - 2.6, 3.3, 3.95); L.D = 3.45; L.z0 = 7.9; L.rot = .46; }
     else { L.W = 5.85 * Math.max(1, (a / .46) ** .35); L.H = L.W / a; L.side = .95; L.D = 6.35; L.z0 = 8.5; L.rot = .16; L.A = 1.95; }
     U.uCurve.value = wide ? .021 : .0175; U.uHazeR.value.set(wide ? 9 : 11, wide ? 20 : 26);
@@ -448,7 +481,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     const face = Math.atan2(n.dir.x, n.dir.z); me.job = { x: n.dock.x, y: .045, z: n.dock.z, face }; await tween(.42, () => {}); const d = new V3(-.15 * n.s, .045, .84).applyMatrix4(n.g.matrixWorld); me.job = { x: d.x, y: .045, z: d.z, face }; await tween(.45, () => {}); hooks.light?.(); tween(reduced ? .01 : .9, (t) => { n.lit.value = t; }); petals.burst(n.top.clone().add(P3.set(0, -.5, .6)), 26, 1.5, 1.7); me.job.face = 0; hop(.32, .40); await tween(.55, () => {}); hop(.22, .32); return { full: false, done: true };
   }
   async function rejoice(i) { const n = node[i]; mode = 'bridge'; goCam(() => focusCam(i, 'bridge', tmpCam), .85); await tween(.5, () => {}); petals.burst(n.top.clone().add(P3.set(0, -.4, .8)), 30, 1.7, 1.8); hop(.32, .4); await tween(.45, () => {}); hop(.24, .34); }
-  let swing = 0; async function ring(hook) { mode = 'bell'; me.job = { x: 0, y: .045, z: -.72, face: 0 }; me.z = 1.25; goCam(bellCam, 1.5); await tween(reduced ? .3 : 1.25, () => {}); swing = 1; cheerT = 3.2; hook?.(); petals.burst(new V3(0, 3.2, -1.1), 40, 2.2, .9); }
+  let swing = 0; async function ring(hook) { mode = 'bell'; me.job = { x: 0, y: .045, z: -.72, face: 0 }; me.z = 1.25; spot.bell = aim(bellCam(), 66); goCam(bellCam, 1.5); await tween(reduced ? .3 : 1.25, () => {}); swing = 1; cheerT = 3.2; hook?.(); petals.burst(new V3(0, 3.2, -1.1), 40, 2.2, .9); }
   /** 막 부탁한 섬처럼 첫 칸만 남겨요 */
   function fresh(i) { const n = node[i]; n.laid = 1; n.extra = 0; n.gifts.splice(0).forEach((g) => n.g.remove(g)); n.lit.value = 0; layPlanks(n); }
   /** 새 섬이 구름 속에서 떠오르는 장면 */
@@ -460,7 +493,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const calm = mode === 'letter' && !fly && tweens.size === 0; U.uTime.value += reduced ? 0 : dt * (calm ? .25 : 1); const t = U.uTime.value;
     stepTweens(dt); if (fly) { fly.t += dt; const k = clamp(fly.t / fly.d); const e = inOut(k); const to = target(); for (const q in to) cam[q] = lerp(fly.from[q], to[q], e); if (k >= 1) { const f = fly; fly = null; f.ok?.(); } } else Object.assign(cam, target());
     if (cheerT > 0) cheerT -= dt; if (swing > 0) { swing = Math.max(0, swing - dt * .24); bell.rotation.z = Math.sin(U.uTime.value * 7.2) * .62 * swing; }
-    applyCam(); stepMe(dt, t); stepCrowd(t, calm, dt); petals.step(dt); renderer.render(scene, camera); after.forEach((f) => f());
+    stepHeaven(); applyCam(); stepMe(dt, t); stepCrowd(t, calm, dt); petals.step(dt); renderer.render(scene, camera); after.forEach((f) => f());
     // 느린 기기에서는 화면 촘촘함부터 낮춰요
     acc += dt; nf += 1; if (acc >= 1) { stat.fps = Math.round(nf / acc); stat.calls = renderer.info.render.calls; stat.tris = renderer.info.render.triangles; acc = 0; nf = 0; if (document.hasFocus?.() !== false && stat.fps < 34) slow += 1; else slow = Math.max(0, slow - 1); if (slow >= 3 && quality > .5) { quality = quality > .8 ? .75 : .5; slow = 0; resize(size.w, size.h); } }
   }
@@ -478,6 +511,8 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     /** 페이지를 내린 정도를 알려 줘요 (k: 첫 화면→섬길, z: 섬길에서의 자리) */
     scroll(k, z) { scrollK = k; scrollZ = z; if (mode === 'walk') me.goal = k < .28 ? 1.25 : z + (L.wide ? .9 : 1.15); },
     leaveBell() { return closeIsle(); },
+    /** 첫 화면 글이 끝나는 높이(px)가 바뀌면 하늘 마을 자리만 다시 맞춰요 */
+    skyAt(top) { if (Math.abs(top - skyTop) > 1) { skyTop = top; aimHeaven(); } },
     isleZ: (i) => L.z0 + i * L.D + (L.wide ? 1.0 : 1.5),
     dispose() { stop(); renderer.dispose(); },
   };
