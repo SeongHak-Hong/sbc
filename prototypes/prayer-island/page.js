@@ -9,13 +9,15 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 if (window.self !== window.top) root.classList.add('framed'); // 시안 판 안에서는 휴대폰처럼 스크롤 막대를 숨겨요
 const BRIDGE = 12;
+const THANKS = '감사 편지가 왔어요';
 const whoOf = (p) => (p.mine ? '내 기도' : p.name || '익명');
 const petSrc = (k) => `./models/pets/${k}.webp`;
 const PAW = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><ellipse cx="12" cy="16.2" rx="5.1" ry="4.3"/><ellipse cx="5.2" cy="10.9" rx="2" ry="2.6" transform="rotate(-18 5.2 10.9)"/><ellipse cx="9.6" cy="7.2" rx="2.05" ry="2.75" transform="rotate(-6 9.6 7.2)"/><ellipse cx="14.4" cy="7.2" rx="2.05" ry="2.75" transform="rotate(6 14.4 7.2)"/><ellipse cx="18.8" cy="10.9" rx="2" ry="2.6" transform="rotate(18 18.8 10.9)"/></svg>';
-const metaOf = (p) => { if (p.answered) return '응답받았어요'; if (p.count > BRIDGE) return `${p.count}명이 함께 기도해요`; if (p.count === BRIDGE) return '다리가 이어졌어요'; return `다리 ${p.count}칸`; };
-const barOf = (p) => (p.answered || p.count >= BRIDGE ? '' : `<span class="bar" aria-hidden="true">${Array.from({ length: BRIDGE }, (_, i) => `<i${i < p.count ? ' class="on"' : ''}></i>`).join('')}</span>`);
-const labelOf = (p) => (p.mine ? '내 기도. ' : '') + (p.answered ? `${p.title}. 응답받았어요` : `${p.title}. 다리 12칸 중 ${Math.min(p.count, BRIDGE)}칸`);
-const card = (p) => `${p.mine ? '<span class="tagMine">내 기도</span>' : ''}<span class="tagTitle">${p.title}</span>${p.answered ? '<span class="tagMeta joy">응답받았어요</span>' : p.count >= BRIDGE ? `<span class="tagMeta">${metaOf(p)}</span>` : barOf(p)}<span class="tagPaw">${PAW}</span>`;
+// 기도가 응답됐는지는 하나님과 부탁한 분만 아세요. 그래서 화면은 '함께 기도했다'까지만 말하고, 소식은 부탁한 분이 직접 보낸 편지(thanks)로만 전해요
+const metaOf = (p) => { if (p.thanks) return THANKS; if (p.count > BRIDGE) return `${p.count}명이 함께 기도해요`; if (p.count === BRIDGE) return '다리가 이어졌어요'; return `다리 ${p.count}칸`; };
+const barOf = (p) => (p.thanks || p.count >= BRIDGE ? '' : `<span class="bar" aria-hidden="true">${Array.from({ length: BRIDGE }, (_, i) => `<i${i < p.count ? ' class="on"' : ''}></i>`).join('')}</span>`);
+const labelOf = (p) => (p.mine ? '내 기도. ' : '') + (p.thanks ? `${p.title}. ${THANKS}` : `${p.title}. 다리 12칸 중 ${Math.min(p.count, BRIDGE)}칸`);
+const card = (p) => `${p.mine ? '<span class="tagMine">내 기도</span>' : ''}<span class="tagTitle">${p.title}</span>${p.thanks ? `<span class="tagMeta joy">${THANKS}</span>` : p.count >= BRIDGE ? `<span class="tagMeta">${metaOf(p)}</span>` : barOf(p)}<span class="tagPaw">${PAW}</span>`;
 
 const did = new Set();   // 오늘 기도한 섬
 let pet = PET_NAMES[query.get('pet')] ? query.get('pet') : 'lamb';
@@ -43,11 +45,11 @@ const yAt = (z) => view.hero + (z - view.z0) * view.px;
 const size = []; const measure = (i) => { const b = tagEl[i].firstElementChild; size[i] = [b.offsetWidth, b.offsetHeight]; };
 function onScroll() { if (!world || !view.w) return; const y = Math.max(0, window.scrollY); root.dataset.moved = y > 12 ? '1' : '0'; root.dataset.at = y < view.turn ? 'hero' : 'trail'; world.scroll(Math.min(1, y / view.hero), Math.min(view.z1, zAt(y))); }
 const textEnd = () => $('hero').querySelector('.heroText').getBoundingClientRect().bottom + window.scrollY;
-// 하늘 마을이 들어갈 하늘이 시작되는 높이: 휴대폰은 첫 화면 단추 아래, 넓은 화면은 머리말 아래
-const skyTop = () => (root.dataset.wide === '1' ? $('header').offsetHeight : textEnd());
+// 섬이 들어갈 자리가 시작되는 높이: 휴대폰은 첫 화면 단추 아래, 넓은 화면은 머리말 아래
+const heroTop = () => (root.dataset.wide === '1' ? $('header').offsetHeight : textEnd());
 function layout() {
   const c = $('stage'); const w = root.clientWidth; const h = c.clientHeight; if (!world || !w || !h || (w === view.w && h === view.h)) return; const first = !view.w; view.w = w; view.h = h; // 숨겨진 채 열리면 보일 때까지 기다려요
-  const wide = w / h >= 1.1; root.dataset.wide = wide ? '1' : '0'; world.resize(w, h, skyTop()); view.hero = window.innerHeight * (wide ? .9 : .92); view.turn = Math.max(view.hero * .5, textEnd() - $('hud').offsetTop + 8); /* 위쪽 도구는 첫 화면 글이 다 지나간 뒤에 나와요 */ view.px = (w / world.L.W) * Math.sin(41 * Math.PI / 180);
+  const wide = w / h >= 1.1; root.dataset.wide = wide ? '1' : '0'; world.resize(w, h, heroTop()); view.hero = window.innerHeight * (wide ? .9 : .92); view.turn = Math.max(view.hero * .5, textEnd() - $('hud').offsetTop + 8); /* 위쪽 도구는 첫 화면 글이 다 지나간 뒤에 나와요 */ view.px = (w / world.L.W) * Math.sin(41 * Math.PI / 180);
   view.z0 = world.isleZ(0) - (wide ? 1.2 : 1.7);
   // 끝까지 내렸을 때 섬길의 마지막 디딤돌이 마무리 글 바로 위에 오도록 페이지 길이를 맞춰요
   const room = view.h - $('closing').offsetHeight - (wide ? 44 : 46); view.z1 = world.L.zEnd + (wide ? 4.2 : 5.4) - (room - view.h * (wide ? .53 : .54)) / view.px;
@@ -80,9 +82,9 @@ function measureSheet(el, key) { if (!world) return; el.hidden = false; const h 
 function hide() { sheets.forEach((s) => s.classList.remove('open')); open = null; root.classList.remove('locked', 'bedScene'); scene(false); }
 
 function fillLetter(i) {
-  const p = PRAYERS[i]; $('letterWho').textContent = `${whoOf(p)} · ${p.date}`; $('letterTitle').textContent = p.title; const b = $('letterBody'); b.querySelectorAll('.note, .old').forEach((e) => e.remove()); $('letterText').hidden = !!p.answered; $('letterText').textContent = p.text;
-  if (p.answered) { b.insertAdjacentHTML('beforeend', '<p class="note"></p><p class="old"></p>'); b.querySelector('.note').textContent = p.note; b.querySelector('.old').textContent = `부탁했던 기도: ${p.text}`; }
-  b.scrollTop = 0; const pray = $('pray'); const done = did.has(i) || p.joyed; pray.disabled = !!done; pray.textContent = p.answered ? (done ? '함께 기뻐했어요' : '함께 기뻐해요') : done ? '오늘 기도했어요' : '기도했어요'; $('letterHint').textContent = p.answered ? '' : done ? '내일 다시 와서 한 칸 더 놓을 수 있어요.' : '천천히 읽고, 기도한 다음 눌러 주세요.';
+  const p = PRAYERS[i]; $('letterWho').textContent = `${whoOf(p)} · ${p.thanks ? p.done : p.date}`; $('letterTitle').textContent = p.title; const b = $('letterBody'); b.querySelectorAll('.note, .old').forEach((e) => e.remove()); $('letterText').hidden = !!p.thanks; $('letterText').textContent = p.text;
+  if (p.thanks) { b.insertAdjacentHTML('beforeend', '<p class="note"></p><p class="old"></p>'); b.querySelector('.note').textContent = p.note; b.querySelector('.old').textContent = `부탁했던 기도: ${p.text}`; }
+  b.scrollTop = 0; const pray = $('pray'); const done = did.has(i) || p.joyed; pray.disabled = !!done; pray.textContent = p.thanks ? (done ? '함께 기뻐했어요' : '함께 기뻐해요') : done ? '오늘 기도했어요' : '기도했어요'; $('letterHint').textContent = p.thanks ? '' : done ? '내일 다시 와서 한 칸 더 놓을 수 있어요.' : '천천히 읽고, 기도한 다음 눌러 주세요.';
 }
 function openLetter(i, from) { if (busy) return; cur = i; lastFocus = from || null; fillLetter(i); if (world && !listMode) { measureSheet($('letter'), 'letter'); scene(true); world.openIsle(i); setTimeout(() => { if (cur === i) show($('letter')); }, reduced ? 0 : 420); } else show($('letter')); }
 async function close() {
@@ -95,9 +97,9 @@ function drawGifts(i) { const p = PRAYERS[i]; const g = $('gifts'); if (p.gave) 
 const lines = (t) => { $('doneText').innerHTML = t.split(/(?<=\.) /).map((s) => `<span>${s}</span>`).join(' '); };
 async function pray() {
   const i = cur; const p = PRAYERS[i]; if (i < 0 || busy || did.has(i)) return; busy = true; buzz(10); $('done').classList.remove('solo');
-  if (p.answered) { p.joyed = true; $('doneTitle').textContent = '함께 기뻐해 주셔서 고마워요'; lines(`${p.count}명이 함께 기도한 섬이에요.`); $('gifts').innerHTML = ''; if (world && !listMode) { measureSheet($('done'), 'bridge'); hide(); scene(true); play.bloom(); await world.rejoice(i); } busy = false; show($('done')); return; }
+  if (p.thanks) { p.joyed = true; $('doneTitle').textContent = '함께 기뻐해 주셔서 고마워요'; lines(`${p.count}명이 함께 기도한 섬이에요.`); $('gifts').innerHTML = ''; if (world && !listMode) { measureSheet($('done'), 'bridge'); hide(); scene(true); play.bloom(); await world.rejoice(i); } busy = false; show($('done')); return; }
   did.add(i); p.count += 1; const left = BRIDGE - p.count; let a; let b;
-  if (left < 0) { a = '다리 옆에 꽃이 피었어요'; b = `벌써 ${p.count}명이 함께 기도하고 있어요.`; } else if (left === 0) { a = '다리가 집까지 이어졌어요'; b = '열두 번의 기도로 이어진 다리예요. 창문에 불이 켜졌어요.'; } else { a = '다리가 한 칸 놓였어요'; b = `이제 ${p.count}칸이에요. ${left}칸 더 놓이면 집까지 이어져요.`; }
+  if (left < 0) { a = '다리 옆에 꽃이 피었어요'; b = `벌써 ${p.count}명이 함께 기도하고 있어요.`; } else if (left === 0) { a = '다리가 집까지 이어졌어요'; b = '열두 번의 기도가 모였어요. 응답은 하나님께 맡기고, 계속 함께 기도해요.'; } else { a = '다리가 한 칸 놓였어요'; b = `이제 ${p.count}칸이에요. ${left}칸 더 놓이면 집까지 이어져요.`; }
   $('doneTitle').textContent = a; lines(b); drawGifts(i);
   if (world && !listMode) { measureSheet($('done'), 'bridge'); sheets.forEach((s) => s.classList.remove('open')); await world.layOne(i, { land: () => { play.plank(); buzz(16); }, step: () => play.step(), light: () => play.light() }); }
   refresh(i); drawToday(); say(`${a}. ${b}`); busy = false; show($('done'));
@@ -115,7 +117,7 @@ const openPets = () => { lastFocus = $('today'); drawPets(); show($('pets')); wo
 const choosePet = (k) => { pet = k; world?.setPet(k); drawPets(); drawToday(); play.step(); };
 
 /* ── 목록 ── */
-const drawList = () => { $('listCards').innerHTML = PRAYERS.map((p, i) => `<li><button type="button" class="listCard${did.has(i) ? ' did' : ''}" data-i="${i}" aria-label="${labelOf(p)}${did.has(i) ? '. 오늘 기도했어요' : ''}"><span class="tagTitle">${p.title}</span><span class="tagPaw">${PAW}</span>${p.answered ? '<span class="tagMeta joy">응답받았어요</span>' : `<span class="tagMeta">${whoOf(p)} · ${metaOf(p)}</span>${barOf(p)}`}</button></li>`).join(''); };
+const drawList = () => { $('listCards').innerHTML = PRAYERS.map((p, i) => `<li><button type="button" class="listCard${did.has(i) ? ' did' : ''}" data-i="${i}" aria-label="${labelOf(p)}${did.has(i) ? '. 오늘 기도했어요' : ''}"><span class="tagTitle">${p.title}</span><span class="tagPaw">${PAW}</span>${p.thanks ? `<span class="tagMeta joy">${THANKS}</span>` : `<span class="tagMeta">${whoOf(p)} · ${metaOf(p)}</span>${barOf(p)}`}</button></li>`).join(''); };
 function setList(v) { listMode = v; root.dataset.view = v ? 'list' : 'isle'; $('listView').hidden = !v; $('viewList').textContent = v ? '섬으로' : '목록'; $('viewList').setAttribute('aria-pressed', String(v)); root.classList.toggle('locked', v); tags.classList.toggle('off', v); if (v) world?.stop(); else world?.start(); }
 
 /* ── 누르기 ── */
@@ -141,7 +143,7 @@ const setTime = (t) => { root.dataset.time = t; world?.setTime(t); };
     const { createWorld } = await import('./world.js');
     world = await createWorld({ canvas: $('stage'), isles: PRAYERS, pet, reduced });
   } catch (err) { console.error(err); $('loading').classList.add('gone'); setList(true); $('viewList').hidden = true; return; }
-  world.setCrowd(TODAY); world.setBed(GARDEN); if (query.get('time') === 'eve') { root.dataset.time = 'eve'; world.setTime('eve', true); } layout(); window.addEventListener('resize', layout); window.addEventListener('scroll', onScroll, { passive: true }); world.onFrame(pinTags); document.fonts?.ready.then(() => { tagEl.forEach((_, i) => measure(i)); world.skyAt(skyTop()); });
+  world.setCrowd(TODAY); world.setBed(GARDEN); if (query.get('time') === 'eve') { root.dataset.time = 'eve'; world.setTime('eve', true); } layout(); window.addEventListener('resize', layout); window.addEventListener('scroll', onScroll, { passive: true }); world.onFrame(pinTags); document.fonts?.ready.then(() => { tagEl.forEach((_, i) => measure(i)); world.heroAt(heroTop()); });
   if (query.get('perf')) { const p = $('perf'); p.hidden = false; setInterval(() => { p.textContent = `${world.stat.fps}fps · ${world.stat.calls} · ${(world.stat.tris / 1000).toFixed(0)}k · q${world.quality}`; }, 500); }
   requestAnimationFrame(() => requestAnimationFrame(() => { $('loading').classList.add('gone'); if (query.get('view') === 'list') setList(true); }));
   window.__island = { world, openLetter, pray, next, close, goIsle, setTime, setList, did, PRAYERS, view };
@@ -150,5 +152,5 @@ const setTime = (t) => { root.dataset.time = t; world?.setTime(t); };
 window.addEventListener('message', (e) => {
   if (e.origin !== location.origin || !world || busy) return; const { type, v } = e.data || {};
   if (type === 'time') setTime(v); else if (type === 'pet') choosePet(v);
-  else if (type === 'go') { if (open) hide(); if (v === 'top') { cur = -1; window.scrollTo({ top: 0, behavior: 'smooth' }); world.closeIsle(); } else if (v === 'letter') { goIsle(0); openLetter(0); } else if (v === 'finish') { const i = PRAYERS.findIndex((p) => p.count === BRIDGE - 1); if (i >= 0) { goIsle(i); openLetter(i); } } else if (v === 'bell') { while (did.size < GOAL) did.add(PRAYERS.findIndex((p, i) => !did.has(i) && !p.answered)); PRAYERS.forEach((_, i) => refresh(i)); drawToday(); rang = false; cur = 0; next(); } else if (v === 'flower') { cur = -1; busy = true; scene(true); root.classList.add('bedScene'); window.scrollTo(0, 0); onScroll(); $('doneTitle').textContent = '꽃밭에 꽃이 한 송이 피었어요'; lines('기도 기간이 끝난 섬은 길에서 내려가요. 함께한 기도는 이렇게 꽃으로 남아요.'); $('gifts').innerHTML = ''; $('done').classList.add('solo'); measureSheet($('done'), 'bridge'); world.bloomOne(() => { play.bloom(); buzz(10); }).then(() => { busy = false; show($('done')); }); } else if (v === 'rise') { const i = PRAYERS.findIndex((p) => p.mine); busy = true; PRAYERS[i].count = 1; did.delete(i); world.fresh(i); refresh(i); drawToday(); scene(true); goIsle(i); cur = i; $('doneTitle').textContent = '새 섬이 떠올랐어요'; lines('중보기도팀이 첫 칸을 놓았어요. 이제 이웃들이 한 칸씩 이어 갈 거예요.'); $('gifts').innerHTML = ''; measureSheet($('done'), 'bridge'); world.rise(i).then(() => { busy = false; show($('done')); }); } }
+  else if (type === 'go') { if (open) hide(); if (v === 'top') { cur = -1; window.scrollTo({ top: 0, behavior: 'smooth' }); world.closeIsle(); } else if (v === 'letter') { goIsle(0); openLetter(0); } else if (v === 'finish') { const i = PRAYERS.findIndex((p) => p.count === BRIDGE - 1); if (i >= 0) { goIsle(i); openLetter(i); } } else if (v === 'bell') { while (did.size < GOAL) did.add(PRAYERS.findIndex((p, i) => !did.has(i) && !p.thanks)); PRAYERS.forEach((_, i) => refresh(i)); drawToday(); rang = false; cur = 0; next(); } else if (v === 'flower') { cur = -1; busy = true; scene(true); root.classList.add('bedScene'); window.scrollTo(0, 0); onScroll(); $('doneTitle').textContent = '꽃밭에 꽃이 한 송이 피었어요'; lines('기도 기간이 끝난 섬은 길에서 내려가요. 함께한 기도는 이렇게 꽃으로 남아요.'); $('gifts').innerHTML = ''; $('done').classList.add('solo'); measureSheet($('done'), 'bridge'); world.bloomOne(() => { play.bloom(); buzz(10); }).then(() => { busy = false; show($('done')); }); } else if (v === 'rise') { const i = PRAYERS.findIndex((p) => p.mine); busy = true; PRAYERS[i].count = 1; did.delete(i); world.fresh(i); refresh(i); drawToday(); scene(true); goIsle(i); cur = i; $('doneTitle').textContent = '새 섬이 떠올랐어요'; lines('중보기도팀이 첫 칸을 놓았어요. 이제 이웃들이 한 칸씩 이어 갈 거예요.'); $('gifts').innerHTML = ''; measureSheet($('done'), 'bridge'); world.rise(i).then(() => { busy = false; show($('done')); }); } }
 });

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>구름 굽기 · 기도 섬</title>
+<style>
+  body { margin: 0; padding: 24px; background: #A9D6F3; color: #243B48; font: 400 17px/1.6 system-ui, sans-serif; word-break: keep-all; }
+  #out { display: grid; grid-template-columns: repeat(auto-fill, minmax(420px, 1fr)); gap: 20px; } figure { margin: 0; } canvas { width: 100%; height: auto; display: block; } a { color: inherit; }
+</style>
+<h1 style="font-size:24px;font-weight:500">구름 굽기</h1>
+<p>그림마다 이름을 누르면 받아요. 받은 파일을 작업 폴더에 모아 두고 <code>node tex.mjs</code>를 돌려요.</p>
+<div id="out"></div>
+<script type="module">
+  import { CLOUDS, makeBaker } from './clouds.js';
+  const bake = makeBaker(); const out = document.getElementById('out'); const done = {};
+  // 파일에는 위쪽 절반에 빛(R 햇빛, G 하늘빛), 아래쪽 절반에 짙기를 따로 담아요 (투명한 자리의 색이 깎이지 않게)
+  const sheet = ({ w, h, px }) => { const c = document.createElement('canvas'); c.width = w; c.height = h * 2; const g = c.getContext('2d'); const im = g.createImageData(w, h * 2); const d = im.data; for (let i = 0, n = w * h; i < n; i++) { const a = i * 4; const b = (i + n) * 4; d[a] = px[a]; d[a + 1] = px[a + 1]; d[a + 3] = d[b + 3] = 255; d[b] = d[b + 1] = d[b + 2] = px[a + 3]; } g.putImageData(im, 0, 0); return c.toDataURL('image/png'); };
+  const show = ({ w, h, px }) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'); const im = g.createImageData(w, h); const d = im.data; const mix = (a, b, t) => a + (b - a) * t; for (let i = 0; i < d.length; i += 4) { const l = Math.min(1, px[i] / 255 * 1.05); const k = Math.max(0, Math.min(1, (px[i + 1] / 255 - .25) / .6)); d[i] = mix(mix(183, 217, k), 255, l); d[i + 1] = mix(mix(203, 229, k), 255, l); d[i + 2] = mix(mix(236, 247, k), 255, l); d[i + 3] = px[i + 3]; } g.putImageData(im, 0, 0); return c; };
+  for (const s of CLOUDS) { const r = await bake(s); const f = document.createElement('figure'); const a = document.createElement('a'); done[s.name] = a.href = sheet(r); a.download = `cloud_${s.name}.png`; a.textContent = s.name; f.append(show(r), a); out.append(f); await new Promise((ok) => setTimeout(ok)); }
+  window.__clouds = done;
+</script>
+</html>

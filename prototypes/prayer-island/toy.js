@@ -67,7 +67,7 @@ export function toy({ roof, door, scarf, lit = 0, clay = false } = {}) {
       .replace('#include <opaque_fragment>', `
         { float fr = 1. - max(dot(normal, normalize(vViewPosition)), 0.); outgoingLight += diffuseColor.rgb * fr * fr * fr * mix(.30, .22, uNight) + glow; }
         #include <opaque_fragment>
-        gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, (1. - smoothstep(-2.15, -.62, vW.y)) * .96);
+        gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, 1. - smoothstep(-1.80, -.55, vW.y));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(uHazeR.x, uHazeR.y, uFocusZ - vW.z) * .72);`);
   };
   m.customProgramCacheKey = () => (clay ? 'toy-clay' : 'toy');
