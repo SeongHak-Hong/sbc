@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko" data-at="hero">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#CFE7F7">
+<title>기도 섬 · 시안 화면</title>
+<link rel="stylesheet" href="./page.css">
+</head>
+<body>
+
+<canvas class="stage" id="stage" aria-hidden="true"></canvas>
+
+<header class="header" id="header">
+  <img class="logo" src="../../src/assets/shintanjin-baptist-church-logo.svg" alt="신탄진침례교회">
+  <button class="menu" type="button" aria-label="메뉴">
+    <svg viewBox="0 0 24 24" fill="none" stroke="#1d1d1f" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+</header>
+
+<main id="main">
+  <section class="hero" id="hero">
+    <div class="heroText">
+      <h1 class="heroTitle">함께 걷는 기도 섬</h1>
+      <p class="heroLead"><span>섬마다 기도 제목이 하나씩 있어요.</span> <span>한 사람이 기도할 때마다 다리가 한 칸씩 놓여요.</span></p>
+      <div class="heroActions">
+        <button type="button" class="btn btnPrimary" data-act="walk">섬으로 걸어가기</button>
+        <button type="button" class="btn btnGlass" data-act="ask">기도 부탁하기</button>
+      </div>
+    </div>
+    <p class="plaza" id="plaza"></p>
+  </section>
+  <div class="trail" id="trail"><ol class="tags" id="tags" aria-label="기도 섬"></ol></div>
+  <section class="closing" id="closing">
+    <div class="closingInner">
+      <p class="tuesday" id="tuesday"></p>
+      <blockquote class="verse"><p id="verseText"></p><cite id="verseFrom"></cite></blockquote>
+      <button type="button" class="btn btnPrimary" data-act="ask">기도 부탁하기</button>
+    </div>
+  </section>
+</main>
+
+<div class="hud" id="hud">
+  <button type="button" class="today" id="today">
+    <img class="todayPet" id="todayPet" src="" width="44" height="44" alt="">
+    <span class="paws" id="paws" aria-hidden="true"></span>
+    <span class="sr" id="pawsText"></span>
+  </button>
+  <span class="hudGap"></span>
+  <button type="button" class="chip chipIcon" id="sound" aria-pressed="false" aria-label="소리 켜기"></button>
+  <button type="button" class="chip" id="viewList" aria-pressed="false">목록</button>
+</div>
+
+<!-- 편지: 읽는 동안 놀이는 멈추고 글만 보여요 -->
+<section class="sheet letter" id="letter" role="dialog" aria-modal="true" aria-labelledby="letterTitle" hidden>
+  <div class="paper">
+    <div class="paperTop">
+      <p class="who" id="letterWho"></p>
+      <button type="button" class="close" data-act="close" aria-label="편지 닫기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
+    <div class="paperBody" id="letterBody">
+      <h2 class="letterTitle" id="letterTitle" tabindex="-1"></h2>
+      <p class="letterText" id="letterText"></p>
+    </div>
+    <div class="paperEnd">
+      <p class="letterHint" id="letterHint"></p>
+      <button type="button" class="btn btnPrimary btnWide" id="pray">기도했어요</button>
+    </div>
+  </div>
+</section>
+
+<!-- 다리가 놓인 뒤 -->
+<section class="sheet done" id="done" role="dialog" aria-modal="false" aria-labelledby="doneTitle" hidden>
+  <div class="paper paperSmall">
+    <h2 class="doneTitle" id="doneTitle" tabindex="-1"></h2>
+    <p class="doneText" id="doneText"></p>
+    <div class="gifts" id="gifts"></div>
+    <div class="doneActions">
+      <button type="button" class="btn btnSoft" data-act="close">둘러보기</button>
+      <button type="button" class="btn btnPrimary" data-act="next">다음 섬으로</button>
+    </div>
+  </div>
+</section>
+
+<!-- 다섯 섬을 걸은 날 -->
+<section class="sheet bell" id="bell" role="dialog" aria-modal="true" aria-labelledby="bellTitle" hidden>
+  <div class="paper">
+    <h2 class="doneTitle" id="bellTitle" tabindex="-1">오늘 다섯 섬을 걸었어요</h2>
+    <blockquote class="verse"><p id="bellVerse"></p><cite id="bellFrom"></cite></blockquote>
+    <p class="doneText">오늘은 여기까지 걸어도 좋아요.</p>
+    <button type="button" class="btn btnPrimary btnWide" data-act="close">마을로 돌아가기</button>
+  </div>
+</section>
+
+<!-- 내 동물 고르기 -->
+<section class="sheet pets" id="pets" role="dialog" aria-modal="true" aria-labelledby="petsTitle" hidden>
+  <div class="paper">
+    <div class="paperTop">
+      <h2 class="doneTitle" id="petsTitle" tabindex="-1">오늘은 누구로 걸을까요?</h2>
+      <button type="button" class="close" data-act="close" aria-label="닫기"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></button>
+    </div>
+    <div class="petGrid" id="petGrid"></div>
+  </div>
+</section>
+
+<!-- 목록으로 보기 -->
+<section class="listView" id="listView" aria-labelledby="listTitle" hidden>
+  <div class="listInner">
+    <h2 class="listTitle" id="listTitle" tabindex="-1">기도 제목</h2>
+    <ul class="listCards" id="listCards"></ul>
+  </div>
+</section>
+
+<div class="loading" id="loading" role="status"><p>섬을 띄우고 있어요</p></div>
+<p class="toast" id="toast" aria-hidden="true"></p>
+<p class="sr" id="live" aria-live="polite"></p>
+<p class="perf" id="perf" hidden></p>
+
+<script type="module" src="./page.js"></script>
+</body>
+</html>
