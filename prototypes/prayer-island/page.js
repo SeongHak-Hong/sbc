@@ -7,6 +7,7 @@ const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
+if (window.self !== window.top) root.classList.add('framed'); // 시안 판 안에서는 휴대폰처럼 스크롤 막대를 숨겨요
 const BRIDGE = 12;
 const whoOf = (p) => (p.mine ? '내 기도' : p.name || '익명');
 const petSrc = (k) => `./models/pets/${k}.webp`;

@@ -10,7 +10,7 @@
   @font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
   * { box-sizing: border-box; }
   body { margin: 0; background: #e8e9ec; color: #1d1d1f; font-family: 'JayeonSans', system-ui, sans-serif; font-size: 16px; line-height: 1.6; letter-spacing: -0.02em; word-break: keep-all; }
-  .board { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; max-width: 1560px; margin: 0 auto; padding: 32px; align-items: start; }
+  .board { display: grid; grid-template-columns: clamp(240px, 28%, 340px) minmax(0, 1fr); gap: clamp(20px, 3vw, 48px); max-width: 1560px; margin: 0 auto; padding: clamp(20px, 2.4vw, 32px); align-items: start; }
   h1 { margin: 0 0 8px; font-size: 28px; font-weight: 500; line-height: 1.35; }
   h2 { margin: 32px 0 8px; font-size: 19px; font-weight: 500; line-height: 1.4; }
   p { margin: 0; color: #3B5462; }
@@ -28,7 +28,7 @@
   .screen iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
   [data-screen="phone"] .screen { border-radius: 40px; box-shadow: 0 0 0 10px #1d1d1f; margin: 10px; }
   [data-screen="pc"] .screen { border-radius: 16px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08); }
-  @media (max-width: 899px) {
+  @media (max-width: 679px) {
     .board { display: block; padding: 24px 20px 48px; }
     .stage, .group, .wide { display: none; }
   }

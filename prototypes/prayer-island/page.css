@@ -34,6 +34,7 @@ ul, ol { list-style: none; }
 button { font: inherit; letter-spacing: inherit; color: inherit; touch-action: manipulation; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; cursor: pointer; border: 0; padding: 0; background: none; }
 button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent-sky); outline-offset: 3px; }
 [tabindex="-1"]:focus { outline: none; }
+.framed { scrollbar-width: none; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
 /* ---------- 3D 장면 ---------- */
