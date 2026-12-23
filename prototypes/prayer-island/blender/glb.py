@@ -34,22 +34,22 @@ DIRS = []
 for i in range(36):
     u = (i + .5) / 36; a = i * 2.39996; r = math.sqrt(u); DIRS.append((r * math.cos(a), r * math.sin(a), math.sqrt(1 - u)))
 def bake(P, N, T, dist, floor=None, near=None):
-    """꼭짓점마다 36줄기를 쏘아 가려진 만큼 어둡게 (0 가림 ~ 1 트임). near = 함께 서 있는 다른 조각 (자리, 세모)"""
+    """꼭짓점마다 36줄기를 쏘아 가려진 만큼 어둡게 (0 가림 ~ 1 트임). near = 함께 서 있는 다른 조각 (자리, 세모). 둘째 값은 다른 덩어리 속에 묻혔는지"""
     verts = [tuple(p) for p in P.tolist()]; polys = [tuple(t) for t in T.tolist()]
     if near is not None: n = len(verts); verts += [tuple(p) for p in near[0].tolist()]; polys += [tuple(t) for t in (near[1] + n).tolist()]
     if floor: z = floor; n = len(verts); verts += [(-50, -50, z), (50, -50, z), (50, 50, z), (-50, 50, z)]; polys += [(n, n + 1, n + 2), (n, n + 2, n + 3)]
-    tree = BVHTree.FromPolygons(verts, polys, all_triangles=True); ao = np.ones(len(P), np.float32)
+    tree = BVHTree.FromPolygons(verts, polys, all_triangles=True); ao = np.ones(len(P), np.float32); sunk = np.zeros(len(P), bool)
     for i in range(len(P)):
         n = Vector(N[i]);
         if n.length < .1: continue
         n.normalize(); t = n.orthogonal().normalized(); b = n.cross(t); o = Vector(P[i]) + n * .006; s = 0.0
-        ph = (i * .618) % 1 * 6.283; cp, sp = math.cos(ph), math.sin(ph)
+        ph = (i * .618) % 1 * 6.283; cp, sp = math.cos(ph), math.sin(ph); back = 0
         for x, y, z in DIRS:
             x, y = x * cp - y * sp, x * sp + y * cp
-            h = tree.ray_cast(o, t * x + b * y + n * z, dist)
-            if h[0] is not None: s += (1 - h[3] / dist) ** .8
-        ao[i] = 1 - s / len(DIRS)
-    return ao
+            r = t * x + b * y + n * z; h = tree.ray_cast(o, r, dist)
+            if h[0] is not None: s += (1 - h[3] / dist) ** .8; back += h[1].dot(r) > 0
+        ao[i] = 1 - s / len(DIRS); sunk[i] = back > len(DIRS) * .55
+    return ao, sunk
 def lin(c): return np.where(c <= .04045, c / 12.92, ((c + .055) / 1.055) ** 2.4)
 
 class Glb:
@@ -58,8 +58,8 @@ class Glb:
         while len(s.blob) % 4: s.blob.append(0)
         s.views.append(dict(buffer=0, byteOffset=len(s.blob), byteLength=len(data), target=target, **({'byteStride': acc.pop('stride')} if 'stride' in acc else {})))
         s.blob.extend(data); s.accs.append(dict(bufferView=len(s.views) - 1, **acc)); return len(s.accs) - 1
-    def export(s, name, soup, loc=(0, 0, 0), ao=.35, floor=None, extras=None, Q=2048.0, near=None, clay=0):
-        """clay: 찰흙 인형용. 그늘을 이웃 꼭짓점과 이만큼 여러 번 고르고, 가장 깊은 골에는 살굿빛을 한 번 더 얹는다"""
+    def export(s, name, soup, loc=(0, 0, 0), ao=.35, floor=None, extras=None, Q=2048.0, near=None, clay=0, loose=None):
+        """clay: 찰흙 인형용. 그늘을 이웃 꼭짓점과 이만큼 여러 번 고르고, 가장 깊은 골에는 살굿빛을 한 번 더 얹는다. loose: 팔처럼 늘 움직이는 조각에서 다른 조각이 드리운 그늘을 남기는 정도 (다 남기면 팔을 들 때 얼룩으로 보인다)"""
         P, N, C, I, T = soup.flat()
         p16 = np.round(np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1) * Q);
         if np.abs(p16).max() > 32700: Q = Q * 32000 / np.abs(p16).max(); p16 = np.round(np.stack([P[:, 0], P[:, 2], -P[:, 1]], 1) * Q)
@@ -70,9 +70,12 @@ class Glb:
         UP = np.stack([uq[:, 0], -uq[:, 2], uq[:, 1]], 1) / Q; UN = np.stack([uq[:, 3], -uq[:, 5], uq[:, 4]], 1) / 127.0
         col = lin(uq[:, 6:9] / 255.0)
         if ao:
-            a = bake(UP, UN, cast, ao, floor, near)
+            a, sunk = bake(UP, UN, cast, ao, floor, near)
+            if loose is not None: b, own = bake(UP, UN, cast, ao); a = np.where(sunk & ~own, b, b - loose * np.maximum(0, b - a)); sunk = own
             if clay:
                 e = np.concatenate([idx[:, [0, 1]], idx[:, [1, 2]], idx[:, [2, 0]]]); m = np.maximum(np.bincount(e.reshape(-1), minlength=len(uq)), 1)
+                for _ in range(4):      # 묻힌 꼭짓점은 겉에 드러난 이웃의 그늘을 빌려 온다. 그러지 않으면 검은 줄이 겉으로 번져 나온다
+                    w = (~sunk).astype(float); c = np.bincount(e[:, 0], w[e[:, 1]], len(uq)) + np.bincount(e[:, 1], w[e[:, 0]], len(uq)); v = np.bincount(e[:, 0], (a * w)[e[:, 1]], len(uq)) + np.bincount(e[:, 1], (a * w)[e[:, 0]], len(uq)); hit = sunk & (c > 0); a[hit] = v[hit] / c[hit]; sunk = sunk & ~hit
                 for _ in range(clay): a = a * .5 + .5 * (np.bincount(e[:, 0], a[e[:, 1]], len(uq)) + np.bincount(e[:, 1], a[e[:, 0]], len(uq))) / m
                 col = col * (1 - np.array([0, .42, .62]) * np.clip((.55 - a) / .55, 0, 1)[:, None])
             a = np.clip((a - .12) / .88, 0, 1) ** 1.15; a = np.maximum(a, .16)

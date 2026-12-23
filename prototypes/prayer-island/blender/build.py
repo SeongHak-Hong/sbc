@@ -8,7 +8,7 @@ from mathutils.bvhtree import BVHTree
 ROOT = sys.argv[sys.argv.index('--') + 1]
 OUT = sys.argv[sys.argv.index('--') + 2]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from kit import Kit, Surf, IDS, hexc, mix, smooth, direc
+from kit import Kit, Surf, IDS, hexc, mix, smooth
 from glb import Glb, Soup, extract
 import friends
 bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -255,79 +255,11 @@ k.lathe([(.104, .208), (.116, .218), (.100, .240), (.054, .272), (.022, .284), (
 k.tube([(math.cos(math.radians(d)) * .052, 0, .300 + math.sin(math.radians(d)) * .052) for d in range(-30, 211, 20)], .0105, '#F2C879', seg=8, pid='gold')
 reg(k.done(auto=50))
 
-# ── 동물 ──
-HEADC = (0, 0, .795)
-def head_surf(cheek=.030, r=(.392, .340, .325)): return Surf(HEADC, [(HEADC, r), ((-.170, -.135, .700), (.205, .178, .165)), ((.170, -.135, .700), (.205, .178, .165))], .16)
-def body_surf(r=(.272, .238, .30)): return Surf((0, 0, .305), [((0, 0, .305), r), ((0, -.03, .20), (.268, .235, .19))], .12)
-def on(surf, k, az, el, size, color, seg=12, ring=8, lift=0.0, tilt=0, pid='none'):
-    d = direc(az, el); p = surf.at(d, lift); n = surf.normal(p); x = Vector((0, 0, 1)).cross(-n).normalized() * -1; z = x.cross(n); 
-    if z.z < 0: z = -z; x = -x
-    M = Matrix((x, -n, z)).transposed().to_4x4(); M = Matrix.Translation(p) @ M @ Matrix.Rotation(math.radians(tilt), 4, 'Y')
-    k.ball(None, size, color, seg=seg, ring=ring, pid=pid, mat=M); return p, M
-def face(k, H, muzzle, nose='#3A3340', eye='#2B2934', mz=.712, my=-.300, blush='#FFB3AE', eaz=25, eel=3.5):
-    MZ = (.142, .086, .100)
-    if muzzle: k.ball((0, my, mz), MZ, muzzle, seg=18, ring=11)
-    fy = lambda x, z: my - MZ[1] * math.sqrt(max(.02, 1 - (x / MZ[0]) ** 2 - ((z - mz) / MZ[2]) ** 2))
-    k.ball((0, fy(0, mz + .045) - .004, mz + .046), (.046, .028, .031), nose, seg=12, ring=7)
-    pts = []
-    for i in range(17): x = -.052 + .104 * i / 16; z = mz - .012 - .026 * abs(math.sin(math.pi * x / .052)); pts.append((x, fy(x, z) - .001, z))
-    k.tube(pts, .0085, '#5B4A52', seg=5)
-    for s in (-1, 1):
-        p, M = on(H, k, s * eaz, eel, (.047, .026, .070), eye, seg=12, ring=9, lift=-.004, tilt=s * 3)
-        k.ball(None, (.0155, .008, .020), '#FFFFFF', seg=8, ring=5, mat=M @ Matrix.Translation((.013, -.022, .028))); k.ball(None, (.008, .005, .010), '#D9E6F5', seg=6, ring=4, mat=M @ Matrix.Translation((-.014, -.0235, -.026)))
-        if blush: k.patch(H, s * 43, -11, 8.5, 5.2, blush, seg=16, off=.004)
-def limbs(name, c, feet, arm=(.068, .076, .132)):
-    for s, n in ((-1, 'L'), (1, 'R')):
-        k = Kit(name + '_arm' + n); k.ball((s * .262, -.035, .355), arm, c, rot=(0, -s * 24, 0), seg=10, ring=8); reg(k.done(pivot=(s * .215, -.01, .46), auto=60))
-        k = Kit(name + '_foot' + n); k.ball((s * .125, -.065, .060), (.096, .138, .064), feet, seg=12, ring=7); reg(k.done(pivot=(s * .125, 0, .10), auto=60))
-def headdone(k): return reg(k.done(pivot=(0, 0, .56), auto=60))
-def belly(k, B, c, w=33, h=38): k.patch(B, 0, -9, w, h, c, seg=26, off=.007)
-B = body_surf(); H = head_surf()
-# 토끼
-C = ('#FFFDFB', '#F1E4E6'); n = 'rabbit'
-k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); k.ball((0, .245, .24), (.095, .085, .09), '#FFFFFF', seg=10, ring=7); reg(k.done(auto=60)); limbs(n, C, ('#FFFDFA', '#EBDDDF'))
-k = Kit(n + '_head'); k.blob(H, C); face(k, H, '#FFFFFF', nose='#F08C99')
-for s in (-1, 1): k.ball((s * .135, .02, 1.250), (.088, .058, .265), C, rot=(0, s * 9, 0), seg=14, ring=11); k.ball((s * .137, -.024, 1.257), (.052, .040, .200), ('#FFC7CB', '#FFB1BA'), rot=(0, s * 9, 0), seg=12, ring=9)
-headdone(k)
-# 곰
-C = ('#DBA97D', '#B57F58'); n = 'bear'
-k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); belly(k, B, '#F6DFC2'); k.ball((0, .235, .22), (.065, .06, .06), C, seg=10, ring=6); reg(k.done(auto=60)); limbs(n, C, ('#C98F64', '#A36E48'))
-k = Kit(n + '_head'); k.blob(H, C); face(k, H, '#F8E3C8', blush='#F09C86')
-for s in (-1, 1): k.ball((s * .262, .02, 1.055), (.118, .070, .115), C, rot=(0, s * 20, 0)); k.ball((s * .260, -.030, 1.053), (.070, .046, .068), '#F5CDAE', rot=(0, s * 20, 0), seg=12, ring=8)
-headdone(k)
-# 고양이
-C = ('#FFD7A2', '#F2AF6C'); n = 'cat'
-k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); belly(k, B, '#FFF6E6')
-P = [(0, .18, .14), (.02, .28, .13), (.05, .37, .17), (.08, .42, .26), (.09, .43, .37), (.07, .41, .47), (.04, .37, .54)]; k.tube(P, lambda t: .060 - .010 * t, C, seg=10); k.ball(P[-1], (.055, .055, .055), '#FFF3DF', seg=10, ring=7); reg(k.done(auto=60)); limbs(n, C, ('#FFF3DF', '#F1DCC0'))
-k = Kit(n + '_head'); k.blob(H, C); face(k, H, '#FFF8EC', nose='#F08C99', blush='#FFA08C')
-for s in (-1, 1):
-    k.lathe([(.150, -.04), (.122, .085), (.060, .190), (.018, .232), (0, .236)], C, loc=(s * .240, .005, 1.00), rot=(0, s * 20, 0), seg=14, scale=(1, .55, 1)); k.lathe([(.098, -.02), (.074, .070), (.034, .138), (0, .162)], '#FFC3BE', loc=(s * .238, -.040, 1.02), rot=(-4, s * 20, 0), seg=12, scale=(1, .52, 1))
-for az in (-11, 0, 11): k.patch(H, az, 50 - abs(az) * .35, 2.6, 7.5, '#E39654', seg=12, off=.005)
-headdone(k)
-# 강아지
-C = ('#FFF7EC', '#EDDCC8'); D = ('#C9956B', '#A2704A'); n = 'dog'
-k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); belly(k, B, '#FFFFFF'); k.tube([(0, .20, .24), (0, .28, .29), (0, .33, .36), (0, .345, .44)], lambda t: .056 - .016 * t, D, seg=10); k.ball((0, .345, .445), (.040, .040, .040), D, seg=8, ring=6); reg(k.done(auto=60)); limbs(n, C, ('#FFF6E9', '#E2CDB4'))
-k = Kit(n + '_head'); k.blob(H, C); k.patch(H, 27, 6, 15, 17, D, roll=-12, seg=24, off=.004); face(k, H, '#FFFFFF')
-for s in (-1, 1): k.ball((s * .378, .005, .800), (.082, .108, .205), D, rot=(0, -s * 12, 0), seg=14, ring=10)
-headdone(k)
-# 여우
-C = ('#FFB27A', '#EC834C'); n = 'fox'
-k = Kit(n + '_body'); k.blob(B, C, seg=22, ring=14); belly(k, B, '#FFF7EC'); k.ball((0, .345, .30), (.125, .205, .140), C, rot=(38, 0, 0), seg=14, ring=9); k.ball((0, .470, .435), (.094, .118, .102), '#FFF7EC', rot=(38, 0, 0), seg=12, ring=8); reg(k.done(auto=60)); limbs(n, C, ('#7A5148', '#5C3B37'))
-k = Kit(n + '_head'); k.blob(H, C)
-for s in (-1, 1): k.patch(H, s * 36, -14, 21, 13.5, '#FFF8EE', roll=s * 16, seg=26, off=.0035)
-face(k, H, '#FFF9F0')
-for s in (-1, 1):
-    k.lathe([(.165, -.04), (.130, .105), (.062, .235), (.018, .288), (0, .294)], C, loc=(s * .232, .01, .985), rot=(0, s * 17, 0), seg=14, scale=(1, .55, 1)); k.lathe([(.102, -.02), (.078, .080), (.034, .170), (0, .205)], '#5C3B37', loc=(s * .230, -.044, 1.01), rot=(-4, s * 17, 0), seg=12, scale=(1, .50, 1))
-headdone(k)
-k = Kit('scarf'); k.tube([(math.cos(a) * .232, math.sin(a) * .208, .548 + .012 * math.sin(2 * a)) for a in [math.tau * i / 26 for i in range(27)]], .058, ('#FF9C8C', '#EE6F63'), seg=10, pid='scarf', cap=False)
-k.box((.115, -.240, .43), (.105, .05, .20), ('#FF9C8C', '#EE6F63'), bevel=.022, rot=(6, 12, 0), pid='scarf'); reg(k.done(auto=60))
 print('MODEL', round(time.time() - T0, 1), 's')
 
-# ── 그림을 보고 빚은 친구들 (friends.py): 가까이 보는 내 동물은 따로 파일 하나씩, 멀리 서 있는 이웃은 가벼운 한 덩어리로 ──
-FRIENDS = {}
-for a, made in friends.MADE.items():
-    FRIENDS[a] = made(); [reg(o) for o in FRIENDS[a].values()]
-print('FRIENDS', list(FRIENDS), round(time.time() - T0, 1), 's')
+# ── 친구들 (friends.py): 섬 파일에는 멀리 서 있는 이웃만 가벼운 한 덩어리로 넣는다. 가까이 보는 내 동물은 pet.py 가 한 마리에 파일 하나씩 굽는다 ──
+FAR = {a: made(.16, a + '_far', 16) for a, made in friends.MADE.items()}      # 이웃은 늘 위에서 내려다보이니 눈꼬리를 더 내려 둔다
+print('FAR', list(FAR), round(time.time() - T0, 1), 's')
 
 # ───────── 3. 꺼내기 · 섬 꾸미기 · 그늘 굽기 ─────────
 G = Glb(); export, stat = G.export, G.stat
@@ -448,18 +380,11 @@ print('HOME', round(time.time() - T0, 1), 's')
 
 for n in ('slab', 'plank', 'garland', 'pebble', 'gift_flower', 'gift_tea', 'gift_lamp', 'bridge_flower', 'bed_bloom'): export(n, Soup(n).add(MY[n]), ao=.25)
 export('bell', Soup('bell').add(MY['bell'], Matrix.Scale(.86, 4)), ao=.2); export('post', Soup('post').add(MY['post'], Matrix.Scale(.74, 4)), ao=.3)
-for a in ('rabbit', 'bear', 'lamb', 'cat', 'dog', 'fox'):
-    if a in FRIENDS:
-        far = friends.MADE[a](.16, a + '_far', 16); whole = Soup(a)      # 이웃은 늘 위에서 내려다보이니 눈꼬리를 더 내려 둔다
-        for p, o in far.items():
-            if p not in friends.EXTRA: whole.add(o, Matrix.Translation(o.location))
-        export(a, whole, ao=friends.AO, floor=-.004, clay=2); friends.export(FRIENDS[a], os.path.join(os.path.dirname(OUT), f'pet_{a}_raw.glb')); continue
-    # 몸·머리·팔·발을 제자리에 놓고 그늘을 함께 구운 뒤, 움직이는 조각은 따로 / 구경하는 동물은 한 덩어리로
+for a, parts in FAR.items():
     whole = Soup(a)
-    for p in ('body', 'head', 'armL', 'armR', 'footL', 'footR'): o = MY[f'{a}_{p}']; whole.add(o, Matrix.Translation(o.location))
-    export(a, whole, ao=.34, floor=-.004)
-    for p in ('body', 'head', 'armL', 'armR', 'footL', 'footR'): o = MY[f'{a}_{p}']; export(f'{a}_{p}', Soup(p).add(o), loc=o.location, ao=.30)
-export('scarf', Soup('scarf').add(MY['scarf']), ao=.12)
+    for p, o in parts.items():
+        if p not in friends.EXTRA: whole.add(o, Matrix.Translation(o.location))
+    export(a, whole, ao=friends.AO, floor=-.004, clay=2)
 G.save(OUT, 'Props: Tiny Treats by Isa Lousberg (CC0); rest: SBC')
 print('GLB', os.path.getsize(OUT), 'verts', sum(s[1] for s in stat), 'tris', sum(s[2] for s in stat), round(time.time() - T0, 1), 's')
 for s in stat: print('STAT', *s)

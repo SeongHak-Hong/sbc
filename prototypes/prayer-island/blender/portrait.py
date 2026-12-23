@@ -1,4 +1,4 @@
-# 동물 얼굴·선물 그림 (투명 배경). 화면의 3D 모델과 같은 것을 블렌더로 찍는다
+# 선물 그림 (투명 배경). 화면의 3D 모델과 같은 것을 블렌더로 찍는다. 동물 그림은 화면과 같은 빛으로 찍는다 (characters.js 의 snap)
 import bpy, sys, os, math
 from mathutils import Vector
 a = sys.argv[sys.argv.index('--') + 1:]; ROOT, OUT = a[0], a[1]
@@ -20,10 +20,5 @@ def shot(name, parts, look, scale, pos=(-.9, -4, 1.5), yaw=0):
     c = Vector(look); cam.location = c + Vector(pos); cam.rotation_euler = (c - cam.location).to_track_quat('-Z', 'Y').to_euler(); cam.data.ortho_scale = scale
     sc.render.filepath = os.path.join(OUT, f'pet_{name}.png'); bpy.ops.render.render(write_still=True)
     for o in on: o.hide_render = True
-PETS = [n for n in ('rabbit', 'bear', 'lamb', 'cat', 'dog', 'fox') if f'{n}_eyeL' not in objs]      # 그림을 보고 빚은 친구는 화면과 같은 빛으로 찍는다 (characters.js 의 snap)
-for n in PETS:
-    shot(n, [f'{n}_{p}' for p in ('body', 'head', 'armL', 'armR', 'footL', 'footR')] + ['scarf'], (0, 0, .74 if n == 'rabbit' else .60), 1.74 if n == 'rabbit' else 1.44, (-1.0, -4, .8))
 shot('gift-flower', ['gift_flower'], (0, 0, .19), .52, (-1, -4, 2.6)); shot('gift-tea', ['gift_tea'], (.02, 0, .10), .54, (-1, -4, 2.8)); shot('gift-lamp', ['gift_lamp'], (0, 0, .17), .46, (-1, -4, 1.7))
-for n in PETS:   # 위쪽 동그라미에 넣는 얼굴
-    shot(n + '-face', [f'{n}_head', f'{n}_body', f'{n}_armL', f'{n}_armR', 'scarf'], (0, 0, .92 if n == 'rabbit' else .78), 1.14 if n == 'rabbit' else 1.0, (-.6, -4, .55))
 print('SHOTS OK')

@@ -3,7 +3,7 @@
 // 스크롤은 가로채지 않아요. 페이지를 내린 만큼 카메라와 내 동물이 섬길을 따라 걸어요.
 import * as THREE from 'three';
 import { SKY, U, toy } from './toy.js';
-import { FRIENDS, PETS, loadFriend, loadModel, makePet, pose } from './pets.js';
+import { PETS, loadFriend, loadModel, makePet, pose } from './pets.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -274,18 +274,22 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   function addGift(i, kind) { const n = node[i]; const g = new THREE.Mesh(GEO[`gift_${kind}`], giftMat); g.castShadow = true; n.g.add(g); n.gifts.push(g); giftAt(n, g, n.gifts.length - 1); const s = { tea: .84, flower: .92, lamp: 1.05 }[kind]; tween(reduced ? .01 : .5, (t) => { const k = t < 1 ? 1 + Math.sin(t * Math.PI) * .28 * (1 - t) : 1; g.scale.setScalar(s * outCubic(t) * k); }); const w = g.getWorldPosition(new V3()); petals.burst(w, 6, .5, 1); }
 
   /* ── 동물 ── */
-  const petMat = toy({ scarf: '#F0867A', clay: true });
+  const petMat = toy({ clay: true });
   const PET = .56; const me = { name: pet, z: 1.25, v: 0, ph: 0, yaw: 0, pos: new V3(0, .05, 1.25), job: null, y: 0, sq: 1, look: 0, walk: 0, joy: 0 };
-  let my = null; const wear = (p) => { if (my) scene.remove(my.root); my = p; my.root.scale.setScalar(PET); scene.add(my.root); }; wear(makePet(pet, petMat, island, own));
-  /** 내 동물 바꾸기. 새 친구는 조각을 받는 동안 지금 동물이 그대로 서 있다가 폴짝 바뀌어요 */
-  async function setPet(name) { if (!PETS.includes(name)) return; me.name = name; setCrowd(state.crowd); const kit = await loadFriend(name, base); if (me.name !== name) return; wear(makePet(name, petMat, island, kit)); if (!reduced) hop(.34, .30); }
+  let my = null; const wear = (p) => { if (my) scene.remove(my.root); my = p; my.root.scale.setScalar(PET); scene.add(my.root); }; wear(makePet(pet, petMat, GEO[pet], own));
+  /** 내 동물 바꾸기. 누르면 바로 폴짝 바뀌어요. 조각을 받는 동안은 가벼운 모양이 먼저 서 있다가, 다 받으면 조용히 갈아 끼워요 */
+  async function setPet(name) {
+    if (!PETS.includes(name)) return; const greetHop = () => { if (!reduced) hop(.34, .30); }; if (my.name === name) { me.name = name; greetHop(); return; }
+    me.name = name; setCrowd(state.crowd); const early = setTimeout(() => { if (me.name === name) { wear(makePet(name, petMat, GEO[name])); greetHop(); } }, 140);
+    const kit = await loadFriend(name, base); clearTimeout(early); if (me.name !== name || (!kit && my.name === name)) return; const first = my.name !== name; wear(makePet(name, petMat, GEO[name], kit)); if (first) greetHop();
+  }
   function hop(h = .26, d = .34) { me.hop = { t: 0, h, d }; }
 
   // 오늘 다녀간 이웃: 마을 섬 광장 + 감사 편지가 온 섬의 잔치
   const crowd = []; const crowdMesh = {}; PETS.forEach((k) => { crowdMesh[k] = inst(GEO[k], 14, petMat); });
   const PLAZA = [[-1.44, 1.02, .70], [.70, .06, -.45], [2.02, .72, -.80], [-.68, .20, .45], [.74, 2.02, -.35], [-2.52, .66, .95], [-.64, 2.06, .30], [2.26, .62, -1.0]]; // 가로등(-.98·1.00)과 꽃담 뒤, 내 동물 이름표 뒤는 비워 둬요
   function setCrowd(n) {
-    crowd.length = 0; const kin = PETS.filter((k) => k !== me.name); for (let i = 0; i < Math.min(n, PLAZA.length); i++) { const [x, z, yaw] = PLAZA[i]; crowd.push({ k: kin[i % 5], x, y: .045, z, yaw, s: .50, ph: i * 1.7, home: true }); }
+    crowd.length = 0; const kin = PETS.filter((k) => k !== me.name); for (let i = 0; i < Math.min(n, PLAZA.length); i++) { const [x, z, yaw] = PLAZA[i]; crowd.push({ k: kin[[0, 1, 2, 3, 4, 2, 1, 0][i]], /* 여섯째부터는 같은 동물이 되니 멀리 떨어진 자리로 */ x, y: .045, z, yaw, s: .50, ph: i * 1.7, home: true }); }
     node.forEach((q) => { if (!q.p.thanks) return; [[-.62, .95, .5], [.60, .88, -.5], [-.95, .42, .9], [.98, .38, -.9]].forEach(([x, z, yaw], j) => { const v = new V3(x, .045, z).applyMatrix4(q.g.matrixWorld); crowd.push({ k: kin[(q.i + j * 2 + 1) % 5], x: v.x, y: .045, z: v.z, yaw: yaw + q.ry, s: .47, ph: j * 2.1 + q.i, joy: 1 }); }); });
   }
   let cheerT = 0; const Q = new THREE.Quaternion(); const E = new THREE.Euler(); const M4 = new THREE.Matrix4(); const S3 = new V3(); const P3 = new V3();
@@ -446,7 +450,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
 
   return {
     L, node, stat, me, U, project, hit, greet, renderer, scene, camera, resize, start, stop, setTime, setPet, setCrowd, setBed, bloomOne, atBed, openIsle, closeIsle, layOne, rejoice, ring, rise, fresh, addGift,
-    onFrame: (f) => after.add(f), get mode() { return mode; }, get petTop() { return my.top * PET + .15; }, warmPets() { FRIENDS.forEach((k) => loadFriend(k, base)); }, get time() { return state.time; }, get quality() { return quality; }, get flying() { return !!fly; },
+    onFrame: (f) => after.add(f), get mode() { return mode; }, get petTop() { return my.top * PET + .15; }, get time() { return state.time; }, get quality() { return quality; }, get flying() { return !!fly; },
     /** 종이가 가리는 높이(px)를 알려 줘요 */
     setFree(k, top, bot) { free[k] = { top, bot }; },
     /** 페이지를 내린 정도를 알려 줘요 (k: 첫 화면→섬길, z: 섬길에서의 자리) */

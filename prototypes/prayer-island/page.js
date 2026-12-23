@@ -113,7 +113,7 @@ async function next() {
 /* ── 내 동물 ── */
 $('petGrid').innerHTML = Object.entries(PET_NAMES).map(([k, v]) => `<button type="button" class="petBtn" data-pet="${k}"><img src="${petSrc(k)}" width="84" height="84" alt="" loading="lazy"><span>${v}</span></button>`).join('');
 const drawPets = () => document.querySelectorAll('.petBtn').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.pet === pet)));
-const openPets = () => { lastFocus = $('today'); drawPets(); show($('pets')); world?.warmPets(); }; // 고르는 동안 새 친구의 조각을 미리 받아 둬요
+const openPets = () => { lastFocus = $('today'); drawPets(); show($('pets')); };
 const choosePet = (k) => { pet = k; world?.setPet(k); drawPets(); drawToday(); play.step(); };
 
 /* ── 목록 ── */

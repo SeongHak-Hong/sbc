@@ -19,18 +19,18 @@ if (!LAMBERT.includes(FLAT)) console.warn('three.js 판이 바뀌어 찰흙 빛�
 const CLAY = LAMBERT.replace(FLAT, 'const vec3 wrap = vec3(.90, .72, .60); vec3 dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + wrap ) / ( 1. + wrap ) );');
 
 // 장난감 재질: 꼭짓점 색 + 땅 굽음 + 아래쪽은 구름에 잠김 + 지붕·문 색 바꾸기 + 창문 불. clay: 동물에 쓰는 찰흙 빛
-export function toy({ roof, door, scarf, lit = 0, clay = false } = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); if (clay) m.defines = { CLAY: 1 };
+export function toy({ roof, door, lit = 0, clay = false } = {}) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); if (clay) { m.defines = { CLAY: 1 }; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; }      // 안쪽 면까지 그려야 턱 밑처럼 스치듯 보이는 곳에 가는 틈이 비치지 않아요
   const own = {
-    uRoof: { value: new THREE.Color(roof || '#fff') }, uDoor: { value: new THREE.Color(door || '#fff') }, uScarf: { value: new THREE.Color(scarf || '#fff') },
-    uTint: { value: new THREE.Vector3(roof ? 1 : 0, door ? 1 : 0, scarf ? 1 : 0) }, uLit: { value: lit }, uRise: { value: 0 },
+    uRoof: { value: new THREE.Color(roof || '#fff') }, uDoor: { value: new THREE.Color(door || '#fff') },
+    uTint: { value: new THREE.Vector2(roof ? 1 : 0, door ? 1 : 0) }, uLit: { value: lit }, uRise: { value: 0 },
   };
   m.userData.u = own;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, U, own);
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
-        uniform float uTime, uCurve, uFocusZ, uSway, uRise; uniform vec3 uRoof, uDoor, uScarf, uTint;
+        uniform float uTime, uCurve, uFocusZ, uSway, uRise; uniform vec3 uRoof, uDoor; uniform vec2 uTint;
         varying vec3 vW; varying float vPid;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         vPid = floor(color.a * 255. + .5); vColor.a = 1.;
@@ -39,8 +39,7 @@ export function toy({ roof, door, scarf, lit = 0, clay = false } = {}) {
         #endif
         { float l = dot(vColor.rgb, vec3(.33, .5, .17));
           if (vPid == 1.) vColor.rgb = mix(vColor.rgb, uRoof * min(1.25, l / .36), uTint.x);
-          else if (vPid == 2.) vColor.rgb = mix(vColor.rgb, uDoor * min(1.2, l / .26), uTint.y);
-          else if (vPid == 8.) vColor.rgb = mix(vColor.rgb, uScarf * min(1.2, l / .40), uTint.z); }`)
+          else if (vPid == 2.) vColor.rgb = mix(vColor.rgb, uDoor * min(1.2, l / .26), uTint.y); }`)
       .replace('#include <project_vertex>', `
         vec4 wPos = vec4(transformed, 1.);
         #ifdef USE_INSTANCING

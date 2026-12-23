@@ -3,7 +3,7 @@ import bpy, bmesh, math, random
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise
 
-IDS = dict(none=0, roof=1, door=2, glass=3, lamp=4, water=5, heart=6, grass=7, scarf=8, bell=9, gold=10, leaf=11, bloom=12)
+IDS = dict(none=0, roof=1, door=2, glass=3, lamp=4, water=5, heart=6, grass=7, bell=9, gold=10, leaf=11, bloom=12)
 
 def hexc(h):
     h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) / 255 for i in (0, 2, 4))
@@ -41,11 +41,6 @@ class Surf:
     def normal(self, p):
         e = 1e-3; g = Vector([self.f(p + Vector(v)) - self.f(p - Vector(v)) for v in ((e, 0, 0), (0, e, 0), (0, 0, e))])
         return g.normalized()
-
-def direc(az, el):
-    """앞(-y)을 0도로 본 좌우 각(az, 오른쪽 +)과 위아래 각(el)"""
-    a, e = math.radians(az), math.radians(el)
-    return Vector((math.sin(a) * math.cos(e), -math.cos(a) * math.cos(e), math.sin(e)))
 
 class Kit:
     """도형 모음 하나 = 오브젝트 하나"""
@@ -97,31 +92,6 @@ class Kit:
             t.faces.new((top, rings[0][i], rings[0][j])); t.faces.new((rings[-1][j], rings[-1][i], bot))
             for a, b in zip(rings, rings[1:]): t.faces.new((a[i], b[i], b[j], a[j]))
         bmesh.ops.recalc_face_normals(t, faces=t.faces)
-        return self._add(t, Matrix.Identity(4), color, pid)
-
-    def patch(self, surf, az, el, w, h, color, roll=0, seg=22, off=.006, pid='none', shape=None):
-        """겉면에 얹는 둥근 무늬. w·h 는 반너비(각도). 가장자리는 겉면 속으로 살짝 들어가 매끈하다"""
-        t = bmesh.new(); d = direc(az, el); R = direc(az + 90, 0); U = R.cross(d) * -1
-        U = d.cross(R) if d.cross(R).z > 0 else -d.cross(R)
-        cr, sr = math.cos(math.radians(roll)), math.sin(math.radians(roll))
-        def P(q, a):
-            k = shape(a) if shape else 1.0
-            x, y = math.cos(a) * math.radians(w) * q * k, math.sin(a) * math.radians(h) * q * k
-            x, y = x * cr - y * sr, x * sr + y * cr
-            o = off if q < .9 else -.004
-            return surf.at(d + R * math.tan(x) + U * math.tan(y), o)
-        c = t.verts.new(P(0, 0)); prev = None
-        for q in (.34, .66, .88, 1.0):
-            ring = [t.verts.new(P(q, i / seg * math.tau)) for i in range(seg)]
-            for i in range(seg):
-                j = (i + 1) % seg
-                if prev is None: t.faces.new((c, ring[i], ring[j]))
-                else: t.faces.new((prev[i], ring[i], ring[j], prev[j]))
-            prev = ring
-        # 방향을 바깥으로
-        t.normal_update()
-        s = sum(f.normal.dot(f.calc_center_median() - surf.c) for f in t.faces)
-        if s < 0: bmesh.ops.reverse_faces(t, faces=t.faces)
         return self._add(t, Matrix.Identity(4), color, pid)
 
     def box(self, loc, size, color, bevel=0.04, seg=2, rot=(0, 0, 0), pid='none', taper=1.0):
