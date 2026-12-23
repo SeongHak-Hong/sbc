@@ -41,7 +41,7 @@ export function toy({ roof, door, lit = 0, clay = false } = {}) {
           if (vPid == 1.) vColor.rgb = mix(vColor.rgb, uRoof * min(1.25, l / .36), uTint.x);
           else if (vPid == 2.) vColor.rgb = mix(vColor.rgb, uDoor * min(1.2, l / .26), uTint.y); }`)
       .replace('#include <project_vertex>', `
-        vec4 wPos = vec4(transformed, 1.);
+        vec4 wPos = vec4(transformed, 1.); if (wPos.y < -1.) wPos.y = -1. + (wPos.y + 1.) * .4; // 섬 밑동 끝은 구름에 잠기게
         #ifdef USE_INSTANCING
           wPos = instanceMatrix * wPos;
         #endif

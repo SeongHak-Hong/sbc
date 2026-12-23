@@ -89,25 +89,33 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   }));
   sea.position.y = -2.35; sea.frustumCulled = false; sea.renderOrder = -5; scene.add(sea);
 
-  /* ── 구름 덩이: 화면을 보는 판에 부드러운 구름 그림. 가장자리가 스르르 풀려요 ── */
+  /* ── 구름 덩이: 화면을 보는 판에 부드러운 구름 그림. 가장자리도, 섬 바위에 닿는 자리도 스르르 풀려요 ── */
   function puffLayer(max) {
     const g = new THREE.InstancedBufferGeometry(); const q = new THREE.PlaneGeometry(1, 1); g.index = q.index; g.setAttribute('position', q.attributes.position); g.setAttribute('uv', q.attributes.uv);
     const at = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); const sz = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4);
-    g.setAttribute('aAt', at); g.setAttribute('aSz', sz); g.instanceCount = 0;
-    const u = { ...cloudU, uMap: { value: puffTex }, uCurve: U.uCurve, uFocusZ: U.uFocusZ, uEnd: seaU.uEnd };
+    const is = new THREE.InstancedBufferAttribute(new Float32Array(max * 4), 4); // 닿는 섬 [x, z, 반너비, 반깊이]. 없으면 0
+    g.setAttribute('aAt', at); g.setAttribute('aSz', sz); g.setAttribute('aIs', is); g.instanceCount = 0;
+    const u = { ...cloudU, uMap: { value: puffTex }, uCurve: U.uCurve, uFocusZ: U.uFocusZ, uEnd: seaU.uEnd, uLift: { value: new V3() } };
     const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
       uniforms: u, transparent: true, depthWrite: false,
-      vertexShader: `${curveGLSL} attribute vec4 aAt, aSz; uniform float uTime; varying vec2 vUv; varying float vA, vD, vH;
+      vertexShader: `${curveGLSL} attribute vec4 aAt, aSz, aIs; uniform float uTime; varying vec2 vUv; varying float vA, vD, vH, vF; varying vec4 vIs; varying vec3 vP;
         void main(){ vec3 c = aAt.xyz; float ph = aAt.w; c.x += sin(uTime * .05 + ph * 6.28) * .55; c.y += sin(uTime * .16 + ph * 9.) * .05; vD = uFocusZ - c.z; float upY = max(.55, viewMatrix[1][1]); float f = fract(ph * 7.31) > .5 ? -1. : 1.;
-          c.y += position.y * aSz.y / upY; vH = c.y; c.y -= bend(c.z); vec4 v = viewMatrix * vec4(c, 1.); v.x += position.x * aSz.x; gl_Position = projectionMatrix * v;
+          c.y += position.y * aSz.y / upY; vH = c.y;
+          vIs = aIs; vP = c + vec3(viewMatrix[0][0], 0., viewMatrix[2][0]) * position.x * aSz.x; vF = dot(vP.xz - aIs.xy, normalize(vec2(viewMatrix[0][2], viewMatrix[2][2]))); c.y -= bend(c.z); vec4 v = viewMatrix * vec4(c, 1.); v.x += position.x * aSz.x; gl_Position = projectionMatrix * v;
           float k = floor(fract(ph * 3.77) * 4.); vec2 cell = vec2(mod(k, 2.), floor(k / 2.)); vUv = (cell + vec2(f > 0. ? uv.x : 1. - uv.x, uv.y)) * .5; vA = aSz.z; }`,
-      fragmentShader: `${cloudGLSL} uniform sampler2D uMap; uniform float uEnd; varying vec2 vUv; varying float vA, vD, vH;
+      fragmentShader: `${cloudGLSL} uniform sampler2D uMap; uniform float uEnd; uniform vec3 uLift; varying vec2 vUv; varying float vA, vD, vH, vF; varying vec4 vIs; varying vec3 vP;
+        // 섬 바위(아래로 갈수록 좁아지는 그릇 꼴)에서 떨어진 만큼만 보여요. 판이 바위에 부딪혀 일자로 잘리지 않게. 떠오르는 섬(uLift: x, z, 높이)은 잔디에 닿는 자리도
+        float clear(){ if (vIs.z < .1) return 1.; float up = distance(vIs.xy, uLift.xy) < .5 ? uLift.z : 0.; float y = vP.y - up; float t = clamp((-y / (vIs.z > 3. ? 1.44 : 1.) - .5) / 1.9, 0., 1.);
+          vec2 o = abs(vP.xz - vIs.xy) / (vIs.zw * (1. - .85 * pow(t, 1.7))); float q = max(0., pow(pow(o.x, 2.4) + pow(o.y, 2.4), .4167) - 1.); if (y > 0.) q = length(vec2(q, y / .6));
+          return mix(1., smoothstep(.02, .30, q), up < -.02 ? 1. : smoothstep(-.15, .20, vF / vIs.z)); }
         void main(){ vec4 t = texture2D(uMap, vUv); float d = vD / uEnd; vec3 c = mix(cloud(t.rg), uHaze, smoothstep(.35, .95, d) * .85);
-          float a = t.a * vA * smoothstep(-2.3, -1.7, vH) * (1. - smoothstep(.72, 1., d)); if (a < .004) discard; gl_FragColor = vec4(c, a);\n #include <colorspace_fragment>
+          float a = t.a * vA * smoothstep(-2.3, -1.7, vH) * (1. - smoothstep(.72, 1., d)) * clear(); if (a < .004) discard; gl_FragColor = vec4(c, a);\n #include <colorspace_fragment>
         }`,
     }));
     m.frustumCulled = false; 
-    m.setAll = (list) => { list.sort((a, b) => a[2] - b[2]); const n = Math.min(max, list.length); for (let i = 0; i < n; i++) { const [x, y, z, w, h, a, ph] = list[i]; at.setXYZW(i, x, y, z, ph); sz.setXYZW(i, w, h, a, 0); } g.instanceCount = n; at.needsUpdate = sz.needsUpdate = true; };
+    m.lift = u.uLift.value;
+    m.setAll = (list, isles) => { list.sort((a, b) => a[2] - b[2]); const n = Math.min(max, list.length); for (let i = 0; i < n; i++) { const [x, y, z, w, h, a, ph] = list[i]; at.setXYZW(i, x, y, z, ph); sz.setXYZW(i, w, h, a, 0);
+      let best = null; let bd = 1.35; isles.forEach((s) => { const d = Math.hypot(Math.max(0, Math.abs(x - s[0]) - w / 2) / s[2], Math.max(0, Math.abs(z - s[1]) - w * .2) / s[3]); if (d < bd) { bd = d; best = s; } }); is.setXYZW(i, ...(best || [0, 0, 0, 0])); } g.instanceCount = n; at.needsUpdate = sz.needsUpdate = is.needsUpdate = true; };
     return m;
   }
   const puffs = puffLayer(620); puffs.renderOrder = 6; scene.add(puffs);
@@ -248,7 +256,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
     for (let j = 0; j < 22; j++) { const a = -.5 + (j / 21) * (Math.PI + 1.0); const f = .96 + rnd() * .28; cl.push([Math.cos(a) * HOME.r[0] * f, -1.50 - rnd() * .34, Math.sin(a) * HOME.r[1] * f + .35, 3.0 + rnd() * 1.4, 1.5 + rnd() * .5, .95, rnd()]); }
     const f1 = HOME.fall[1]; for (let j = 0; j < 4; j++) cl.push([f1[0] - .35 + rnd() * .5, -1.86 + rnd() * .12, f1[2] + .6 + rnd() * .3, 1.7 + rnd() * .7, 1.1 + rnd() * .3, .9, rnd()]);
     const span = (L.wide ? 13 : 6.5); const lane = L.wide ? 5 : 3; let ln = 0; for (let zz = -15; zz < last + 9; zz += L.wide ? .34 : .55) { ln = (ln + 2) % lane; const w = 3.0 + rnd() * 2.6; cl.push([((ln + rnd()) / lane * 2 - 1) * span, -1.95 + rnd() * .20, zz, w, w * (.44 + rnd() * .10), .62 + rnd() * .30, rnd()]); }
-    puffs.setAll(cl); glows.setAll(glow);
+    puffs.setAll(cl, [[0, 0, ...HOME.r], ...node.map((n) => [n.pos.x, n.pos.z, ...n.info.r])]); glows.setAll(glow);
     horizon.setAll(L.wide ? FAR.wide : FAR.tall, L.wide ? size.h : size.w);
     node.forEach(layPlanks); syncGifts();
   }
@@ -426,7 +434,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   /** 막 부탁한 섬처럼 첫 칸만 남겨요 */
   function fresh(i) { const n = node[i]; n.laid = 1; n.extra = 0; n.gifts.splice(0).forEach((g) => n.g.remove(g)); n.lit.value = 0; layPlanks(n); }
   /** 새 섬이 구름 속에서 떠오르는 장면 */
-  async function rise(i) { const n = node[i]; mode = 'rise'; const y0 = -4.4; n.g.position.y = y0; const keep = n.laid; n.laid = 0; layPlanks(n); goCam(() => focusCam(i, 'bridge', tmpCam), .9); await tween(reduced ? .05 : 1.0, () => {}); await tween(reduced ? .01 : 1.9, (t) => { const q = 1 - (1 - t) ** 3; n.g.position.y = lerp(y0, 0, q) + Math.sin(t * Math.PI) * .10; }); n.g.position.y = 0; petals.burst(n.top.clone().add(P3.set(0, -.8, .8)), 20, 1.6, 1.3); await tween(.35, () => {}); for (let k = 0; k < keep; k++) { const j = n.laid; await tween(reduced ? .01 : .34, (t) => { setPlank(n, j, 1.4 * (1 - t * t), .4 * (1 - t * t)); planks.instanceMatrix.needsUpdate = true; }); n.laid += 1; } layPlanks(n); }
+  async function rise(i) { const n = node[i]; mode = 'rise'; const y0 = -4.4; const lift = (y) => { n.g.position.y = y; puffs.lift.set(n.pos.x, n.pos.z, y); }; lift(y0); const keep = n.laid; n.laid = 0; layPlanks(n); goCam(() => focusCam(i, 'bridge', tmpCam), .9); await tween(reduced ? .05 : 1.0, () => {}); await tween(reduced ? .01 : 1.9, (t) => { const q = 1 - (1 - t) ** 3; lift(lerp(y0, 0, q) + Math.sin(t * Math.PI) * .10); }); lift(0); petals.burst(n.top.clone().add(P3.set(0, -.8, .8)), 20, 1.6, 1.3); await tween(.35, () => {}); for (let k = 0; k < keep; k++) { const j = n.laid; await tween(reduced ? .01 : .34, (t) => { setPlank(n, j, 1.4 * (1 - t * t), .4 * (1 - t * t)); planks.instanceMatrix.needsUpdate = true; }); n.laid += 1; } layPlanks(n); }
 
   /* ── 매 프레임 ── */
   let last = 0; let raf = 0; let running = false; let acc = 0; let nf = 0; let slow = 0; const stat = { fps: 0, ms: 0, calls: 0, tris: 0 }; const after = new Set();
