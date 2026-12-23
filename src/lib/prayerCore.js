@@ -38,8 +38,8 @@ import { CHEERS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../content/pray
 import { mergeFlags, wordFlags } from './prayerCheck.js';
 
 export const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
-export const ANSWERED_DAYS = 30; // 응답의 꽃은 응답 뒤 30일까지 정원에 둔다
-export const KEEP_DAYS = 60; // 기도가 끝나고(기간이 지나거나 응답·마무리) 60일이 지나면 지운다
+export const ANSWERED_DAYS = 30; // 감사의 꽃은 감사 편지가 온 뒤 30일까지 정원에 둔다
+export const KEEP_DAYS = 60; // 기도가 끝나고(기간이 지나거나 감사 편지·마무리) 60일이 지나면 지운다
 // 열쇠 기록은 열쇠마다 한 달에 한 번, 그 열쇠로 부탁한 기도가 남아 있는지 본다. 하나도 없으면 지운다 (sweepKeys)
 export const KEY_CHECK_DAYS = 30;
 const TITLE_MAX = 30;
@@ -150,7 +150,7 @@ const teamView = (p) => {
     };
 };
 
-// 정원에 보이는 것: 공개 · 팀 확인 끝 · 기간 안 (응답된 기도는 응답 뒤 30일까지)
+// 정원에 보이는 것: 공개 · 팀 확인 끝 · 기간 안 (감사 편지가 온 기도는 온 뒤 30일까지)
 const shownPublic = (p, today) => {
     if (p.vis !== 'public') return null;
     if (p.status === 'open' && p.until >= today) return publicView(p);
@@ -312,7 +312,7 @@ const PUBLIC = {
     async joy(store, { id }) {
         const p = await found(store, id);
         if (p.status !== 'answered' || !shownPublic(p, store.today())) {
-            fail('not_answered', '아직 응답을 나누지 않은 기도예요.', 409);
+            fail('not_answered', '아직 감사 편지가 오지 않은 기도예요.', 409);
         }
         return { joy: await store.bump(p.id, 'joy') };
     },
@@ -355,7 +355,7 @@ const PUBLIC = {
 
     async answer(store, { key, id, note }, ctx) {
         const p = await owned(store, key, id);
-        if (p.status !== 'open') fail('not_open', '지금은 응답을 알릴 수 없는 기도예요.', 409);
+        if (p.status !== 'open') fail('not_open', '지금은 감사 편지를 보낼 수 없는 기도예요.', 409);
         const text = cleanNote(note);
         const today = store.today();
         const fields = { status: 'answered', answeredAt: today };
@@ -522,11 +522,11 @@ const TEAM = {
         }));
     },
 
-    // 응답받았다고 알려 오시면 대신 남긴다 (열쇠가 없는 현장 기도 · 열쇠를 잊은 분).
+    // 부탁하신 분이 감사 소식을 알려 오시면 대신 남긴다 (열쇠가 없는 현장 기도 · 열쇠를 잊은 분).
     // 팀이 적은 감사 한 줄이라 다시 확인하지 않고 바로 보인다
     async answer(store, { id, note }) {
         const p = await found(store, id);
-        if (p.status !== 'open') fail('not_open', '지금은 응답을 남길 수 없는 기도예요.', 409);
+        if (p.status !== 'open') fail('not_open', '지금은 감사 편지를 남길 수 없는 기도예요.', 409);
         const text = cleanNote(note);
         return teamResult(await save(store, p, {
             status: 'answered',

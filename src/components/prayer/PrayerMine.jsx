@@ -5,7 +5,7 @@ import { formatDay, formatKey, isExpired, keyDigits, keyLink, KEY_LENGTH } from 
 import ui from './PrayerUI.module.css';
 
 // 내 기도 · 다른 기기로 보내기 · 내 기도 불러오기 (시트 안).
-// 내 기도 열쇠(숫자 8자리) 하나로 PC·휴대폰 어디서든 고치고, 지우고, 응답을 알린다. 로그인·연락처 없음.
+// 내 기도 열쇠(숫자 8자리) 하나로 PC·휴대폰 어디서든 고치고, 지우고, 감사 편지를 보낸다. 로그인·연락처 없음.
 
 // held: 공개로 부탁했지만 지금은 중보기도팀만 보는 기도 (정원에 올릴지는 팀이 정한다)
 const statusText = (p) => {
@@ -14,7 +14,7 @@ const statusText = (p) => {
         if (held) return '중보기도팀이 먼저 읽고 있어요';
         return p.vis === 'team' ? '중보기도팀에게 전했어요 · 홈페이지에는 올리지 않아요' : '중보기도팀이 읽어 보고 있어요';
     }
-    if (p.status === 'answered') return '응답을 나눴어요';
+    if (p.status === 'answered') return '감사 편지를 보냈어요';
     if (isExpired(p)) return '기도 기간이 끝났어요';
     const until = `${formatDay(p.until)}까지`;
     if (p.vis === 'team') return `중보기도팀만 기도해요 · ${until}`;
@@ -84,7 +84,7 @@ export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], o
             {keyValue && (
                 <section className={ui.keyBox} aria-labelledby={keyTitleId}>
                     <h3 id={keyTitleId} className={ui.keyTitle}>PC·휴대폰 다른 기기에서도</h3>
-                    <p className={ui.keyLead}>같은 열쇠를 넣은 기기에서는 어디서든 고치고, 지우고, 응답을 알릴 수 있어요.</p>
+                    <p className={ui.keyLead}>같은 열쇠를 넣은 기기에서는 어디서든 고치고, 지우고, 감사 편지를 보낼 수 있어요.</p>
                     <p className={ui.keyLabel}>내 기도 열쇠</p>
                     <p className={ui.keyNum}>{formatKey(keyValue)}</p>
                     <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={onKeySend}>다른 기기로 보내기</button>

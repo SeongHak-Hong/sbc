@@ -103,7 +103,7 @@ export const meetingLists = (prayers, today, fresh) => {
     return {
         fresh: open.filter((p) => fresh.has(p.id)),
         keep: open.filter((p) => !fresh.has(p.id)),
-        // 응답을 알려 온 뒤 아직 함께 감사 기도를 드리지 않은 기도
+        // 감사 편지가 온 뒤 아직 함께 감사 기도를 드리지 않은 기도
         thanks: prayers.filter((p) => p.status === 'answered' && p.answeredAt >= since
             && (!p.teamPrayedAt || p.teamPrayedAt <= p.answeredAt || p.teamPrayedAt === record)),
     };
@@ -113,7 +113,7 @@ export const canMark = (p, record) => p.teamPrayedAt !== record
     && (p.status === 'answered' ? p.answeredAt : p.createdAt) <= record;
 
 // 현장에서 받은 기도는 기간이 끝나도 부탁하신 분께 알림이 가지 않는다. 끝나기 전 마지막 기도회의 순서지에 알려,
-// 팀이 여쭤보고 응답을 남기거나 2주 늘릴 수 있게 한다
+// 팀이 여쭤보고 감사 편지를 남기거나 2주 늘릴 수 있게 한다
 export const endsSoon = (p, meeting) => p.by === 'team' && p.status === 'open' && p.until < addDays(meeting, 7);
 
 export const prayedLine = (iso, today) => (iso === today ? '오늘 함께 기도했어요' : `${formatDay(iso)}에 함께 기도했어요`);
@@ -127,7 +127,7 @@ export const metaOf = (p, today) => {
     if (p.pendingNote) return '감사 한 줄을 확인해 주세요';
     // 현장에서 받은 기도는 부탁하신 분이 연락 주셨을 때 이름으로 찾으니, 끝난 기도에도 이름을 보인다
     const asker = p.asker ? `${p.asker} · ` : '';
-    if (p.status === 'answered') return `${asker}응답됐어요 · ${formatDay(p.answeredAt)}`;
+    if (p.status === 'answered') return `${asker}감사 편지가 왔어요 · ${formatDay(p.answeredAt)}`;
     if (p.status === 'closed') return `${asker}마무리했어요 · ${formatDay(p.closedAt)}`;
     if (!isLive(p, today)) return `${asker}기간이 끝났어요 · ${formatDay(p.until)}까지`;
     const tail = p.teamPrayedAt === recordMeeting(today) ? prayedLine(p.teamPrayedAt, today) : `${formatDay(p.until)}까지`;

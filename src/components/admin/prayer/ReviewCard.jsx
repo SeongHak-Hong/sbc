@@ -185,7 +185,7 @@ const ReviewCard = ({ prayer: p, today, more = false, showTitle = false, busy = 
     const kindLine = {
         new: <><Icon name="potted_plant" />{`새로 온 기도 · ${whenDay(p.createdAt, today)} ${clockOf(p.createdMs)}`.trim()}</>,
         edit: <><Icon name="edit_note" />고친 글 · {p.vis === 'team' ? '중보기도팀만 기도하는 기도' : '정원에 있는 기도'}</>,
-        note: <><Icon name="local_florist" />감사 한 줄 · 응답을 알려 왔어요</>,
+        note: <><Icon name="local_florist" />감사 편지가 왔어요</>,
     }[kind];
 
     return (

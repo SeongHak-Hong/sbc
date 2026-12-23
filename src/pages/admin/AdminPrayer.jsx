@@ -21,7 +21,7 @@ import s from '../../components/admin/prayer/PrayerTeam.module.css';
 // 첫 화면은 화요 중보기도회 순서지(함께 기도할 기도 제목 + '기도했어요'). 새로 온 기도 · 고친 글 · 감사 한 줄은
 // 위 알림의 '확인하기'로 한 장씩 본다. '모든 기도'에서는 열쇠를 잃어버린 분을 대신 도와 드린다.
 // 종이 · 전화 · 말로 받은 기도는 '기도 제목 추가하기'로 적는다 (AddCard). 확인 단계 없이 바로 순서지에 들어가고,
-// 응답과 기간은 '모든 기도'에서 팀이 맡는다 (부탁하신 분께 열쇠가 없어서).
+// 감사 편지와 기간은 '모든 기도'에서 팀이 맡는다 (부탁하신 분께 열쇠가 없어서).
 // 서버 규칙은 src/lib/prayerCore.js, 서버에 묻는 길은 src/lib/prayerTeam.js.
 const EASE = [0.16, 1, 0.3, 1];
 
@@ -59,8 +59,8 @@ const DONE = {
         return p.vis === 'team' ? done : `${done} 정원에도 바로 바뀌어요.`;
     },
     answer: (p, next) => {
-        if (leftGarden(p, next)) return '응답을 남겼어요. 정원에서 내려가 중보기도팀만 봐요.';
-        return `응답을 남겼어요. 순서지의 ‘감사해요’로 옮겼어요.${next?.vis === 'public' ? ' 정원에도 보여요.' : ''}`;
+        if (leftGarden(p, next)) return '감사 편지를 남겼어요. 정원에서 내려가 중보기도팀만 봐요.';
+        return `감사 편지를 남겼어요. 순서지의 ‘감사해요’로 옮겼어요.${next?.vis === 'public' ? ' 정원에도 보여요.' : ''}`;
     },
     extend: (p, next) => `2주 늘렸어요. ${formatDay(next.until)}까지 함께 기도해요.`,
 };
@@ -429,7 +429,7 @@ const AdminPrayer = () => {
             </div>
             {section('처음 기도해요', '아직 중보기도회에서 함께 기도하지 않은 기도예요.', lists.fresh)}
             {section('계속 기도해요', '', lists.keep)}
-            {section('감사해요', '응답을 알려 온 기도예요. 함께 감사 기도를 드려요.', lists.thanks)}
+            {section('감사해요', '감사 편지가 온 기도예요. 함께 감사 기도를 드려요.', lists.thanks)}
             {!all.length && <p className={s.empty}>아직 함께 기도할 기도 제목이 없어요.</p>}
             {all.length > 0 && !markable.length && savedCount > 0 && (
                 <p className={s.allDone}>
@@ -446,7 +446,7 @@ const AdminPrayer = () => {
         const groups = [
             ['확인할 기도', queue],
             ['기도 중', prayers.filter((p) => isLive(p, today) && !needsReview(p))],
-            ['응답 · 마무리', prayers.filter((p) => p.status !== 'pending' && !isLive(p, today) && !needsReview(p))],
+            ['감사 편지 · 마무리', prayers.filter((p) => p.status !== 'pending' && !isLive(p, today) && !needsReview(p))],
         ].map(([title, items]) => [title, items.filter(match)]);
         const found = groups.some(([, items]) => items.length);
         return (
@@ -500,7 +500,7 @@ const AdminPrayer = () => {
                     </React.Fragment>
                 ))}
                 {!found && <p className={s.empty}>{q ? '찾는 기도가 없어요.' : '아직 받은 기도가 없어요.'}</p>}
-                <p className={s.hint}>기도를 누르면 응답 남기기 · 2주 더 기도하기 · 대신 고치기 · 새 열쇠 드리기를 할 수 있어요.</p>
+                <p className={s.hint}>기도를 누르면 감사 편지 남기기 · 2주 더 기도하기 · 대신 고치기 · 새 열쇠 드리기를 할 수 있어요.</p>
             </>
         );
     };

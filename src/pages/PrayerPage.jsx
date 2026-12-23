@@ -17,7 +17,7 @@ import styles from './PrayerPage.module.css';
 
 // 중보기도 '기도 정원' (/prayer) — 시안 prototypes/prayer-options A안 (2026-12-10 결정).
 // 기도 제목 하나가 화분 하나. 누르면 시트가 열리고 '물 주며 기도했어요'로 함께 기도한다.
-// 부탁한 분은 '내 기도 열쇠'(숫자 8자리)로 PC·휴대폰 어디서든 고치고, 지우고, 응답을 알린다 (로그인·연락처 없음).
+// 부탁한 분은 '내 기도 열쇠'(숫자 8자리)로 PC·휴대폰 어디서든 고치고, 지우고, 감사 편지를 보낸다 (로그인·연락처 없음).
 // 열쇠를 다른 기기로 보내는 링크는 주소의 # 뒤에 열쇠를 둔다(/prayer#k=12345678). 읽은 뒤 주소에서 바로 지운다.
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const NO_KEY_TEXT = '맞는 열쇠가 없어요. 숫자를 다시 확인해 주세요. 부탁한 기도가 모두 지워지면 열쇠도 한 달 안에 없어져요.';
@@ -38,7 +38,7 @@ const chunk = (list, size) => list.reduce((rows, item, i) => {
     return rows;
 }, []);
 
-// 처음 불러올 때 한 번만 줄을 세운다: 물을 적게 받은 화분부터, 응답의 꽃은 최근 것부터.
+// 처음 불러올 때 한 번만 줄을 세운다: 물을 적게 받은 화분부터, 감사의 꽃은 최근 것부터.
 // 물을 줄 때마다 자리가 바뀌면 누르려던 화분이 도망가서, 다시 들어오기 전까지 이 순서를 지킨다
 const orderOf = (prayers) => [
     ...prayers.filter((p) => p.status === 'open').sort((a, b) => (a.count || 0) - (b.count || 0)),
@@ -47,7 +47,7 @@ const orderOf = (prayers) => [
 
 const plantMeta = (p) => {
     if (p.status === 'pending') return '내 기도 · 확인 중';
-    if (p.status === 'answered') return '응답됐어요 · 함께 기뻐해요';
+    if (p.status === 'answered') return '감사 편지가 왔어요';
     return `${p.mine ? '내 기도' : p.name || '익명'} · 물 ${p.count || 0}번`;
 };
 

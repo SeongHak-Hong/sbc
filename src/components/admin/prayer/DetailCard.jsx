@@ -8,7 +8,7 @@ import s from './PrayerTeam.module.css';
 
 // '모든 기도'에서 누른 기도 하나 자세히 (확인할 것이 없는 기도).
 // 열쇠를 잃어버린 분이 전화로 부탁하면: 대신 고치기 · 새 열쇠 드리기. 그 밖에 마무리하기 · 지우기.
-// 현장에서 받아 팀이 적은 기도(by 'team')는 열쇠가 없어 응답과 기간도 팀이 맡는다: 응답 남기기 · 2주 더 기도하기.
+// 현장에서 받아 팀이 적은 기도(by 'team')는 열쇠가 없어 감사 편지와 기간도 팀이 맡는다: 감사 편지 남기기 · 2주 더 기도하기.
 // (홈페이지로 부탁하신 분이 전화로 부탁할 때도 쓴다)
 // 정원에 올리기 · 내리기: 부탁하신 분이 홈페이지 공개에 동의한 기도만 올릴 수 있다 (서로 되돌리는 단추).
 // onAct(동작, 기도, 더 보낼 것) 은 서버 결과를 돌려준다 (실패하면 null).
@@ -83,7 +83,7 @@ export const EditForm = ({ prayer: p, busy, onSave, onCancel, note = editNote(p)
     );
 };
 
-// 응답 남기기: 응답받았다고 알려 오셨을 때 팀이 대신 남긴다. 팀이 적은 감사 한 줄이라 확인 단계 없이 바로 보인다
+// 감사 편지 남기기: 부탁하신 분이 감사 소식을 알려 오셨을 때 팀이 대신 남긴다. 팀이 적은 감사 한 줄이라 확인 단계 없이 바로 보인다
 const AnswerForm = ({ prayer: p, busy, onSave, onCancel }) => {
     const [note, setNote] = useState('');
     const noteId = useId();
@@ -92,8 +92,8 @@ const AnswerForm = ({ prayer: p, busy, onSave, onCancel }) => {
     return (
         <form className={s.panelBox} onSubmit={(e) => { e.preventDefault(); onSave(note.trim()); }}>
             <p className={s.panelText}>
-                응답받았다고 알려 오셨을 때 남겨요. 순서지의 ‘감사해요’로 옮겨 함께 감사 기도를 드려요.
-                {garden && ' 정원에도 응답의 꽃으로 보여요.'}
+                부탁하신 분이 감사 소식을 알려 오셨을 때 남겨요. 순서지의 ‘감사해요’로 옮겨 함께 감사 기도를 드려요.
+                {garden && ' 정원에도 감사의 꽃으로 보여요.'}
             </p>
             <div className={s.field}>
                 <label className={s.label} htmlFor={noteId}>감사 한 줄 (비워 두어도 돼요)</label>
@@ -112,7 +112,7 @@ const AnswerForm = ({ prayer: p, busy, onSave, onCancel }) => {
                 </p>
             </div>
             <div className={s.actions}>
-                <button type="submit" className={`${s.btn} ${s.primary}`} disabled={busy}><Icon name="local_florist" />응답 남기기</button>
+                <button type="submit" className={`${s.btn} ${s.primary}`} disabled={busy}><Icon name="local_florist" />감사 편지 남기기</button>
                 <button type="button" className={`${s.btn} ${s.ghost}`} disabled={busy} onClick={onCancel}>그만두기</button>
             </div>
         </form>
@@ -141,7 +141,7 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
     ].filter(Boolean);
 
     let kindLine;
-    if (p.status === 'answered') kindLine = <><Icon name="local_florist" />응답됐어요 · {formatDay(p.answeredAt)}</>;
+    if (p.status === 'answered') kindLine = <><Icon name="local_florist" />감사 편지가 왔어요 · {formatDay(p.answeredAt)}</>;
     else if (p.status === 'closed') kindLine = <><Icon name="inventory_2" />마무리했어요 · {formatDay(p.closedAt)}</>;
     else if (p.vis === 'team') kindLine = <><Icon name="potted_plant" />중보기도팀만 기도하는 기도</>;
     else kindLine = <><Icon name="potted_plant" />{live ? '정원에서 기도 중' : '기간이 끝난 기도'}</>;
@@ -171,7 +171,7 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
             <div className={s.panelBox}>
                 <p className={s.panelText}>
                     {noKey
-                        ? '직접 보고 싶어 하시면 열쇠를 만들어 드려요. 홈페이지 중보기도의 ‘내 기도’에서 이 기도를 직접 고치거나 응답을 알리실 수 있어요.'
+                        ? '직접 보고 싶어 하시면 열쇠를 만들어 드려요. 홈페이지 중보기도의 ‘내 기도’에서 이 기도를 직접 고치거나 감사 편지를 보내실 수 있어요.'
                         : '열쇠를 잃어버리신 분께 새 열쇠를 드려요. 이분이 예전 열쇠로 부탁한 기도가 모두 새 열쇠로 옮겨 가고, 예전 열쇠는 더는 쓸 수 없어요.'}
                 </p>
                 <div className={s.actions}>
@@ -228,7 +228,7 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
                         {p.status === 'open' && (
                             <>
                                 <button type="button" className={s.btn} disabled={busy} onClick={() => setMode('answer')}>
-                                    <Icon name="local_florist" />응답 남기기
+                                    <Icon name="local_florist" />감사 편지 남기기
                                 </button>
                                 <button type="button" className={s.btn} disabled={busy} onClick={() => onAct('extend', p)}>
                                     <Icon name="more_time" />2주 더 기도하기

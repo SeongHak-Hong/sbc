@@ -9,7 +9,7 @@ import ui from './PrayerUI.module.css';
 // 기도 한 개 보기 (시트 안). 시안 A안의 '물 주며 기도했어요':
 // 물뿌리개가 기울고 → 물방울 셋 → 흙이 젖고 → 한 단계 자란다. 1초 안에 끝나고, 가만히 있을 때 흔들리는 연출은 없다.
 // 움직임 줄이기: 크기·위치 변화 없이 자란 모습이 옅게 나타나기만 한다.
-// 부탁한 분(내 기도 열쇠가 있는 기기)에게는 기도 버튼 대신 응답 알리기 · 고치기 · 기간 늘리기 · 마무리하기 · 지우기가 보인다.
+// 부탁한 분(내 기도 열쇠가 있는 기기)에게는 기도 버튼 대신 감사 편지 보내기 · 고치기 · 기간 늘리기 · 마무리하기 · 지우기가 보인다.
 const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 const TILT = [
     { opacity: 0, transform: 'translate(18px, -10px) rotate(0deg)' },
@@ -163,16 +163,16 @@ const OwnerActions = ({ item, busy, fromMine, onEdit, onAnswer, onExtend, onClos
                         disabled={busy === 'answer'}
                         onClick={() => onAnswer(item.id, note.trim())}
                     >
-                        {busy === 'answer' ? '알리는 중…' : '응답 알리기'}
+                        {busy === 'answer' ? '보내는 중…' : '감사 편지 보내기'}
                     </button>
-                    <button type="button" className={ui.btnText} onClick={() => setMode(null)}>알리지 않고 돌아가기</button>
+                    <button type="button" className={ui.btnText} onClick={() => setMode(null)}>보내지 않고 돌아가기</button>
                 </motion.div>
             )}
             {mode === 'delete' && confirm}
             {!mode && (
                 <>
                     <button ref={answerRef} type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={() => setMode('answer')}>
-                        기도가 응답됐어요
+                        감사 편지 보내기
                     </button>
                     <div className={ui.pair}>
                         <button type="button" className={`${ui.btn} ${ui.btnSecondary}`} onClick={() => onEdit(item.id)}>고치기</button>
@@ -228,7 +228,7 @@ const PrayerDetail = ({
 
     useEffect(() => () => clearTimeout(timerRef.current), []);
 
-    // 보이는 단계가 바뀌면 한 번 '톡' 자란다 (응답되면 꽃이 피고 그림이 보이게 올린다)
+    // 보이는 단계가 바뀌면 한 번 '톡' 자란다 (감사 편지를 보내면 꽃이 피고 그림이 보이게 올린다)
     useLayoutEffect(() => {
         const before = shownRef.current;
         shownRef.current = shown;
@@ -296,7 +296,7 @@ const PrayerDetail = ({
     let actions;
     if (answered) {
         actions = owner ? (
-            <p className={ui.ownerDone}>응답을 알렸어요. {team ? '중보기도팀이' : '교회 식구들과'} 함께 기뻐할게요.</p>
+            <p className={ui.ownerDone}>감사 편지를 보냈어요. {team ? '중보기도팀이' : '교회 식구들과'} 함께 기뻐할게요.</p>
         ) : (
             <>
                 <p className={ui.joyCount}>{item.joy || 0}명이 함께 기뻐했어요</p>
@@ -380,7 +380,7 @@ const PrayerDetail = ({
 
                 {answered && item.answerNote && (
                     <div className={ui.answerNote}>
-                        <b>{formatDay(item.answeredAt)} · 응답을 나눴어요</b>
+                        <b>{formatDay(item.answeredAt)} · 감사 편지</b>
                         {item.answerNote}
                         {owner && item.notePending && (
                             <span className={ui.noteWait}>중보기도팀이 읽은 뒤 교회 식구들에게 함께 보여요.</span>

@@ -105,7 +105,7 @@ export const isExpired = (prayer) => Boolean(prayer.until) && prayer.until < day
 /* ── 화분 ── */
 // 화분 색 세 가지: 기도마다 늘 같은 색이 나오게 id로 정한다
 export const toneOf = (id) => [...String(id)].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3;
-// 0 씨앗 · 1 새싹(물 1~2번) · 2 잎(3~5) · 3 무성(6~11) · 4 꽃봉오리(12~) · 5 꽃(부탁한 분이 '응답됐어요'를 눌렀을 때만)
+// 0 씨앗 · 1 새싹(물 1~2번) · 2 잎(3~5) · 3 무성(6~11) · 4 꽃봉오리(12~) · 5 꽃(부탁한 분이 '감사 편지'를 보냈을 때만)
 export const stageOf = (prayer) => {
     if (prayer.status === 'answered') return 5;
     if (prayer.status === 'pending') return 0;

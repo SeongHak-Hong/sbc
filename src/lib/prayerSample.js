@@ -57,7 +57,7 @@ const seed = () => {
             prayer('p8', { title: '항암 치료를 잘 견디도록', text: '친구가 항암 치료를 시작했어요. 몸이 잘 견디고 마음도 지치지 않도록 함께 기도해 주세요.', count: 11, cheers: [3, 2, 3], createdAt: before(6), until: day(80) }),
             prayer('p9', { title: '오래 다투던 동생과 화해하도록', text: '몇 년째 연락하지 않던 동생과 이번 겨울에는 마음을 열고 만나고 싶어요. 용기를 주시도록 기도해 주세요.', name: '한 집사', count: 1, cheers: [0, 1, 0], createdAt: day(-2), until: day(12), teamPrayedAt: null }),
             prayer('r2', { owner: '48271956', vis: 'team', title: '가게 형편이 나아지도록', text: '작은 가게를 하는데 요즘 손님이 많이 줄었어요. 버틸 힘과 지혜를 주시도록 기도해 주세요.', createdAt: before(5), until: day(27) }),
-            // 응답을 알려 오며 남긴 감사 한 줄을 중보기도팀이 아직 읽지 않았다 (그동안 정원에는 기본 인사)
+            // 감사 편지로 보내온 감사 한 줄을 중보기도팀이 아직 읽지 않았다 (그동안 정원에는 기본 인사)
             prayer('p10', { status: 'answered', title: '아버지가 무사히 퇴원하시도록', text: '아버지가 폐렴으로 입원하셨어요. 숨쉬기 편해지고 무사히 퇴원하시도록 기도해 주세요.', name: '박 권사', count: 21, cheers: [4, 3, 2], joy: 4, createdAt: day(-15), until: day(15), answeredAt: day(-1), answerNote: DEFAULT_THANKS, pendingNote: '아버지가 어제 퇴원하셨어요. 함께 기도해 주셔서 정말 고마워요.' }),
             prayer('c1', { status: 'closed', title: '허리 디스크 수술 뒤 잘 회복하도록', text: '허리 디스크 수술을 받았어요. 잘 회복해서 다시 걸을 수 있도록 기도해 주세요.', count: 8, cheers: [2, 1, 0], createdAt: day(-31), until: day(-1), closedAt: day(-6), teamPrayedAt: addDays(tue, -7) }),
             prayer('p5', { status: 'answered', title: '딸이 일할 곳을 찾도록', text: '졸업한 딸이 반년째 일자리를 찾고 있어요. 지치지 않고 맞는 곳을 만나도록 기도해 주세요.', count: 32, cheers: [5, 4, 2], joy: 18, createdAt: day(-37), until: day(-7), answeredAt: day(-9), answerNote: '딸이 12월부터 새 직장에 출근해요. 함께 기도해 주셔서 고마워요.' }),
