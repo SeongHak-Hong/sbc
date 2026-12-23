@@ -15,6 +15,7 @@ export const PRAYERS = [
   { id: 'g', date: '12월 14일', title: '가게 형편이 나아지도록', text: '작은 가게를 하는데 요즘 손님이 많이 줄었어요. 버틸 힘과 지혜를 주시도록 기도해 주세요.', count: 6 },
 ];
 export const TODAY = 7;   // 오늘 다녀간 이웃
+export const GARDEN = 13; // 지금까지 끝난 기도 수: 광장 꽃밭에 그만큼 꽃이 피어 있어요 (어느 기도였는지는 남기지 않아요)
 export const GOAL = 5;    // 다섯 섬을 걸으면 종이 울려요
 export const VERSE = { text: '너희가 짐을 서로 지라 그리하여 그리스도의 법을 성취하라', from: '갈라디아서 6:2' };
 export const TUESDAY = ['매주 화요일 오전 10시 30분, 소예배실에서', '중보기도팀이 이 제목들을 놓고 함께 기도해요.'];

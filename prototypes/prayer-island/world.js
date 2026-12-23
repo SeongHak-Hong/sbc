@@ -48,6 +48,9 @@ function toy({ roof, door, scarf, lit = 0 } = {}) {
         varying vec3 vW; varying float vPid;`)
       .replace('#include <color_vertex>', `#include <color_vertex>
         vPid = floor(color.a * 255. + .5); vColor.a = 1.;
+        #ifdef USE_INSTANCING_COLOR
+          if (vPid != 12.) vColor.rgb = color.rgb; // 송이마다 다른 빛깔은 꽃잎에만
+        #endif
         { float l = dot(vColor.rgb, vec3(.33, .5, .17));
           if (vPid == 1.) vColor.rgb = mix(vColor.rgb, uRoof * min(1.25, l / .36), uTint.x);
           else if (vPid == 2.) vColor.rgb = mix(vColor.rgb, uDoor * min(1.2, l / .26), uTint.y);
@@ -220,6 +223,11 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   const planks = inst(GEO.plank, N * BRIDGE + 1); const slabs = inst(GEO.slab, 420); const posts = inst(GEO.post, N * 2 + 2); const pebbles = inst(GEO.pebble, 60); const blooms = inst(GEO.bridge_flower, N * 8 + 1);
   const railMat = toy(); const rails = new THREE.Mesh(new THREE.BufferGeometry(), railMat); rails.castShadow = rails.receiveShadow = true; rails.frustumCulled = false; scene.add(rails);
 
+  /* ── 광장 꽃밭: 끝난 기도 하나에 꽃 한 송이. 누구의 어떤 기도였는지는 드러내지 않아요 (빛깔은 자리마다 정해 둔 것) ── */
+  const BED = HOME.bed; const TINT = ['#FFD3DD', '#FFE9B4', '#FFFFFF', '#E3D6F8', '#FFD6C0'].map((c) => new THREE.Color(c));
+  const bed = inst(GEO.bed_bloom, BED.length); BED.forEach((_, i) => bed.setColorAt(i, TINT[(i * 3 + (i >> 2)) % 5]));
+  const bedMid = BED.reduce((v, p) => v.add(new V3(...p)), new V3()).divideScalar(BED.length);
+
   /* ── 떨어지는 물: 섬 가장자리에서 구름으로 ── */
   const fall = (() => {
     const a = new V3().fromArray(HOME.fall[0]); const b = new V3().fromArray(HOME.fall[1]); const d = b.clone().sub(a).setY(0).normalize(); const s = new V3(-d.z, 0, d.x); const pos = []; const uv = []; const idx = []; const K = 22;
@@ -324,6 +332,10 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   // 열두 칸이 넘으면 다리 옆에 꽃이 하나씩
   function layBlooms(n) { const e = Math.min(8, n.extra); const side = new V3(-n.dir.z, 0, n.dir.x); for (let j = 0; j < 8; j++) { if (j < e) { const c = n.at(.14 + Math.floor(j / 2) * .24).addScaledVector(side, (j % 2 ? 1 : -1) * .33); put(blooms, n.i * 8 + j, c.x, c.y - .09, c.z, j * 1.3, .62); } else blooms.setMatrixAt(n.i * 8 + j, HIDE); } blooms.count = N * 8; blooms.instanceMatrix.needsUpdate = true; }
 
+  /* ── 꽃밭 채우기 ── */
+  const bedAt = (i, w = 1, h = w) => { const s = .94 + ((i * 7) % 10) * .018; put(bed, i, BED[i][0], BED[i][1], BED[i][2], Math.sin(i * 7.3) * .45, [s * w, s * h, s * w]); bed.instanceMatrix.needsUpdate = true; };
+  function setBed(n) { state.bed = Math.min(n, BED.length); for (let i = 0; i < state.bed; i++) bedAt(i); bed.count = state.bed; }
+
   /* ── 문 앞 선물 ── */
   const giftMat = toy();
   function syncGifts() { node.forEach((n) => n.gifts.forEach((g, i) => giftAt(n, g, i))); }
@@ -346,13 +358,13 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
 
   // 오늘 다녀간 이웃: 마을 섬 광장 + 응답받은 섬의 잔치
   const crowd = []; const crowdMesh = {}; PETS.forEach((k) => { crowdMesh[k] = inst(GEO[k], 14, petMat); });
-  const PLAZA = [[-1.44, 1.02, .70], [.70, .06, -.45], [1.62, .92, -.80], [-.68, .20, .45], [.74, 2.02, -.35], [-2.52, .66, .95], [-.64, 2.06, .30], [2.26, .62, -1.0]]; // 가로등(-.98·1.18)과 꽃담 뒤, 내 동물 이름표 뒤는 비워 둬요
+  const PLAZA = [[-1.44, 1.02, .70], [.70, .06, -.45], [2.02, .72, -.80], [-.68, .20, .45], [.74, 2.02, -.35], [-2.52, .66, .95], [-.64, 2.06, .30], [2.26, .62, -1.0]]; // 가로등(-.98·1.00)과 꽃담 뒤, 내 동물 이름표 뒤는 비워 둬요
   function setCrowd(n) {
     crowd.length = 0; const kin = PETS.filter((k) => k !== me.name); for (let i = 0; i < Math.min(n, PLAZA.length); i++) { const [x, z, yaw] = PLAZA[i]; crowd.push({ k: kin[i % 5], x, y: .045, z, yaw, s: .50, ph: i * 1.7, home: true }); }
     node.forEach((q) => { if (!q.p.answered) return; [[-.62, .95, .5], [.60, .88, -.5], [-.95, .42, .9], [.98, .38, -.9]].forEach(([x, z, yaw], j) => { const v = new V3(x, .045, z).applyMatrix4(q.g.matrixWorld); crowd.push({ k: kin[(q.i + j * 2 + 1) % 5], x: v.x, y: .045, z: v.z, yaw: yaw + q.ry, s: .47, ph: j * 2.1 + q.i, joy: 1 }); }); });
   }
   let cheerT = 0; const Q = new THREE.Quaternion(); const E = new THREE.Euler(); const M4 = new THREE.Matrix4(); const S3 = new V3(); const P3 = new V3();
-  function greet(px, py) { let best = null; let bd = 34; crowd.forEach((c) => { if (Math.abs(c.z - U.uFocusZ.value) > 12) return; const p = project(c.x, c.y + .34, c.z); const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = c; } }); if (best) best.hop = 0; return best; }
+  function greet(px, py) { let best = null; let bd = 34; crowd.forEach((c) => { if (Math.abs(c.z - U.uFocusZ.value) > 12) return; const p = project(c.x, c.y + .34, c.z); const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = c; } }); if (best && nearBed(px, py) < bd) return null; if (best) best.hop = 0; return best; }
   function stepCrowd(t, calm, dt = 0) {
     const cnt = {}; PETS.forEach((k) => { cnt[k] = 0; });
     crowd.forEach((c) => {
@@ -390,6 +402,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     return fit(o, { x, z: n.pos.z, up: 2.25, dn: wide ? 2.5 : n.join.z - n.pos.z + .5, need: wide ? span / (L.low ? .42 : letter ? .49 : .62) : Math.max(4.1, span + .5), tilt: letter ? (wide ? 33 : 30) : 36, sx: aside ? (L.low ? -.245 : -.19) : 0, area: free[letter ? 'letter' : 'bridge'] });
   }
   const bellCam = () => { const a = free.bell; const top = L.wide ? a.top : Math.max(a.top + 72, size.h - a.bot - 4.05 * size.w / 4.7); return fit({}, { x: 0, z: -1.0, up: L.wide && !L.low ? 4.9 : 3.3, dn: 2.6, need: L.wide ? 9.5 : 4.7, tilt: 13, sx: L.low ? -.245 : L.wide ? -.17 : 0, area: { top, bot: a.bot } }); };
+  const bedCam = () => Object.assign(fit({}, { x: bedMid.x - .16, z: bedMid.z, up: L.wide ? 2.2 : 1.55, dn: 1.15, need: L.wide ? 7.4 : 3.4, tilt: 27, sx: L.low ? -.245 : 0, area: free.bridge }), { yaw: L.wide ? -.22 : -.36 }); // 살짝 왼쪽에서 봐서 장미 문이 로고 뒤에 겹치지 않게 해요
   const tmpCam = {}; let target = () => walkCam(tmpCam);
   function goCam(fn, d = 1.0) {
     target = fn; if (reduced) { fly = null; Object.assign(cam, fn()); return cut(); }
@@ -435,7 +448,7 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
     const s = quality >= 1 ? 2048 : 1024; if (sun.shadow.mapSize.x !== s) { sun.shadow.mapSize.set(s, s); sun.shadow.map?.dispose(); sun.shadow.map = null; } sun.shadow.camera.userData.ok = 0;
     place(); setCrowd(state.crowd); if (!fly) Object.assign(cam, target()); applyCam();
   }
-  const state = { crowd: 7 };
+  const state = { crowd: 7, bed: 0 };
 
   /* ── 낮·저녁 ── */
   const pal = {}; let palT = null; const col = (k) => new THREE.Color(k);
@@ -482,6 +495,13 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   }
   async function rejoice(i) { const n = node[i]; mode = 'bridge'; goCam(() => focusCam(i, 'bridge', tmpCam), .85); await tween(.5, () => {}); petals.burst(n.top.clone().add(P3.set(0, -.4, .8)), 30, 1.7, 1.8); hop(.32, .4); await tween(.45, () => {}); hop(.24, .34); }
   let swing = 0; async function ring(hook) { mode = 'bell'; me.job = { x: 0, y: .045, z: -.72, face: 0 }; me.z = 1.25; spot.bell = aim(bellCam(), 66); goCam(bellCam, 1.5); await tween(reduced ? .3 : 1.25, () => {}); swing = 1; cheerT = 3.2; hook?.(); petals.burst(new V3(0, 3.2, -1.1), 40, 2.2, .9); }
+  /** 기도 기간이 끝난 섬이 내려간 뒤: 광장 꽃밭에 꽃이 한 송이 피어요 */
+  async function bloomOne(hook) {
+    const i = Math.min(state.bed, BED.length - 1); const at = new V3(...BED[i]); mode = 'bed'; me.job = { x: 1.38, y: .045, z: 1.40, face: .45 }; goCam(bedCam, 1.35);
+    await tween(reduced ? .05 : .75, () => {}); petals.burst(P3.set(at.x, 1.15, at.z).clone(), 9, .5, .25); await tween(reduced ? .01 : .75, () => {});
+    bed.count = i + 1; hook?.(); await tween(reduced ? .01 : .95, (t) => { const q = outCubic(t); const b = Math.sin(t * Math.PI) * .20 * (1 - t); bedAt(i, Math.max(.02, ss(.15, 1, t) + b), Math.max(.02, q + b)); }); bedAt(i);
+    state.bed = i + 1; petals.burst(at.clone().add(P3.set(0, .25, 0)), 12, .6, 1.0); hop(.26, .36); if (!reduced) cheerT = 1.6; await tween(reduced ? .05 : .7, () => {});
+  }
   /** 막 부탁한 섬처럼 첫 칸만 남겨요 */
   function fresh(i) { const n = node[i]; n.laid = 1; n.extra = 0; n.gifts.splice(0).forEach((g) => n.g.remove(g)); n.lit.value = 0; layPlanks(n); }
   /** 새 섬이 구름 속에서 떠오르는 장면 */
@@ -503,8 +523,12 @@ export async function createWorld({ canvas, isles, pet = 'rabbit', reduced = fal
   /* ── 누른 자리에서 가장 가까운 섬 ── */
   function hit(px, py) { let best = -1; let bd = 1; const u = size.w / cam.W; node.forEach((n) => { const p = project(n.pos.x, .45, n.pos.z + .1); const dx = (p.x - px) / (u * 1.75); const dy = (p.y - py) / (u * 1.55); const d = dx * dx + dy * dy; if (d < bd) { bd = d; best = n.i; } }); const m = project(me.pos.x, me.pos.y + .35, me.pos.z); if (Math.hypot(m.x - px, m.y - py) < Math.max(30, u * .42)) return { me: true, isle: best }; return { isle: best }; }
 
+  /** 광장 꽃밭까지의 거리(px). 꽃 뒤에 선 동물보다 꽃이 가까우면 꽃밭을 누른 거예요 */
+  function nearBed(px, py) { return Math.abs(bedMid.z - U.uFocusZ.value) < 9 ? Math.min(...BED.map(([x, y, z]) => { const p = project(x, y + .15, z); return Math.hypot(p.x - px, p.y - py); })) : 999; }
+  const atBed = (px, py) => nearBed(px, py) < 22;
+
   return {
-    L, node, stat, me, U, project, hit, greet, renderer, scene, camera, resize, start, stop, setTime, setPet, setCrowd, openIsle, closeIsle, layOne, rejoice, ring, rise, fresh, addGift,
+    L, node, stat, me, U, project, hit, greet, renderer, scene, camera, resize, start, stop, setTime, setPet, setCrowd, setBed, bloomOne, atBed, openIsle, closeIsle, layOne, rejoice, ring, rise, fresh, addGift,
     onFrame: (f) => after.add(f), get mode() { return mode; }, get time() { return state.time; }, get quality() { return quality; }, get flying() { return !!fly; },
     /** 종이가 가리는 높이(px)를 알려 줘요 */
     setFree(k, top, bot) { free[k] = { top, bot }; },

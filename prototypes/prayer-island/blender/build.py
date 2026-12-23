@@ -227,6 +227,15 @@ k = Kit('bridge_flower'); rnd = random.Random(5)
 k.lathe([(0, 0), (.10, 0), (.13, .06), (.15, .20), (.12, .22), (0, .20)], ('#FFF3E4', '#EBCDB4'), seg=14)
 for i in range(9): a = i * 2.4; r = .05 + .028 * i ** .7; k.ball((math.cos(a) * r, math.sin(a) * r, .25), (.075, .075, .05), LEAFC, seg=7, ring=4, pid='leaf'); k.ball((math.cos(a) * r, math.sin(a) * r, .31 + rnd.uniform(-.02, .03)), (.062, .062, .055), [PINK, CREAM, PEACH][i % 3], seg=8, ring=5, pid='bloom')
 reg(k.done(auto=50))
+# 꽃밭의 꽃 한 송이: 꽃잎은 흰색으로 두고, 화면에서 송이마다 빛깔을 조금씩 다르게 한다. 어느 기도의 꽃인지는 모양으로도 색으로도 드러내지 않는다
+k = Kit('bed_bloom'); fu = Vector((0, -.62, .78)).normalized(); fx = Vector((1, 0, 0)); fy = fu.cross(fx); c = Vector((.012, -.030, .30))
+k.tube([(0, 0, -.02), (.010, .004, .12), (.012, -.006, .22), tuple(c - fu * .02)], .014, ('#A5D490', '#6FB071'), seg=5, pid='leaf')
+for a, z, r in ((25, .055, .105), (165, .075, .100), (265, .045, .085)): d = Vector((math.cos(math.radians(a)), math.sin(math.radians(a)), .55)).normalized(); k.ball(Vector((0, 0, z)) + d * r * .85, (r, .040, .020), LEAFC, rot=(0, -28, a), seg=6, ring=4, pid='leaf')
+for i in range(6):
+    a = i / 6 * math.tau + .26; d = fx * math.cos(a) + fy * math.sin(a); m = Matrix((d, fu.cross(d), fu)).transposed().to_4x4(); m.translation = c + d * .068 + fu * .012
+    k.ball((0, 0, 0), (.062, .047, .020), ('#FFFFFF', '#F1E7EE'), mat=m @ Matrix.Rotation(-.30, 4, 'Y'), seg=10, ring=5, pid='bloom')
+k.ball(c + fu * .026, (.034, .034, .034), ('#FFE59A', '#F3BE5C'), seg=8, ring=5)
+reg(k.done(auto=60))
 k = Kit('gift_flower'); rnd = random.Random(5)
 k.lathe([(0, 0), (.10, 0), (.13, .06), (.15, .20), (.12, .22), (0, .20)], ('#FFF3E4', '#EBCDB4'), seg=24)
 for i in range(9): a = i * 2.4; r = .05 + .028 * i ** .7; k.ball((math.cos(a) * r, math.sin(a) * r, .25), (.075, .075, .05), LEAFC, seg=14, ring=8, pid='leaf'); k.ball((math.cos(a) * r, math.sin(a) * r, .31 + rnd.uniform(-.02, .03)), (.062, .062, .055), [PINK, CREAM, PEACH][i % 3], seg=16, ring=10, pid='bloom')
@@ -412,7 +421,7 @@ def compose(name, base, items, dock_x=0.0, top=2.0, dist=.85, extras=None):
     lamps = []
     for it in items:
         n, x, y, rot, sc = it[:5]; o = it[5] if len(it) > 5 else {}
-        M = Matrix.Translation((x, y, gz(x, y) + o.get('z', 0))) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Scale(sc, 4)
+        M = Matrix.Translation((x, y, (0 if o.get('flat') else gz(x, y)) + o.get('z', 0))) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Scale(sc, 4)
         for ob, off in (TT[n] if n in TT else [(MY[n], Matrix.Identity(4))]): s.add(ob, M @ off, o.get('tint'))
         if n == 'street_lantern': lamps.append(g3(M @ Vector((0, 0, 3.62))) + [.62])
         if n == 'post': lamps.append(g3(M @ Vector((0, 0, .72))) + [.34])
@@ -456,26 +465,65 @@ def spl(P, n=26):
     for i in range(1, len(P) - 2):
         for j in range(n // (len(P) - 3)): t = j / (n // (len(P) - 3)); a, b, c, d = P[i - 1:i + 3]; out.append(.5 * ((2 * b) + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3))
     return out + [P[-2]]
-k = Kit('stream'); W = spl(WAY); t = bmesh.new(); L, Rr = [], []; rnd = random.Random(12)
-for i, p in enumerate(W):
-    d = (W[min(i + 1, len(W) - 1)] - W[max(0, i - 1)]).normalized(); s = Vector((-d.y, d.x, 0)); w = .17 + .02 * math.sin(i * .7); L.append(t.verts.new(p + s * w + Vector((0, 0, .014)))); Rr.append(t.verts.new(p - s * w + Vector((0, 0, .014))))
-    if i % 2 == 0:
-        for sg in (-1, 1): r = rnd.uniform(.05, .085); k.ball(p + s * sg * (w + .035) + Vector((0, 0, .008)), (r * 1.2, r, r * .75), ('#FFFFFF', '#CFC9DC'), rot=(0, 0, rnd.uniform(0, 180)), seg=8, ring=5)
-for i in range(len(W) - 1): t.faces.new((L[i], Rr[i], Rr[i + 1], L[i + 1]))
-bmesh.ops.recalc_face_normals(t, faces=t.faces); k._add(t, Matrix.Identity(4), '#7FCBEE', 'water'); reg(k.done(auto=60))
-# 물길을 둥근 땅 모양 그대로 따라 눕혀요 (평평하게 두면 가운데가 풀밭에 묻혀요)
+# 물길은 둥근 땅 모양 그대로 따라 눕혀요 (평평하게 두면 가운데가 풀밭에 묻혀요). 섬 끝에서는 땅을 따라 꺾이지 않고 그대로 흘러 나가고, 돌은 끝까지 놓지 않아요
 _P, _, _, _, _T = extract(MY['isle_main']); _g = BVHTree.FromPolygons([tuple(p) for p in _P.tolist()], [tuple(t) for t in _T.tolist()], all_triangles=True)
 _z = lambda x, y: (lambda h: h[0].z if h[0] else 0)(_g.ray_cast(Vector((x, y, 5)), Vector((0, 0, -1))))
-for v in MY['stream'].data.vertices: v.co.z += _z(v.co.x, v.co.y) - _z(0, 0)
+def _rim(x, y): shape, rx, ry = SHAPE['isle_main']; return math.hypot(x / rx, y / ry) / shape(math.atan2(y / ry, x / rx))   # 1 = 섬 끝
+_zw = lambda x, y: max(_z(x, y) if _rim(x, y) < 1 else -1, -.045) - _z(0, 0)
+k = Kit('stream'); W = spl(WAY); t = bmesh.new(); L, Rr = [], []; rnd = random.Random(12)
+for i, p in enumerate(W):
+    d = (W[min(i + 1, len(W) - 1)] - W[max(0, i - 1)]).normalized(); s = Vector((-d.y, d.x, 0)); w = .17 + .02 * math.sin(i * .7); a, b = p + s * w, p - s * w; L.append(t.verts.new(a + Vector((0, 0, .014 + _zw(a.x, a.y))))); Rr.append(t.verts.new(b + Vector((0, 0, .014 + _zw(b.x, b.y)))))
+    if i % 2 == 0:
+        for sg in (-1, 1):
+            r = rnd.uniform(.05, .085); tw = rnd.uniform(0, 180); c = p + s * sg * (w + .035)
+            if _rim(c.x, c.y) < .962: k.ball(c + Vector((0, 0, .008 + _zw(c.x, c.y))), (r * 1.2, r, r * .75), ('#FFFFFF', '#CFC9DC'), rot=(0, 0, tw), seg=8, ring=5)
+for i in range(len(W) - 1): t.faces.new((L[i], Rr[i], Rr[i + 1], L[i + 1]))
+bmesh.ops.recalc_face_normals(t, faces=t.faces); t.normal_update()
+if sum(f.normal.z for f in t.faces) < 0: bmesh.ops.reverse_faces(t, faces=t.faces[:])   # 물 표면은 늘 위를 보게
+k._add(t, Matrix.Identity(4), '#7FCBEE', 'water'); reg(k.done(auto=60))
+# 광장 꽃밭: 앞쪽 오른편 가장자리를 따라 휘어진 꽃밭. 자리(BED)는 화면에서 끝난 기도마다 한 송이씩 채운다
+BR, BW, BL = .770, .335, 1.74   # 섬 가운데에서 얼마나 바깥인지, 반너비, 길이
+def bedp(l, w): a = math.radians(48.5 + l / BL * 37); k = BR + w / 3.40; return 3.70 * k * math.cos(a), -3.15 * k * math.sin(a)   # l: 오른쪽 끝 - ~ 길 쪽 끝 +, w: 안팎
+CAP = BL / 2 - BW
+def bedw(l): e = max(0, abs(l) - CAP) / BW; return BW * math.sqrt(max(0, 1 - e * e))   # 양 끝은 반원
+k = Kit('flower_bed'); rnd = random.Random(21); t = bmesh.new(); rows = []; NQ, NW = 46, 9
+for i in range(NQ + 1):
+    l = -BL / 2 * math.cos(math.pi * i / NQ); w = max(.004, bedw(l)); rows.append([t.verts.new((*bedp(l, w * (j / (NW - 1) * 2 - 1)), 0)) for j in range(NW)])
+for i, r in enumerate(rows):
+    for j, v in enumerate(r): l = -BL / 2 * math.cos(math.pi * i / NQ); e = min(1, math.hypot(max(0, abs(l) - CAP) / BW, abs(j / (NW - 1) * 2 - 1) * bedw(l) / BW)); v.co.z = _z(v.co.x, v.co.y) + .010 + .085 * (1 - e ** 2.4)
+for a, b in zip(rows, rows[1:]):
+    for j in range(NW - 1): t.faces.new((a[j], b[j], b[j + 1], a[j + 1]))
+bmesh.ops.recalc_face_normals(t, faces=t.faces); t.normal_update()
+if sum(f.normal.z for f in t.faces) < 0: bmesh.ops.reverse_faces(t, faces=t.faces[:])
+k._add(t, Matrix.Identity(4), lambda co, n: mix(hexc('#C4A88F'), hexc('#DAC3AC'), .5 + .5 * noise.noise(co * 5)), 'none')
+# 테두리 돌: 바깥 줄을 한 바퀴 돌며 같은 간격으로, 크기는 조금씩 다르게
+ring = [bedp(l * (BL / 2 + .035), e * (max(0, bedw(l * BL / 2)) + .035)) for l, e in [(-math.cos(math.pi * i / 90), 1) for i in range(91)] + [(math.cos(math.pi * i / 90), -1) for i in range(1, 90)]]
+seg = [math.dist(ring[i], ring[(i + 1) % len(ring)]) for i in range(len(ring))]; NS = round(sum(seg) / .152); step = sum(seg) / NS
+for i in range(NS):
+    d = (i + rnd.uniform(-.10, .10)) * step % sum(seg); j = 0
+    while d > seg[j]: d -= seg[j]; j += 1
+    p, q = ring[j], ring[(j + 1) % len(ring)]; u = d / max(1e-6, seg[j]); x, y = p[0] + (q[0] - p[0]) * u, p[1] + (q[1] - p[1]) * u; r = rnd.uniform(.064, .082)
+    k.ball((x, y, _z(x, y) + .016), (r * 1.08, r * .96, r * rnd.uniform(.78, .95)), ('#FFFFFF', '#D3CCDF'), rot=(0, 0, math.degrees(math.atan2(q[1] - p[1], q[0] - p[0]))), seg=9, ring=6)
+BED = []   # 꽃 자리: 네 줄로 엇갈려서, 가운데부터 바깥으로
+for j, e in enumerate((-.225, -.075, .075, .225)):
+    for i in range(-4, 5):
+        l = (i + (.25 if j % 2 else -.25)) * .212
+        if abs(l) > BL / 2 - .10 or abs(e) > bedw(l) - .075: continue
+        x, y = bedp(l + rnd.uniform(-.018, .018), e + rnd.uniform(-.014, .014)); BED.append((x, y, abs(l) + (.05 if e > 0 else 0) + rnd.uniform(0, .20)))
+BED.sort(key=lambda b: b[2]); print('BED', len(BED), 'stones', NS)
+for i in range(40):   # 아직 꽃이 없는 자리에도 새순이 옅게 돋아 있다
+    l = rnd.uniform(-.92, .92) * BL / 2; x, y = bedp(l, bedw(l) * rnd.uniform(-.74, .74)); z = _z(x, y) + .072; a = rnd.uniform(0, 360)
+    for q in (0, 150): k.ball((x + math.cos(math.radians(a + q)) * .028, y + math.sin(math.radians(a + q)) * .028, z + .020), (.036, .017, .010), LEAFC, rot=(0, -32, a + q), seg=6, ring=4, pid='leaf')
+reg(k.done(auto=60))
 plaza = [('cobble_stones_large', math.cos(a) * r + .10, math.sin(a) * r * .8 - .55, a * 57 + 20, .46) for r, m in ((.0, 1), (.82, 6)) for a in [i / m * math.tau for i in range(m)]]
-compose('home', 'isle_main', [('gate', 0, 1.78, 0, .86), ('fountain', -1.72, .52, 45, .44), ('stream', 0, 0, 0, 1, dict(z=.004)), ('cobble_stones', 0, 1.18, 0, .5), ('cobble_stones', .03, .72, 40, .5), ('cobble_stones', 0, -2.12, 10, .5), ('cobble_stones', .02, -1.72, 80, .5),
+compose('home', 'isle_main', [('gate', 0, 1.78, 0, .86), ('fountain', -1.72, .52, 45, .44), ('stream', 0, 0, 0, 1, dict(z=.004)), ('flower_bed', 0, 0, 0, 1, dict(flat=True)), ('cobble_stones', 0, 1.18, 0, .5), ('cobble_stones', .03, .72, 40, .5), ('cobble_stones', 0, -2.12, 10, .5), ('cobble_stones', .02, -1.72, 80, .5),
     ('tree_large', -2.70, 1.22, 0, .46), ('pine_large', -1.95, 2.02, 30, .42), ('pine', -2.55, 1.88, 0, .40), ('tree_large', 2.72, 1.05, 70, .46), ('tree', 2.02, 1.94, 10, .46, dict(tint=blossom)), ('tree', 1.86, -.02, 60, .52, dict(tint=blossom)), ('tree', -1.25, 2.30, 50, .36, dict(tint=blossom)), ('pine', 1.36, 2.36, 30, .36),
-    ('bench', 1.42, .58, 146, .30), ('bench_A', 2.52, -.36, -62, .28), ('street_lantern', -.98, -1.72, 0, .34), ('street_lantern', 1.18, -1.66, 0, .34), ('hedge_corner', 2.70, -1.10, 180, .34), ('hedge_straight', 1.98, -1.86, 24, .30), ('hedge_straight', -2.92, .22, 84, .32), ('bush_large', -3.02, -.55, 0, .50), ('bush_large', 3.10, .30, 0, .52), ('bush', -.98, 1.92, 0, .55), ('bush', 1.02, 1.90, 90, .55), ('bird', -1.02, -.02, 30, .62), ('bird', 2.02, -1.12, -40, .55)]
-    + plaza + post2(-2.74) + scatter(20, 34, 0, (-3.0, 3.0, -2.3, 2.2), FLW, avoid=[(.1, -.55, 1.15), (0, 1.0, .5), (0, -1.9, .5), (-1.72, .52, 1.0), (-2.1, -1.1, .55), (-2.5, -1.9, .5), (1.86, -.02, .3), (2.5, -.4, .4), (1.4, .6, .35), (0, 1.8, .9)]), top=3.0, dist=1.1,
-    extras=dict(bell=g3((0, 1.78, 2.62 * .86 + .02)), fall=[g3((*WAY[-2], 0)), g3((*WAY[-1], 0))], fountain=g3((-1.72, .52, 0))))
+    ('bench', 1.42, .58, 146, .30), ('bench_A', 2.52, -.36, -62, .28), ('street_lantern', -.98, -1.72, 0, .34), ('street_lantern', 1.00, -1.28, 0, .34), ('hedge_corner', 2.74, -.92, 180, .32), ('hedge_straight', -2.92, .22, 84, .32), ('bush_large', -3.02, -.55, 0, .50), ('bush_large', 3.10, .30, 0, .52), ('bush', -.98, 1.92, 0, .55), ('bush', 1.02, 1.90, 90, .55), ('bird', -1.02, -.02, 30, .62), ('bird', 2.60, -1.86, -62, .55)]
+    + plaza + post2(-2.74) + scatter(20, 34, 0, (-3.0, 3.0, -2.3, 2.2), FLW, avoid=[(.1, -.55, 1.15), (0, 1.0, .5), (0, -1.9, .5), (-1.72, .52, 1.0), (-2.1, -1.1, .55), (-2.5, -1.9, .5), (1.86, -.02, .3), (2.5, -.4, .4), (1.4, .6, .35), (0, 1.8, .9), (2.40, -1.28, .60), (1.98, -1.72, .62), (1.40, -2.08, .55), (2.60, -1.86, .30)]), top=3.0, dist=1.1,
+    extras=dict(bell=g3((0, 1.78, 2.62 * .86 + .02)), fall=[g3((*WAY[-2], 0)), g3((*WAY[-1], 0))], fountain=g3((-1.72, .52, 0)), bed=[g3((x, y, _z(x, y) + .070)) for x, y, _ in BED]))
 print('HOME', round(time.time() - T0, 1), 's')
 
-for n in ('slab', 'plank', 'garland', 'pebble', 'gift_flower', 'gift_tea', 'gift_lamp', 'bridge_flower'): export(n, Soup(n).add(MY[n]), ao=.25)
+for n in ('slab', 'plank', 'garland', 'pebble', 'gift_flower', 'gift_tea', 'gift_lamp', 'bridge_flower', 'bed_bloom'): export(n, Soup(n).add(MY[n]), ao=.25)
 export('bell', Soup('bell').add(MY['bell'], Matrix.Scale(.86, 4)), ao=.2); export('post', Soup('post').add(MY['post'], Matrix.Scale(.74, 4)), ao=.3)
 for a in ('rabbit', 'bear', 'lamb', 'cat', 'dog', 'fox'):
     # 몸·머리·팔·발을 제자리에 놓고 그늘을 함께 구운 뒤, 움직이는 조각은 따로 / 구경하는 동물은 한 덩어리로

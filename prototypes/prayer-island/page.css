@@ -68,7 +68,7 @@ button:focus-visible, [tabindex]:focus-visible { outline: 3px solid var(--accent
 /* ---------- 머리 ---------- */
 .header { position: fixed; inset: 0 0 auto; z-index: 50; display: flex; align-items: center; justify-content: space-between; height: var(--header-h); padding: 0 var(--gutter); }
 .header::before { content: ''; position: absolute; z-index: -1; inset: 0 0 -2.5rem; background: linear-gradient(rgba(190, 224, 246, 0.95) 30%, rgba(190, 224, 246, 0)); opacity: 0; transition: opacity 0.4s ease; pointer-events: none; }
-[data-moved="1"] .header::before { opacity: 1; }
+[data-moved="1"] .header::before, .bedScene .header::before { opacity: 1; }
 [data-time="eve"] .header::before { background: linear-gradient(rgba(146, 158, 216, 0.95) 30%, rgba(146, 158, 216, 0)); }
 .logo { height: 24px; width: auto; }
 .menu { display: grid; place-items: center; width: 44px; height: 44px; margin-right: -10px; }
@@ -141,6 +141,8 @@ main .btn, main p, main h1 { pointer-events: auto; }
 .doneText { margin-top: 0.25rem; font-size: 1.0625rem; color: #3B5462; }
 .doneText span { display: inline-block; }
 .doneActions { display: grid; grid-template-columns: 1fr 1.35fr; gap: 0.625rem; margin-top: 1rem; }
+.solo .doneActions { grid-template-columns: 1fr; }
+.solo [data-act="next"] { display: none; }
 .doneActions .btn { padding: 0 0.75rem; }
 .gifts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-top: 0.875rem; }
 .giftAsk { grid-column: 1 / -1; font-size: 1rem; color: var(--meta); }
