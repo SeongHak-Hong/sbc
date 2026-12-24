@@ -3,10 +3,13 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { CHURCH_TEL } from '../../content/prayer';
 import { formatDay, formatKey, isExpired, keyDigits, keyLink, KEY_LENGTH } from '../../lib/prayers';
 import { metaOf } from './island/rules';
+import { useHoldFirst } from './pageHold';
+import { BackIcon, NextIcon } from './PrayerArt';
 import ui from './PrayerUI.module.css';
 
 // 내 기도 · 다른 기기로 보내기 · 내 기도 불러오기 (시트 안).
 // 내 기도 열쇠(숫자 8자리) 하나로 PC·휴대폰 어디서든 고치고, 지우고, 감사 편지를 보낸다. 로그인·연락처 없음.
+// 바탕색이 있는 네모는 누르거나 적는 칸에만 쓴다 (PrayerDetail 과 같은 약속).
 
 // held: 공개로 부탁했지만 지금은 중보기도팀만 보는 기도 (기도 섬에 올릴지는 팀이 정한다)
 const statusText = (p) => {
@@ -19,8 +22,16 @@ const statusText = (p) => {
     if (isExpired(p)) return '기도 기간이 끝났어요';
     const until = `${formatDay(p.until)}까지`;
     if (p.vis === 'team') return `중보기도팀만 기도해요 · ${until}`;
-    return `${metaOf(p)} · ${until}${p.editPending ? ' · 고친 글 확인 중' : ''}`;
+    return `${metaOf(p)} · ${until}${p.editPending ? '\u00a0· 고친\u00a0글\u00a0확인\u00a0중' : ''}`; // 줄이 바뀌어도 '고친 글 확인 중'은 붙어 다니게
 };
+
+// '내 기도'로 돌아가는 버튼: 한 걸음 들어간 화면(자세히 · 보내기 · 불러오기)의 제목 위 왼쪽, 닫기 원과 같은 줄
+export const BackToMine = ({ onBack }) => (
+    <button type="button" className={`${ui.link} ${ui.back}`} aria-label="내 기도로 돌아가기" onClick={onBack}>
+        <BackIcon />
+        내 기도
+    </button>
+);
 
 export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], onOpen, onKeySend, onKeyLoad, onUnlink }) => {
     const reduce = useReducedMotion();
@@ -32,6 +43,7 @@ export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], o
     const loadRef = useRef(null);
     const confirmRef = useRef(null);
     const asked = useRef(false);
+    const holdFirst = useHoldFirst(confirm);
 
     // 묻는 칸이 열리면 그 칸이 보이게 올리고 '그대로 두기'로, 닫히면 누른 버튼으로 (지운 뒤에는 그 버튼이 없어 '불러오기'로)
     useEffect(() => {
@@ -46,53 +58,57 @@ export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], o
 
     let rows;
     if (loading) {
-        rows = <p className={ui.mineEmpty} aria-busy="true">내 기도를 불러오고 있어요.</p>;
+        rows = <p className={ui.lead} aria-busy="true">내 기도를 불러오고 있어요.</p>;
     } else if (list.length) {
         rows = (
-            <ul className={ui.mineList}>
-                {list.map((p, i) => {
-                    const fresh = highlight.includes(p.id) && !reduce;
-                    return (
-                        <motion.li
-                            key={p.id}
-                            initial={fresh ? { opacity: 0, transform: 'translateY(8px)' } : false}
-                            animate={{ opacity: 1, transform: 'translateY(0px)' }}
-                            transition={{ duration: 0.3, delay: fresh ? 0.08 + i * 0.06 : 0, ease: [0.16, 1, 0.3, 1] }}
-                        >
-                            <button type="button" className={ui.mineRow} onClick={() => onOpen(p.id)}>
-                                <span className={ui.mineRowTitle}>{p.title}</span>
-                                <span className={ui.mineRowMeta}>{statusText(p)}</span>
-                            </button>
-                        </motion.li>
-                    );
-                })}
-            </ul>
+            <>
+                <p className={ui.lead}>
+                    {list.some((p) => p.status !== 'answered') ? '누르면 고치거나 감사 편지를 보낼 수 있어요.' : '누르면 보낸 감사 편지를 다시 볼 수 있어요.'}
+                </p>
+                <ul className={ui.mineList}>
+                    {list.map((p, i) => {
+                        const fresh = highlight.includes(p.id) && !reduce;
+                        return (
+                            <motion.li
+                                key={p.id}
+                                initial={fresh ? { opacity: 0, transform: 'translateY(8px)' } : false}
+                                animate={{ opacity: 1, transform: 'translateY(0px)' }}
+                                transition={{ duration: 0.3, delay: fresh ? 0.08 + i * 0.06 : 0, ease: [0.16, 1, 0.3, 1] }}
+                            >
+                                <button type="button" className={ui.tile} onClick={() => onOpen(p.id)}>
+                                    <span className={ui.tileText}>
+                                        <span className={ui.tileTitle}>{p.title}</span>
+                                        <span className={ui.tileNote}>{statusText(p)}</span>
+                                    </span>
+                                    <NextIcon />
+                                </button>
+                            </motion.li>
+                        );
+                    })}
+                </ul>
+            </>
         );
     } else {
-        rows = <p className={ui.mineEmpty}>이 기기에는 아직 내 기도가 없어요. 다른 기기에서 부탁했다면 아래에서 불러올 수 있어요.</p>;
+        rows = <p className={ui.lead}>지금은 내 기도가 없어요. 다른 기기에서 부탁했다면 아래에서 불러올 수 있어요.</p>;
     }
 
     return (
         <div className={ui.body}>
             <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>내 기도</h2>
-            <p className={ui.lead}>
-                {keyValue
-                    ? '내가 부탁한 기도예요. 같은 열쇠를 넣은 기기에서는 어디서든 똑같이 보여요.'
-                    : '이 기기에서 부탁한 기도를 여기서 다시 볼 수 있어요.'}
-            </p>
             {rows}
 
             {keyValue && (
-                <section className={ui.keyBox} aria-labelledby={keyTitleId}>
-                    <h3 id={keyTitleId} className={ui.keyTitle}>PC·휴대폰 다른 기기에서도</h3>
-                    <p className={ui.keyLead}>같은 열쇠를 넣은 기기에서는 어디서든 고치고, 지우고, 감사 편지를 보낼 수 있어요.</p>
-                    <p className={ui.keyLabel}>내 기도 열쇠</p>
+                <section className={ui.device} aria-labelledby={keyTitleId}>
+                    <h3 id={keyTitleId} className={ui.head}>다른 휴대폰이나 PC에서도</h3>
+                    <p className={ui.sub}>‘내 기도 열쇠’ 번호를 넣으면 똑같이 볼 수 있어요.</p>
                     <p className={ui.keyNum}>{formatKey(keyValue)}</p>
-                    <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={onKeySend}>다른 기기로 보내기</button>
                 </section>
             )}
 
-            <div className={ui.keyMore}>
+            <div className={ui.actions} onClickCapture={holdFirst}>
+                {keyValue && (
+                    <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onKeySend}>다른 기기로 보내기</button>
+                )}
                 <button ref={loadRef} type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onKeyLoad}>
                     다른 기기에서 부탁한 기도 불러오기
                 </button>
@@ -103,7 +119,7 @@ export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], o
                 )}
                 {keyValue && confirm && (
                     <div ref={confirmRef} className={ui.confirm} role="group" aria-labelledby={confirmId}>
-                        <p className={ui.confirmTitle} id={confirmId}>이 기기에서 내 기도를 지울까요?</p>
+                        <p className={ui.head} id={confirmId}>이 기기에서 내 기도를 지울까요?</p>
                         <p className={ui.confirmText}>
                             기도는 그대로 남아요. 열쇠 번호 {formatKey(keyValue)}만 있으면 언제든 다시 불러올 수 있어요.
                             교회나 가족이 함께 쓰는 기기라면 지워 두세요.
@@ -128,7 +144,8 @@ export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], o
     );
 };
 
-// QR 그림: 링크(열쇠는 # 뒤)를 진짜 QR로. 그림 그리는 부분은 이 화면을 열 때만 불러온다
+// QR 그림: 링크(열쇠는 # 뒤)를 진짜 QR로. 그림 그리는 부분은 이 화면을 열 때만 불러온다.
+// 카메라가 읽으려면 둘레에 네 칸만큼 흰 자리가 있어야 하는데, 흰 시트의 여백이 그 자리를 맡는다 (PrayerUI 의 qrBox)
 const useQr = (text) => {
     const [qr, setQr] = useState(null);
     useEffect(() => {
@@ -142,10 +159,10 @@ const useQr = (text) => {
                 let d = '';
                 for (let r = 0; r < n; r += 1) {
                     for (let c = 0; c < n; c += 1) {
-                        if (code.isDark(r, c)) d += `M${c + 4} ${r + 4}h1v1h-1z`;
+                        if (code.isDark(r, c)) d += `M${c} ${r}h1v1h-1z`;
                     }
                 }
-                if (alive) setQr({ size: n + 8, d });
+                if (alive) setQr({ size: n, d });
             })
             .catch(() => {
                 if (alive) setQr(null);
@@ -192,18 +209,18 @@ export const PrayerKeySend = ({ titleId, keyValue, onBack, onToast }) => {
 
     return (
         <div className={ui.body}>
-            <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>다른 기기로 보내기</h2>
+            <BackToMine onBack={onBack} />
+            <h2 id={titleId} className={ui.title}>다른 기기로 보내기</h2>
             <p className={ui.lead}>다른 기기의 ‘내 기도’에서 ‘불러오기’를 누르고 이 번호를 적으면 돼요.</p>
             <div className={ui.keyCopy}>
                 <p className={ui.keyNum}>{shown}</p>
-                <button type="button" className={ui.btn} onClick={copy}>번호 복사</button>
+                <button type="button" className={`${ui.btn} ${ui.btnSecondary}`} onClick={copy}>번호 복사</button>
             </div>
             <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} onClick={share}>카카오톡으로 나에게 보내기</button>
             <p className={ui.keyHelp}>공유 창에서 카카오톡 → ‘나와의 채팅’을 고르세요. PC 카카오톡에서 그 링크를 누르면 번호를 적지 않아도 바로 열려요.</p>
             <div className={ui.qrBox}>
                 {qr ? (
                     <svg className={ui.qr} viewBox={`0 0 ${qr.size} ${qr.size}`} role="img" aria-label="내 기도 열쇠 QR 코드" shapeRendering="crispEdges">
-                        <rect width={qr.size} height={qr.size} fill="#fff" />
                         <path d={qr.d} fill="#1d1d1f" />
                     </svg>
                 ) : (
@@ -211,8 +228,7 @@ export const PrayerKeySend = ({ titleId, keyValue, onBack, onToast }) => {
                 )}
                 <p>휴대폰 카메라로 이 그림을 찍으면 그 휴대폰에서도 내 기도가 열려요.</p>
             </div>
-            <p className={ui.keyWarn}>열쇠를 아는 사람은 내 기도를 고치거나 지울 수 있어요. 다른 사람에게는 알려 주지 마세요.</p>
-            <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onBack}>내 기도로 돌아가기</button>
+            <p className={ui.keyHelp}>열쇠를 아는 사람은 내 기도를 고치거나 지울 수 있어요. 다른 사람에게는 알려 주지 마세요.</p>
         </div>
     );
 };
@@ -238,7 +254,8 @@ export const PrayerKeyLoad = ({ titleId, busy, error, merging, onSubmit, onBack,
 
     return (
         <form className={ui.body} onSubmit={submit} noValidate>
-            <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>내 기도 불러오기</h2>
+            <BackToMine onBack={onBack} />
+            <h2 id={titleId} className={ui.title}>내 기도 불러오기</h2>
             <p className={ui.lead}>다른 기기의 ‘내 기도’에 있는 열쇠 번호 8자리를 적어 주세요.</p>
             <label className={ui.label} htmlFor={inputId}>내 기도 열쇠</label>
             <input
@@ -270,9 +287,6 @@ export const PrayerKeyLoad = ({ titleId, busy, error, merging, onSubmit, onBack,
                 카카오톡으로 받은 링크를 누르면 적지 않아도 바로 불러와요. 열쇠를 잊으셨으면 중보기도팀(교회{' '}
                 <a href={CHURCH_TEL.href}>{CHURCH_TEL.label}</a>)에 말씀해 주세요.
             </p>
-            <div className={ui.keyMore}>
-                <button type="button" className={`${ui.btn} ${ui.btnSecondary} ${ui.btnBlock}`} onClick={onBack}>내 기도로 돌아가기</button>
-            </div>
         </form>
     );
 };

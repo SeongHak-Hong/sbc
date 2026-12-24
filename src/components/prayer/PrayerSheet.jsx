@@ -2,7 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import useMediaQuery from '../../hooks/useMediaQuery';
-import { lockPage, trapTab } from './pageHold';
+import { lockPage, trapTab, TWICE } from './pageHold';
 import { CloseIcon } from './PrayerArt';
 import ui from './PrayerUI.module.css';
 
@@ -17,9 +17,14 @@ const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children })
     const isPhone = useMediaQuery('(max-width: 767px)');
     const sheetRef = useRef(null);
     const scrollerRef = useRef(null);
+    const touched = useRef(0); // 시트가 열리거나 시트 안을 누른 때
+    const fromDim = useRef(false); // 누르기 시작한 곳이 시트 밖인지
 
     // 뒤 화면 멈추기
     useEffect(() => (open ? lockPage() : undefined), [open]);
+    useEffect(() => {
+        if (open) touched.current = performance.now();
+    }, [open]);
 
     // Esc로 닫기 (딤을 눌러 초점이 바깥에 있어도)
     useEffect(() => {
@@ -80,8 +85,14 @@ const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children })
                         ref={scrollerRef}
                         className={ui.scroller}
                         data-lenis-prevent
+                        onPointerDown={(e) => {
+                            fromDim.current = e.target === e.currentTarget;
+                        }}
                         onClick={(e) => {
-                            if (e.target === e.currentTarget) onClose();
+                            // 시트 밖을 누르면 닫는다. 적은 글을 끌어서 고르다 밖에서 뗐거나, 버튼을 두 번 누르는 사이
+                            // 시트가 열리거나 줄어서 밖에 닿은 것이면 그대로 둔다
+                            const outside = e.target === e.currentTarget && fromDim.current;
+                            if (outside && performance.now() - touched.current > TWICE) onClose();
                         }}
                     >
                         <motion.div
@@ -92,6 +103,9 @@ const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children })
                             tabIndex={-1}
                             className={ui.sheet}
                             data-lenis-prevent
+                            onClickCapture={() => {
+                                touched.current = performance.now();
+                            }}
                             {...motionProps}
                         >
                             <div className={ui.closeWrap}>

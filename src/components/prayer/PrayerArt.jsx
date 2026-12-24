@@ -1,6 +1,6 @@
 import React from 'react';
 
-// 중보기도 화면들이 함께 쓰는 작은 그림: 중보기도회(사람들) · 확인 · 닫기.
+// 중보기도 화면들이 함께 쓰는 작은 그림: 중보기도회(사람들) · 확인 · 닫기, 그리고 '내 기도' 버튼과 알림 줄의 선 그림.
 
 export const PeopleIcon = () => (
     <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
@@ -20,5 +20,26 @@ export const CheckIcon = () => (
 export const CloseIcon = () => (
     <svg viewBox="0 0 36 36" aria-hidden="true" focusable="false">
         <path d="M13 13l10 10M23 13L13 23" />
+    </svg>
+);
+
+const Line = ({ children }) => (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
+        {children}
+    </svg>
+);
+
+export const LetterIcon = () => <Line><rect x="3.5" y="5.5" width="17" height="13" rx="2.5" /><path d="M4.6 7.4l7.4 5.7 7.4-5.7" /></Line>;
+export const PencilIcon = () => <Line><path d="M5 19l.9-3.9 9.8-9.8a1.9 1.9 0 0 1 2.7 0l.3.3a1.9 1.9 0 0 1 0 2.7l-9.8 9.8L5 19z" /><path d="M13.9 7.1l3 3" /></Line>;
+export const CalendarIcon = () => <Line><rect x="4" y="5.5" width="16" height="14.5" rx="2.5" /><path d="M4 10h16M8.5 3.6v3.6M15.5 3.6v3.6M12 12.4v4.8M9.6 14.8h4.8" /></Line>;
+export const DoneIcon = () => <Line><circle cx="12" cy="12" r="8.2" /><path d="M8.4 12.2l2.5 2.5 4.8-5.2" /></Line>;
+export const TrashIcon = () => <Line><path d="M5 7h14M9.4 7V5.4c0-.8.6-1.4 1.4-1.4h2.4c.8 0 1.4.6 1.4 1.4V7M7 7l.8 11.1c.1 1.1.9 1.9 2 1.9h4.4c1.1 0 1.9-.8 2-1.9L17 7M10.5 11v5M13.5 11v5" /></Line>;
+export const ClockIcon = () => <Line><circle cx="12" cy="12" r="8.2" /><path d="M12 7.6V12l3 2" /></Line>;
+export const NextIcon = () => <Line><path d="M9.5 6l6 6-6 6" /></Line>;
+export const BackIcon = () => <Line><path d="M14.5 6l-6 6 6 6" /></Line>;
+
+export const HeartIcon = () => (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+        <path d="M12 19.6S4 15.1 4 9.6A4.1 4.1 0 0 1 12 7.8a4.1 4.1 0 0 1 8 1.8c0 5.5-8 10-8 10z" style={{ fill: 'var(--island-coral)' }} />
     </svg>
 );

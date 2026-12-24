@@ -1,4 +1,6 @@
-// 중보기도 페이지의 창(시트 · 섬의 편지)이 함께 쓰는 것: 뒤 화면 잡아 두기, 초점 가두기, 자리로 바로 가기.
+import { useEffect, useRef } from 'react';
+
+// 중보기도 페이지의 창(시트 · 섬의 편지)이 함께 쓰는 것: 뒤 화면 잡아 두기, 초점 가두기, 자리로 바로 가기, 두 번 누름 흘려보내기.
 
 // 창이 열려 있는 동안 뒤 화면이 따라 움직이지 않게 한다 (Lenis 포함). 여러 창이 겹쳐도 마지막 창이 닫힐 때 풀린다.
 // 스크롤 막대가 있던 자리는 비워 둬서(scrollbar-gutter) PC에서 화면이 옆으로 밀리지 않는다
@@ -55,4 +57,17 @@ export const trapTab = (e, box) => {
         e.preventDefault();
         first.focus();
     }
+};
+
+// 같은 자리를 두 번 누르는 습관이 있어도 괜찮게: 버튼들이 막 바뀐 뒤(what 이 바뀐 뒤) 이만큼(ms)은 누름을 흘려보낸다.
+// 열린 칸이 도로 닫히거나, 아직 읽지 않은 버튼(마무리하기 · 지우기)이 눌리지 않는다. 버튼들을 감싼 칸의 onClickCapture 에 건다
+export const TWICE = 600;
+export const useHoldFirst = (what) => {
+    const since = useRef(0);
+    useEffect(() => {
+        since.current = performance.now();
+    }, [what]);
+    return (e) => {
+        if (performance.now() - since.current < TWICE) e.stopPropagation();
+    };
 };

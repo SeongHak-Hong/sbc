@@ -40,7 +40,7 @@ const PrayerPage = () => {
     const [busy, setBusy] = useState(null);
     const [keyError, setKeyError] = useState(null);
     const [highlight, setHighlight] = useState([]);
-    const [toast, setToast] = useState({ text: '', shown: false });
+    const [toast, setToast] = useState({ text: '', shown: false, top: false }); // top: 시트가 열려 있을 때 뜬 알림
     const [hoped, setHoped] = useState(() => deviceStore.waiting()); // 섬이 떠오르기를 기다리는 내 기도
 
     const openRef = useRef(false);
@@ -55,11 +55,12 @@ const PrayerPage = () => {
     /* ── 알림 ── */
     const showToast = useCallback((text) => {
         clearTimeout(toastTimer.current);
-        setToast({ text, shown: true });
+        // 시트가 열려 있으면 화면 위에 뜬다 (아래에 뜨면 시트의 버튼을 가린다). 그사이 시트가 닫혀도 뜬 자리는 그대로
+        setToast({ text, shown: true, top: openRef.current });
         toastTimer.current = setTimeout(() => {
             setToast((t) => ({ ...t, shown: false }));
             // 사라진 뒤 글을 비워 두면 같은 알림이 다시 떠도 화면 낭독기가 읽어 준다
-            toastTimer.current = setTimeout(() => setToast({ text: '', shown: false }), 240);
+            toastTimer.current = setTimeout(() => setToast((t) => ({ ...t, text: '' })), 240);
         }, 2800);
     }, []);
     useEffect(() => () => clearTimeout(toastTimer.current), []);
@@ -327,11 +328,10 @@ const PrayerPage = () => {
     };
 
     const finishOwned = (id, message) => {
-        const backToMine = view?.fromMine;
         dropOwned(id);
-        if (message) showToast(message);
-        if (backToMine) setView({ view: 'mine' });
+        if (view?.fromMine) setView({ view: 'mine' });
         else closeSheet();
+        if (message) showToast(message); // 시트를 닫은 다음이라야 섬 화면의 알림 자리에 뜬다
     };
 
     const edit = (id, fields) => ownerRun('edit', () => prayerApi.edit(key, id, fields), (result) => {
@@ -550,7 +550,11 @@ const PrayerPage = () => {
             </PrayerSheet>
 
             {createPortal(
-                <div className={`${ui.toast} ${toast.shown ? ui.toastShown : ''}`} role="status" aria-live="polite">
+                <div
+                    className={`${ui.toast} ${(toast.text ? toast.top : sheetOpen) ? ui.toastTop : ''} ${toast.shown ? ui.toastShown : ''}`}
+                    role="status"
+                    aria-live="polite"
+                >
                     {toast.text}
                 </div>,
                 document.body,

@@ -498,7 +498,7 @@ const PrayerIsland = ({
             }));
             onBloomed();
         },
-        /** '내 기도'에서 내 섬 보러 가기 (목록에서는 그 카드로) */
+        /** '내 기도'의 '내 섬 보기' (목록에서는 그 카드로) */
         visit(id) {
             const stage = on3d(id);
             if (stage) {
