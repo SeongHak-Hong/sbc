@@ -79,7 +79,7 @@ class Glb:
                 for _ in range(clay): a = a * .5 + .5 * (np.bincount(e[:, 0], a[e[:, 1]], len(uq)) + np.bincount(e[:, 1], a[e[:, 0]], len(uq))) / m
                 col = col * (1 - np.array([0, .42, .62]) * np.clip((.55 - a) / .55, 0, 1)[:, None])
             a = np.clip((a - .12) / .88, 0, 1) ** 1.15; a = np.maximum(a, .16)
-            keep = np.isin(uq[:, 9], [IDS['lamp']]); a = np.where(keep, 1, a); col = col * (SH + (1 - SH) * a[:, None]) * (.80 + .20 * a[:, None])
+            keep = np.isin(uq[:, 9], [IDS['lamp'], IDS['water']]); a = np.where(keep, 1, a); col = col * (SH + (1 - SH) * a[:, None]) * (.80 + .20 * a[:, None])
         nv = len(uq); A = np.zeros((nv, 4), np.int16); A[:, :3] = uq[:, :3]; Bn = np.zeros((nv, 4), np.int8); Bn[:, :3] = uq[:, 3:6]
         Cc = np.zeros((nv, 4), np.uint8); Cc[:, :3] = np.clip(np.round(col * 255), 0, 255); Cc[:, 3] = uq[:, 9]
         ia = s.push(A.tobytes(), 34962, stride=8, componentType=5122, count=nv, type='VEC3', min=[int(x) for x in A[:, :3].min(0)], max=[int(x) for x in A[:, :3].max(0)])

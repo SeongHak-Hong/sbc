@@ -3,7 +3,7 @@ import bpy, bmesh, math, random
 import numpy as np
 from mathutils import Vector, Matrix, Euler, noise
 
-IDS = dict(none=0, roof=1, door=2, glass=3, lamp=4, water=5, heart=6, grass=7, bell=9, gold=10, leaf=11, bloom=12)
+IDS = dict(none=0, roof=1, door=2, glass=3, lamp=4, water=5, heart=6, grass=7, fish=8, bell=9, gold=10, leaf=11, bloom=12)
 
 def hexc(h):
     h = h.lstrip('#'); return tuple(int(h[i:i+2], 16) / 255 for i in (0, 2, 4))

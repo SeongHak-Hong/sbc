@@ -18,9 +18,17 @@ const LAMBERT = THREE.ShaderChunk.lights_lambert_pars_fragment; const FLAT = 'fl
 if (!LAMBERT.includes(FLAT)) console.warn('three.js 판이 바뀌어 찰흙 빛을 못 넣었어요');
 const CLAY = LAMBERT.replace(FLAT, 'const vec3 wrap = vec3(.90, .72, .60); vec3 dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + wrap ) / ( 1. + wrap ) );');
 
-// 장난감 재질: 꼭짓점 색 + 땅 굽음 + 아래쪽은 구름에 잠김 + 지붕·문 색 바꾸기 + 창문 불. clay: 동물에 쓰는 찰흙 빛
-export function toy({ roof, door, lit = 0, clay = false } = {}) {
-  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); if (clay) { m.defines = { CLAY: 1 }; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; }      // 안쪽 면까지 그려야 턱 밑처럼 스치듯 보이는 곳에 가는 틈이 비치지 않아요
+// 물: 흰 얼룩 대신, 가는 빛줄이 그물처럼 천천히 어른거려요
+const WATER = `
+  vec2 hash2(vec2 p) { return fract(sin(vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)))) * 43758.5453); }
+  float web(vec2 p, float t, float w) { vec2 n = floor(p); vec2 f = fract(p); float a = 8.; float b = 8.;
+    for (int j = -1; j <= 1; j++) for (int i = -1; i <= 1; i++) { vec2 g = vec2(float(i), float(j)); float d = length(g + .5 + .36 * sin(t + 6.2831 * hash2(n + g)) - f); if (d < a) { b = a; a = d; } else b = min(b, d); }
+    return 1. - smoothstep(0., w, b - a); }`;
+
+// 장난감 재질: 꼭짓점 색 + 땅 굽음 + 아래쪽은 구름에 잠김 + 지붕·문 색 바꾸기 + 창문 불
+// clay: 동물에 쓰는 찰흙 빛 · thin: 꽃잎과 잎처럼 얇은 것 (양면) · flow: 흐르는 물 (scenery.js)
+export function toy({ roof, door, lit = 0, clay = false, thin = false, flow = false } = {}) {
+  const m = new THREE.MeshLambertMaterial({ vertexColors: true }); if (thin || flow) m.side = THREE.DoubleSide; if (flow) { m.defines = { FLOW: 1 }; m.transparent = true; m.depthWrite = false; } if (clay) { m.defines = { CLAY: 1 }; m.side = THREE.DoubleSide; m.shadowSide = THREE.BackSide; }      // 안쪽 면까지 그려야 턱 밑처럼 스치듯 보이는 곳에 가는 틈이 비치지 않아요
   const own = {
     uRoof: { value: new THREE.Color(roof || '#fff') }, uDoor: { value: new THREE.Color(door || '#fff') },
     uTint: { value: new THREE.Vector2(roof ? 1 : 0, door ? 1 : 0) }, uLit: { value: lit }, uRise: { value: 0 },
@@ -31,8 +39,14 @@ export function toy({ roof, door, lit = 0, clay = false } = {}) {
     s.vertexShader = s.vertexShader
       .replace('#include <common>', `#include <common>
         uniform float uTime, uCurve, uFocusZ, uSway, uRise; uniform vec3 uRoof, uDoor; uniform vec2 uTint;
-        varying vec3 vW; varying float vPid;`)
+        varying vec3 vW; varying float vPid;
+        #ifdef FLOW
+          attribute vec4 aFlow; varying vec4 vFlow;
+        #endif`)
       .replace('#include <color_vertex>', `#include <color_vertex>
+        #ifdef FLOW
+          vFlow = aFlow;
+        #endif
         vPid = floor(color.a * 255. + .5); vColor.a = 1.;
         #ifdef USE_INSTANCING_COLOR
           if (vPid != 12.) vColor.rgb = color.rgb; // 송이마다 다른 빛깔은 꽃잎에만
@@ -42,6 +56,7 @@ export function toy({ roof, door, lit = 0, clay = false } = {}) {
           else if (vPid == 2.) vColor.rgb = mix(vColor.rgb, uDoor * min(1.2, l / .26), uTint.y); }`)
       .replace('#include <project_vertex>', `
         vec4 wPos = vec4(transformed, 1.); if (wPos.y < -1.) wPos.y = -1. + (wPos.y + 1.) * .4; // 섬 밑동 끝은 구름에 잠기게
+        if (vPid == 8.) wPos.x += sin(uTime * 6.5 + wPos.z * 16. + modelMatrix[1][1] * 40.) * .034 * (1. - smoothstep(-.17, .05, wPos.z)); // 금붕어 꼬리 (크기가 저마다 달라 박자도 달라요)
         #ifdef USE_INSTANCING
           wPos = instanceMatrix * wPos;
         #endif
@@ -56,19 +71,36 @@ export function toy({ roof, door, lit = 0, clay = false } = {}) {
     s.fragmentShader = s.fragmentShader
       .replace('#include <common>', `#include <common>
         uniform float uTime, uNight, uLit, uFocusZ; uniform vec3 uMist, uHaze; uniform vec2 uHazeR; uniform sampler2D uGrass;
-        varying vec3 vW; varying float vPid;`)
+        varying vec3 vW; varying float vPid; ${WATER}
+        #ifdef FLOW
+          varying vec4 vFlow;
+        #endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float pid = floor(vPid + .5); vec3 glow = vec3(0.);
         if (pid == 7.) diffuseColor.rgb *= .955 + .13 * texture2D(uGrass, vW.xz * .19).r;
         else if (pid == 3.) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .78, .40), uLit * .9); glow = uLit * vec3(.34, .22, .07) * (.7 + uNight * 1.1); }
         else if (pid == 4.) glow = vec3(.50, .34, .12) * (.12 + uNight * .60);
-        else if (pid == 5.) { float w = sin(vW.x * 9. + sin(vW.z * 7. + uTime * 1.1) * 1.3 + uTime * .9) * sin(vW.z * 8. - uTime * 1.3); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .98, 1.), smoothstep(.55, .95, w) * .55); }`)
+        else if (pid == 5.) { vec2 p = vW.xz + .05 * sin(vW.zx * 9. + uTime * .5); float part = smoothstep(-.35, .75, sin(vW.x * 3.1 + uTime * .31) * sin(vW.z * 3.7 - uTime * .23)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .98, 1.), web(p * 4.4, uTime * .55, .15) * (.10 + .34 * part)); }
+        else if (pid == 8.) diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.42, .78, .92), .14 + .30 * web(vW.xz * 4.4, uTime * .55, .15)); // 물 바로 아래에서 헤엄치는 금붕어
+        #ifdef FLOW
+          { float u = vFlow.x; float y = vFlow.y; float fall = vFlow.z; float e = abs(u); const vec3 foam = vec3(1.18, 1.38, 1.46);
+            float part = .35 + .65 * smoothstep(-.5, .8, sin(y * 3.1 - uTime * .7) * sin(y * 1.3 + u * 2.4 + uTime * .3));
+            float s = web(vec2(u * 1.7 + 3., y * 1.8 - uTime * .85), uTime * .5, .15) * part; // 잔잔한 물결: 흐르는 쪽으로 길쭉한 빛줄
+            float w = sin(u * 7. + sin(y * 2.1 - uTime * 3.1) * .9 + 1.3) + .7 * sin(u * 13. + sin(y * 3.3 - uTime * 4.3) * .8) + .6 * sin(u * 4.1 - y * 1.4 + uTime * 3.2); // 떨어지는 물줄기
+            vec3 c = mix(vec3(.17, .78, 1.0), vec3(.50, 1.05, 1.10), smoothstep(.25, 1., e)); c = mix(c, vec3(.58, 1.08, 1.24), fall * .8);
+            c = mix(c, foam, max(mix(s * .46, smoothstep(-.5, 1.6, w) * .85, fall), smoothstep(.82, 1., e) * mix(.45, .5, fall))); c = mix(c, foam, smoothstep(.04, .30, fall) * (1. - smoothstep(.35, .85, fall)) * .55); // 섬 끝에서 꺾이는 자리의 흰 물살
+            float r = length(vec2(u * .19, y - .10)); c = mix(c, foam, (1. - fall) * max(.85 * (1. - smoothstep(.025, .065, r)), .42 * smoothstep(.45, .95, sin(r * 74. - uTime * 5.)) * (1. - smoothstep(.06, .20, r)))); // 물이 떨어지는 자리
+            diffuseColor = vec4(c, vFlow.w * (1. - fall * smoothstep(.70, 1., e) * .85)); }
+        #endif`)
       .replace('#include <opaque_fragment>', `
         { float fr = 1. - max(dot(normal, normalize(vViewPosition)), 0.); outgoingLight += diffuseColor.rgb * fr * fr * fr * mix(.30, .22, uNight) + glow; }
+        #ifdef CLAY
+          { float white = smoothstep(.42, .74, min(diffuseColor.r, min(diffuseColor.g, diffuseColor.b))); outgoingLight *= 1. + uNight * white * vec3(.58, .80, .66); } // 하얀 털은 저녁에도 하얗게
+        #endif
         #include <opaque_fragment>
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uMist, 1. - smoothstep(-1.80, -.55, vW.y));
         gl_FragColor.rgb = mix(gl_FragColor.rgb, uHaze, smoothstep(uHazeR.x, uHazeR.y, uFocusZ - vW.z) * .72);`);
   };
-  m.customProgramCacheKey = () => (clay ? 'toy-clay' : 'toy');
+  m.customProgramCacheKey = () => (clay ? 'toy-clay' : flow ? 'toy-flow' : 'toy');
   return m;
 }

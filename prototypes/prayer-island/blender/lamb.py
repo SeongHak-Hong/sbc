@@ -9,8 +9,9 @@ PX = TALL / 535
 # ───────── 양: 졸린 눈, 시큰둥한 입, 뜨개 목도리, 작은 가방 ─────────
 def lamb(q=1.0, name='lamb', droop=7.6):
     """q: 촘촘함. 내 동물은 1, 멀리 서 있는 이웃은 작게. droop: 눈꺼풀이 바깥으로 처지는 각"""
-    WOOL, WOOL_LOW, BELLY, SKIN, SKIN_LOW = col('#E4D0B3'), col('#E4C8AB'), col('#EADABE'), col('#F1E4E0'), col('#EFDCD6'); PINK, EAR_IN, EAR_DEEP = col('#F08EA2'), col('#F07A50'), col('#E2542A')
+    WOOL, WOOL_LOW, BELLY, SKIN, SKIN_LOW = col('#F7F2E8'), col('#F4ECE0'), col('#F6F0E5'), col('#F5E2DA'), col('#F1D5CB'); PINK, EAR_IN, EAR_DEEP = col('#F08EA2'), col('#F07A50'), col('#E2542A')
     KNIT, KNIT_LOW, BAG, BAG_LOW, FLAP, STRAP, DARK = col('#E3E0C2'), col('#C5BF8E'), col('#DAD0A2'), col('#CBBB86'), col('#978E52'), col('#EBD8CF'), col('#2C2222')
+    FLEECE = (.95, .80, .66)      # 털 골에 도는 빛깔. 미색이 살짝 도는 흰 털이라 옅은 살굿빛으로만 (2026-12-24 사용자: 양털은 미색이 살짝 섞인 흰색)
     n = lambda t: max(60, int(t * q)); far = q < .6; fine = lambda c: c * 1.35 if far else c; out = {}
 
     # ── 머리: 살(얼굴)과 털(정수리 + 단발처럼 퍼진 옆머리 + 앞머리 세 덩이)
@@ -36,7 +37,7 @@ def lamb(q=1.0, name='lamb', droop=7.6):
         for s in (-1, 1): r = np.sqrt(((P[:, 0] - s * 101) / 34) ** 2 + ((P[:, 2] - 304) / 30) ** 2 + np.maximum(0, P[:, 1] + 20) ** 2 / 900); c = mixc(c, PINK, .74 * np.exp(-r * r * 1.1))
         return c
     k = Clay(f'{name}_head', PX)
-    k.solid(wool, (-170, -165, 236), (170, 185, 545), fine(3.4), wool_c, n(6800), hide=skin, deep=10, shade=WOOLY)
+    k.solid(wool, (-170, -165, 236), (170, 185, 545), fine(3.4), wool_c, n(6800), hide=skin, deep=10, shade=FLEECE)
     k.solid(skin, (-130, -130, 240), (130, 110, 430), fine(6.0), skin_c, n(3600), hide=wool, deep=7, shade=FLESH)
     # 귀: 윗선이 곧고 아래로 불룩한 잎. 옅은 겉이 속을 덮고, 아래로 살굿빛 속이 비어져 나온다
     for s in (-1, 1):
@@ -76,8 +77,8 @@ def lamb(q=1.0, name='lamb', droop=7.6):
     def trunk(P): return lump(P, (0, 0, 115), (108.5, 107, 62), up=134, p=2.0, pz=2.35)
     def knob(P): return np.linalg.norm(P - np.array([1.5, 100, 91]), axis=1) - 23.5
     def body(P): return melt(trunk(P), knob(P), 8)
-    def body_c(P, N): return mixc(col('#E4BC92'), BELLY, step(50, 150, P[:, 2]) * .9 + .1)
-    k = Clay(f'{name}_body', PX); k.solid(body, (-116, -114, 46), (116, 134, 262), fine(5.5), body_c, n(5200), shade=WOOLY)
+    def body_c(P, N): return mixc(col('#EFDFCD'), BELLY, step(50, 150, P[:, 2]) * .9 + .1)
+    k = Clay(f'{name}_body', PX); k.solid(body, (-116, -114, 46), (116, 134, 262), fine(5.5), body_c, n(5200), shade=FLEECE)
     # 목도리: 앞 왼쪽 끝에서 시작해 오른쪽 어깨 → 등 → 왼쪽 어깨를 돌아 첫 가닥 밑으로 들어가고, 거기서 끝자락이 배 위로 늘어진다
     G = [-20, -10, 5, 30, 60, 90, 140, 180, 230, 270, 300, 330, 350, 374]
     gx, gz = smooth_table(G, [210, 217, 230, 241, 242, 236, 238, 239, 237, 236, 238, 235, 233, 230]); _, gr = smooth_table(G, [101, 107, 111, 109, 106, 103, 102, 102, 102, 103, 101, 95, 90, 83]); HZ, TR, AMP = 10.5, 13.5, 6.8

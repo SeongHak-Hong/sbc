@@ -6,6 +6,7 @@ import * as THREE from 'three';
 import { SCENE_URL } from './assets.js';
 import { loadFriend, loadModel, makePet, pose } from './pets.js';
 import { BRIDGE, PATH_MAX, PETS, lookOf } from './rules.js';
+import { drift, school, stream } from './scenery.js';
 import { SKY, U, toy } from './toy.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -158,12 +159,14 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
   let N = 0; let node = []; // 길에 뜬 섬들 (setIsles 가 채워요)
   const home = new THREE.Mesh(GEO.home, toy({ roof: ROOFS[0] })); home.castShadow = home.receiveShadow = true; scene.add(home);
   const HOME = INFO.home; const bell = new THREE.Mesh(GEO.bell, toy()); bell.position.fromArray(HOME.bell); bell.castShadow = true; scene.add(bell);
+  const thin = toy({ thin: true }); const vine = new THREE.Mesh(GEO.vine, thin); vine.castShadow = vine.receiveShadow = true; scene.add(vine); // 문을 감은 장미 넝쿨
+  const village = [home, bell, vine]; // 땅이 둥글게 굽어서, 화면 밖인지는 거리로 한꺼번에 가려요 (따로 가리면 멀리서 넝쿨만 먼저 사라져요)
 
   function build(p) {
     const k = lookOf(p.id); const type = `islet_${(k % 6) + 1}`; const g = new THREE.Group();
     const mat = toy({ roof: ROOFS[(k * 3 + 1) % ROOFS.length], door: DOORS[(k * 2 + 1) % DOORS.length] });
     const mesh = new THREE.Mesh(GEO[type], mat); mesh.castShadow = mesh.receiveShadow = true; g.add(mesh); scene.add(g);
-    return { id: p.id, type, info: INFO[type], g, mesh, mat, laid: 0, extra: 0, lit: mat.userData.u.uLit, gifts: [] };
+    return { id: p.id, type, info: INFO[type], g, mesh, mat, laid: 0, extra: 0, lit: mat.userData.u.uLit, gifts: [], fish: INFO[type].pond && school(g, GEO, thin, INFO[type].pond, 'pond', k) };
   }
   /** 그 섬의 기도가 지금 어떤 모습인지 입혀요: 놓인 칸, 창문 불빛, 감사 편지가 온 섬의 꽃 장식 */
   function dress(n, p) {
@@ -174,7 +177,7 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
 
   // 여러 번 되풀이되는 것들은 한꺼번에 그려요
   const inst = (geo, count, mat = toy()) => { const m = new THREE.InstancedMesh(geo, mat, count); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; };
-  const planks = inst(GEO.plank, PATH_MAX * BRIDGE); const slabs = inst(GEO.slab, 420); const posts = inst(GEO.post, PATH_MAX * 2); const pebbles = inst(GEO.pebble, 60); const blooms = inst(GEO.bridge_flower, PATH_MAX * 8);
+  const planks = inst(GEO.plank, PATH_MAX * BRIDGE); const slabs = inst(GEO.slab, 420); const posts = inst(GEO.post, PATH_MAX * 2); const blooms = inst(GEO.bridge_flower, PATH_MAX * 8);
   const railMat = toy(); const rails = new THREE.Mesh(new THREE.BufferGeometry(), railMat); rails.castShadow = rails.receiveShadow = true; rails.frustumCulled = false; scene.add(rails);
 
   /* ── 광장 꽃밭: 끝난 기도 하나에 꽃 한 송이. 누구의 어떤 기도였는지는 드러내지 않아요 (빛깔은 자리마다 정해 둔 것) ── */
@@ -182,17 +185,9 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
   const bed = inst(GEO.bed_bloom, BED.length); BED.forEach((_, i) => bed.setColorAt(i, TINT[(i * 3 + (i >> 2)) % 5]));
   const bedMid = BED.reduce((v, p) => v.add(new V3(...p)), new V3()).divideScalar(BED.length);
 
-  /* ── 떨어지는 물: 섬 가장자리에서 구름으로 ── */
-  (() => {
-    const a = new V3().fromArray(HOME.fall[0]); const b = new V3().fromArray(HOME.fall[1]); const d = b.clone().sub(a).setY(0).normalize(); const s = new V3(-d.z, 0, d.x); const pos = []; const uv = []; const idx = []; const K = 22;
-    for (let i = 0; i <= K; i++) { const t = i / K; const c = b.clone().addScaledVector(d, .10 + .42 * (1 - Math.exp(-3 * t))); c.y = .0 - 2.55 * t ** 1.7 - .02; const w = .17 + .12 * t; pos.push(...c.clone().addScaledVector(s, w).toArray(), ...c.clone().addScaledVector(s, -w).toArray()); uv.push(0, t, 1, t); if (i < K) { const q = i * 2; idx.push(q, q + 1, q + 2, q + 1, q + 3, q + 2); } }
-    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-    const m = new THREE.Mesh(g, new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { uSea: { value: grain }, uTime: U.uTime, uCurve: U.uCurve, uFocusZ: U.uFocusZ, uNight: U.uNight },
-      vertexShader: `${curveGLSL} varying vec2 vUv; void main(){ vUv = uv; vec4 p = modelMatrix * vec4(position, 1.); p.y -= bend(p.z); gl_Position = projectionMatrix * viewMatrix * p; }`,
-      fragmentShader: `uniform sampler2D uSea; uniform float uTime, uNight; varying vec2 vUv; void main(){ float n = texture2D(uSea, vec2(vUv.x * .22 + .1, vUv.y * .30 - uTime * .16)).r * .6 + texture2D(uSea, vec2(vUv.x * .35 + .5, vUv.y * .42 - uTime * .23)).r * .4;
-        float e = smoothstep(0., .16, vUv.x) * (1. - smoothstep(.84, 1., vUv.x)); vec3 c = mix(vec3(.36, .70, .90), vec3(1.), smoothstep(.36, .66, n + vUv.y * .25)); c = mix(c, c * vec3(.72, .72, .95), uNight * .7); gl_FragColor = vec4(c, e * (1. - smoothstep(.62, 1., vUv.y)) * .95);\n #include <colorspace_fragment>\n }` }));
-    m.renderOrder = 5; scene.add(m);
-  })();
+  /* ── 물: 분수에서 물받이로 떨어져, 물길을 지나 섬 끝에서 구름으로 ── */
+  village.push(stream(scene, HOME.spout, { drop: .205, reach: .06, fade: false }), stream(scene, HOME.way, { rings: true })); village.forEach((o) => { o.frustumCulled = false; });
+  const minis = drift(scene, GEO, INFO); const pool = school(scene, GEO, thin, HOME.pool, 'pool'); // 떠다니는 작은 섬들 · 분수에 사는 금붕어
 
   /* ── 불빛 번짐 (저녁) ── */
   const glows = (() => {
@@ -261,11 +256,11 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
     L.zEnd = L.z0 + (N - 1) * L.D; let k = 0; let z = gate - .02; const last = L.zEnd + (L.wide ? 4.2 : 5.4);
     while (z < last && k < 420) { const [dx, dzz] = dir(z); const r = rnd(); const e = clamp((last - z) / 2.6, 0, 1); const f = .30 + .70 * e; put(slabs, k++, pathX(z) + (r - .5) * .05, -.035 - r * .02 - (1 - e) * .34, z, Math.atan2(dx, dzz) + (r - .5) * .16, [(.62 + r * .05) * f, .8, .66 * (.5 + .5 * e)]); z += .405 * dzz; }
     slabs.count = k; slabs.instanceMatrix.needsUpdate = true;
-    // 떠다니는 작은 돌
-    let pb = 0; node.forEach((n) => { for (let j = 0; j < 3; j++) { const a = (rnd() - .2) * 2.4 * n.s; const f = 1.35 + rnd() * .4; put(pebbles, pb++, n.pos.x + Math.sin(a) * n.info.r[0] * f * (L.wide ? 1 : .78), -.35 - rnd() * .8, n.pos.z - Math.cos(a) * n.info.r[1] * f, rnd() * 6, .5 + rnd() * .7); } }); pebbles.count = Math.min(60, pb); pebbles.instanceMatrix.needsUpdate = true;
+    node.forEach(() => { for (let j = 0; j < 15; j++) rnd(); }); // 예전에 작은 돌을 놓던 만큼 건너뛰어, 구름 자리는 그대로 두어요
+    glow.push(...minis.set(node, L));
     // 마을 섬 둘레 구름과 넓은 구름밭
     for (let j = 0; j < 22; j++) { const a = -.5 + (j / 21) * (Math.PI + 1.0); const f = .96 + rnd() * .28; cl.push([Math.cos(a) * HOME.r[0] * f, -1.50 - rnd() * .34, Math.sin(a) * HOME.r[1] * f + .35, 3.0 + rnd() * 1.4, 1.5 + rnd() * .5, .95, rnd()]); }
-    const f1 = HOME.fall[1]; for (let j = 0; j < 4; j++) cl.push([f1[0] - .35 + rnd() * .5, -1.86 + rnd() * .12, f1[2] + .6 + rnd() * .3, 1.7 + rnd() * .7, 1.1 + rnd() * .3, .9, rnd()]);
+    const f1 = [HOME.way[HOME.way.length - 1][0], 0, HOME.way[HOME.way.length - 1][2]]; for (let j = 0; j < 4; j++) cl.push([f1[0] - .35 + rnd() * .5, -1.86 + rnd() * .12, f1[2] + .6 + rnd() * .3, 1.7 + rnd() * .7, 1.1 + rnd() * .3, .9, rnd()]);
     const span = (L.wide ? 13 : 6.5); const lane = L.wide ? 5 : 3; let ln = 0; for (let zz = -15; zz < last + 9; zz += L.wide ? .34 : .55) { ln = (ln + 2) % lane; const w = 3.0 + rnd() * 2.6; cl.push([((ln + rnd()) / lane * 2 - 1) * span, -1.95 + rnd() * .20, zz, w, w * (.44 + rnd() * .10), .62 + rnd() * .30, rnd()]); }
     puffs.setAll(cl, [[0, 0, ...HOME.r], ...node.map((n) => [n.pos.x, n.pos.z, ...n.info.r])]); glows.setAll(glow);
     horizon.setAll(L.wide ? FAR.wide : FAR.tall, L.wide ? size.h : size.w);
@@ -470,7 +465,7 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
     raf = requestAnimationFrame(frame); const dt = Math.min(.05, (now - last) / 1000 || .016); last = now; const calm = mode === 'letter' && !fly && tweens.size === 0; U.uTime.value += reduced ? 0 : dt * (calm ? .25 : 1); const t = U.uTime.value;
     stepTweens(dt); if (fly) { fly.t += dt; const k = clamp(fly.t / fly.d); const e = inOut(k); const to = target(); for (const q in to) cam[q] = lerp(fly.from[q], to[q], e); if (k >= 1) { const f = fly; fly = null; f.ok?.(); } } else Object.assign(cam, target());
     if (cheerT > 0) cheerT -= dt; if (swing > 0) { swing = Math.max(0, swing - dt * .24); bell.rotation.z = Math.sin(U.uTime.value * 7.2) * .62 * swing; }
-    applyCam(); stepMe(dt, t); stepCrowd(t, calm, dt); petals.step(dt); renderer.render(scene, camera); after.forEach((f) => f());
+    applyCam(); stepMe(dt, t); stepCrowd(t, calm, dt); minis.step(t, cam.z); pool.step(t); village.forEach((o) => { o.visible = cam.z < 31; }); node.forEach((n) => n.fish?.step(t)); petals.step(dt); renderer.render(scene, camera); after.forEach((f) => f());
     // 느린 기기에서는 화면 촘촘함부터 낮춰요
     acc += dt; nf += 1; if (acc >= 1) { stat.fps = Math.round(nf / acc); stat.calls = renderer.info.render.calls; stat.tris = renderer.info.render.triangles; acc = 0; nf = 0; if (document.hasFocus?.() !== false && stat.fps < 34) slow += 1; else slow = Math.max(0, slow - 1); if (slow >= 3 && quality > .5) { quality = quality > .8 ? .75 : .5; slow = 0; resize(size.w, size.h, topY); } }
   }

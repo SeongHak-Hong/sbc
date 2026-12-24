@@ -4,9 +4,10 @@ from parts import *
 PX = TALL / 560; EL = 2.5
 
 def rabbit(q=1.0, name='rabbit', droop=0.0):
-    FUR, FUR_LOW, EAR, BLUSH, WHITE, WHITE_LOW, PLUM, PLUM_UP = col('#DFD9CB'), col('#D8CFB9'), col('#D5C8B4'), col('#DE9FAE'), col('#DDCFBD'), col('#C4A98E'), col('#62454D'), col('#805D64')
-    NOSE, MOUTH, TONGUE, PINK, PINK_LOW, STRAP, CREAM, PETAL, SEED = col('#EDB08A'), col('#7C3A2F'), col('#CB7E70'), col('#DEC6BA'), col('#D8B8A8'), col('#DDBDA8'), col('#E4D9BF'), col('#E9D6CC'), col('#E4B45F')
-    DUSK = (.86, .70, .47); n = lambda t: max(60, int(t * q)); far = q < .6; fine = lambda c: c * 1.35 if far else c; out = {}
+    FUR, FUR_LOW, EAR, BLUSH, WHITE, WHITE_LOW, PLUM, PLUM_UP = col('#F2EFEA'), col('#EDE7DD'), col('#F0D8D0'), col('#EFA9B8'), col('#F1E9DF'), col('#D9C3B0'), col('#62454D'), col('#805D64')
+    NOSE, MOUTH, TONGUE, PINK, PINK_LOW, STRAP, CREAM, PETAL, SEED = col('#EDB08A'), col('#7C3A2F'), col('#CB7E70'), col('#E8CCC2'), col('#E2BDB0'), col('#E3BFAF'), col('#EFE6D2'), col('#F3DDD5'), col('#EDBB62')
+    DUSK = (.90, .78, .68);      # 털 골에 도는 빛깔 (2026-12-24 사용자: 토끼는 좀 더 하얗게)
+    n = lambda t: max(60, int(t * q)); far = q < .6; fine = lambda c: c * 1.35 if far else c; out = {}
 
     # ── 머리: 둥근 머리, 곧게 선 넓적한 귀(앞이 움푹하다), 귀 옆의 꽃
     def skull(P): return lump(P, (0, 0, 366), (163, 156, 98), up=158, p=2.05, pz=np.where(P[:, 2] > 366, 2.0, 2.75))
@@ -16,7 +17,7 @@ def rabbit(q=1.0, name='rabbit', droop=0.0):
         f = round_box(np.where(z > 640, top, (np.abs(x - np.interp(z, ZS, CX)) - np.interp(z, ZS, HW)) * .97), np.abs(y) - 25 + np.where(y < 0, 7.5 * step(2.5, -4, inner(P)), 13 * np.minimum(1, np.where(z > 640, np.hypot((x - 93.5) / 63, (z - 640) / 76), np.abs(x - np.interp(z, ZS, CX)) / np.interp(z, ZS, HW))) ** 2 * step(0, 12, y)), 20); return f      # 앞은 움푹하고 뒤는 볼록하다
     def inner(P): return bone(np.stack([np.abs(P[:, 0]), P[:, 2]], 1), (91, 646), (72.5, 545), 29.5, 15.5)
     def fur_c(P, N): r2 = ((np.abs(P[:, 0]) - 113) / 31) ** 2 + ((P[:, 2] - 321) / 22) ** 2 + np.maximum(0, P[:, 1] + 30) ** 2 / 1500; return mixc(mixc(FUR_LOW, FUR, step(272, 380, P[:, 2])), BLUSH, .78 * np.exp(-r2))
-    def ear_c(P, N): i, f = inner(P), step(5, -5, P[:, 1] - 31 - (P[:, 2] - 548) * .112); return mixc(mixc(FUR, EAR, step(1.5, -3.5, i) * f), col('#B79C78'), .42 * np.exp(-((i + .6) / 1.9) ** 2) * f)
+    def ear_c(P, N): i, f = inner(P), step(5, -5, P[:, 1] - 31 - (P[:, 2] - 548) * .112); return mixc(mixc(FUR, EAR, step(1.5, -3.5, i) * f), col('#D8AFA0'), .42 * np.exp(-((i + .6) / 1.9) ** 2) * f)
     k = Clay(f'{name}_head', PX, DUSK)
     k.solid(skull, (-171, -164, 260), (171, 164, 532), fine(6.0), fur_c, n(5000), hide=lambda P: ears(P), deep=6)
     k.solid(ears, (-166, -14, 470), (166, 82, 724), fine(3.2), ear_c, n(6600), hide=skull, deep=6)
@@ -27,7 +28,7 @@ def rabbit(q=1.0, name='rabbit', droop=0.0):
         for a in spin: c, s_ = math.cos(a), math.sin(a); d = melt(d, lump(q, (33.5 * c, -1, 33.5 * s_), (23.5, 9, 16.2), back=7, p=2.15, axes=[[c, 0, s_], [0, 1, 0], [-s_, 0, c]]), 1.6)
         return melt(d, lump(q, (0, 2.5, 0), (18, 4, 16), back=5.5), 1.6)      # 뒤에서도 꽃잎이 가운데로 모여 보이게
     def seed(P): return lump((P - FC) @ A.T, (0, -4, 0), (17.5, 9, 15.5), back=5)
-    k.solid(petals, FC - 62, FC + 62, fine(3.0), lambda P, N: mixc(PETAL, col('#EFD6A2'), step(0, -.5, N @ A[1] * -1)), n(3000), hide=lambda P: np.minimum(skull(P), seed(P)), deep=3, shade=(.95, .66, .56))
+    k.solid(petals, FC - 62, FC + 62, fine(3.0), lambda P, N: mixc(PETAL, col('#F6DFC4'), step(0, -.5, N @ A[1] * -1)), n(3000), hide=lambda P: np.minimum(skull(P), seed(P)), deep=3, shade=(.96, .76, .68))
     k.solid(seed, FC - 24, FC + 24, fine(3.4), SEED, n(320), shade=(.80, .46, .16))
     face = facing(skull, el=EL); AT = (0, 0, 278); out['head'] = k.done(AT)
 
@@ -66,7 +67,7 @@ def rabbit(q=1.0, name='rabbit', droop=0.0):
     for s, nm in SIDES:
         def slit(P): return limb(P, [(s * 127.5, -31, 150), (s * 126.5, -30, 130), (s * 125.5, -17, 108)], [.6, 2.8, 4.0], 2)
         def arm(P): return carve(melt(limb(P, [(s * 66, -2, 231), (s * 128, -7, 157), (s * 137, -9, 135)], [21, 24.5, 24.3], 10), bone(P, (s * 115, -13, 156), (s * 117, -20, 128.5), 11.5, 11.3), 3), slit(P), 3)
-        k = Clay(f'{name}_arm{nm}', PX, DUSK); k.solid(arm, np.array([s * 104. - 62, -44, 104]), np.array([s * 104. + 62, 24, 258]), fine(3.2), lambda P, N: mixc(mixc(FUR_LOW, FUR, step(108, 190, P[:, 2]) * .8 + .2), col('#B98F62'), step(4.5, -.5, slit(P)) * .55), n(3400)); out['arm' + nm] = k.done((s * 66, -2, 231))
+        k = Clay(f'{name}_arm{nm}', PX, DUSK); k.solid(arm, np.array([s * 104. - 62, -44, 104]), np.array([s * 104. + 62, 24, 258]), fine(3.2), lambda P, N: mixc(mixc(FUR_LOW, FUR, step(108, 190, P[:, 2]) * .8 + .2), col('#D3AE94'), step(4.5, -.5, slit(P)) * .55), n(3400)); out['arm' + nm] = k.done((s * 66, -2, 231))
 
     # ── 다리: 곧은 기둥, 발끝이 살짝 나와 있다
     for s, nm in SIDES:

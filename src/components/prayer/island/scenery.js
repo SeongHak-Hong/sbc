@@ -1,0 +1,90 @@
+// 기도 섬 · 살아 있는 풍경: 분수에서 섬 끝까지 흐르는 물, 연못의 금붕어, 떠다니는 작은 섬 (모델은 blender/garden.py)
+import * as THREE from 'three';
+import { toy } from './toy.js';
+
+const V3 = THREE.Vector3;
+const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* ── 물길 ── */
+/** 지나는 자리 [x, y, z, 반너비] 를 따라 흐르다가, 끝에서는 나아가던 쪽으로 포물선을 그리며 떨어지는 물 한 줄기. drop: 떨어지는 높이, reach: 앞으로 뻗는 거리, fade: 아래로 갈수록 스르르 사라지는지, rings: 첫머리에 물 떨어지는 물결이 있는지 */
+function ribbon(way, { drop, reach, fade, rings }) {
+  const P = way.map(([x, y, z, w]) => ({ p: new V3(x, y, z), w, a: 1 })); const a = P[P.length - 2].p; const b = P[P.length - 1]; const d = b.p.clone().sub(a).setY(0).normalize(); const K = fade ? 18 : 6;
+  for (let i = 1; i <= K; i++) { const t = i / K; P.push({ p: new V3(b.p.x + d.x * reach * (1 - (1 - t) ** 2), b.p.y - drop * t ** 1.8, b.p.z + d.z * reach * (1 - (1 - t) ** 2)), w: b.w * (1 + (fade ? .30 : .1) * t), a: fade ? 1 - ss(.50, 1, t) : 1 - .6 * ss(.7, 1, t) }); }
+  const pos = []; const flow = []; const idx = []; const C = 6; let run = rings ? 0 : 10; let side = null; // C: 가로로 나눈 칸
+  P.forEach((q, i) => {
+    const f = P[Math.min(P.length - 1, i + 1)].p; const e = P[Math.max(0, i - 1)].p; const t = f.clone().sub(e); const len = t.length() || 1; const fall = ss(.25, .85, -t.y / len); if (i) run += q.p.distanceTo(P[i - 1].p);
+    if (Math.hypot(t.x, t.z) > .002) side = new V3(-t.z, 0, t.x).normalize();
+    for (let j = 0; j <= C; j++) { const u = (j / C) * 2 - 1; pos.push(q.p.x + side.x * q.w * u, q.p.y - (1 - fall) * .004 * u * u, q.p.z + side.z * q.w * u); flow.push(u, run, fall, q.a); if (i && j) { const n = i * (C + 1) + j; idx.push(n - C - 2, n - 1, n - C - 1, n - 1, n, n - C - 1); } }
+  });
+  const n = pos.length / 3; const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('aFlow', new THREE.Float32BufferAttribute(flow, 4)); g.setIndex(idx);
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(Array.from({ length: n * 3 }, (_, i) => (i % 3 === 1 ? 1 : 0)), 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(n * 4).fill(1), 4)); return g;
+}
+/** 물 한 줄기를 그려요. 섬 위에서는 물길로, 섬 끝에서는 폭포로 끊김 없이 이어져요 */
+export function stream(parent, way, opt = {}) {
+  const m = new THREE.Mesh(ribbon(way, { drop: 2.5, reach: .55, fade: true, rings: false, ...opt }), toy({ flow: true })); m.receiveShadow = true; m.renderOrder = 5; m.frustumCulled = false; parent.add(m); return m;
+}
+
+/* ── 금붕어 ── */
+const FISH = { // [빛깔, 크기, 도는 폭(물 너비의 몇 배), 빠르기, 첫 자리, 가운데에서 비켜난 만큼]
+  pond: [['fish_gold', .88, .44, .30, 0, [0, 0]], ['fish_koi', 1.02, .38, .25, 2.5, [-.03, .02]], ['fish_sun', .70, .30, .36, 4.3, [.05, -.03]]],
+  pool: [['fish_gold', .74, .60, .24, .6, [0, 0]], ['fish_koi', .70, .62, .20, 2.9, [0, 0]], ['fish_sun', .62, .58, .27, 4.7, [0, 0]]], // 분수에서는 가운데 기둥을 돌아요
+};
+/** 물 [x, y, z, 돌린 각, 반너비, 반깊이] 에 금붕어를 풀어요. step(t) 으로 헤엄쳐요 */
+export function school(parent, GEO, mat, [x, y, z, turn, a, b], kind = 'pond', from = 0) {
+  const pond = new THREE.Group(); pond.position.set(x, y, z); pond.rotation.y = turn; parent.add(pond);
+  const all = FISH[kind].map(([k, s, r, w, ph, [ox, oz]]) => { const m = new THREE.Mesh(GEO[k], mat); m.scale.setScalar(s); m.receiveShadow = true; pond.add(m); return { m, r, w, ph: ph + from, ox, oz }; });
+  // 쉬었다 가듯 빨라졌다 느려졌다 하며 돌고, 도는 폭도 조금씩 달라져요
+  const at = (f, t) => { const q = f.ph + t * f.w + .42 * Math.sin(t * .53 + f.ph * 2); const r = kind === 'pool' ? f.r - .115 * Math.cos(q * 4) : f.r * (1 + .16 * Math.sin(q * 2 + f.ph)); // 분수는 네 잎 모양이라 잎마다 바깥으로 부풀어요
+    return [f.ox + Math.cos(q) * a * r, f.oz + Math.sin(q) * b * r]; };
+  return { step(t) { all.forEach((f) => { const [px, pz] = at(f, t); const [qx, qz] = at(f, t + .12); f.m.position.set(px, Math.sin(t * 1.1 + f.ph) * .003, pz); f.m.rotation.y = Math.atan2(qx - px, qz - pz); }); } };
+}
+
+/* ── 떠다니는 작은 섬 ── */
+// 자리는 손으로 정했어요: 큰 것·중간 것·부스러기를 섞고, 이름표와 다리는 가리지 않게
+// 섬길 곁: [모양, 옆으로(그 섬이 있는 쪽이 +), 높이, 앞뒤(섬에서 앞으로 +), 크기, 돌린 각]
+const TALL = [
+  [['shroom', 2.02, .20, 3.05, .62, -.3], ['crumb', 2.45, -.05, 4.25, .42, 1]],
+  [['pines', 1.92, .02, 3.05, .74, .2], ['crumbs', 2.36, .25, 1.75, .40, 0]],
+  [['nest', 2.05, .25, 2.85, .56, -.2], ['crumb', 1.62, -.10, 3.95, .50, 2.4]],
+  [['swing', 1.90, .00, 3.10, .66, -.15], ['crumbs', 2.45, .10, 4.55, .40, 1.2]],
+  [['bloom', 2.02, .20, 2.75, .50, .4], ['crumbs', 2.20, .00, 3.95, .44, 2]],
+  [['lamp', 1.90, .02, 3.05, .62, -.1], ['crumb', 2.42, .20, 1.70, .34, 1.8]],
+  [['mail', 2.04, .20, 2.90, .60, -.25], ['crumb', 2.42, -.05, 4.10, .46, .6]],
+  [['spring', 1.90, .02, 3.05, .66, -.2], ['crumbs', 2.45, .10, 4.50, .38, 0]],
+];
+// 넓은 화면: 옆으로 = 큰 섬 바깥 끝에서 화면 끝까지를 0~1 로
+const WIDE = [
+  [['shroom', .55, .10, -.55, .74, -.3], ['crumb', .15, .25, 1.55, .50, 1]],
+  [['pines', .62, .05, .10, .92, .2], ['crumbs', .18, .30, -1.60, .60, 0]],
+  [['nest', .45, .30, .55, .62, -.2], ['crumb', .92, .05, -.70, .80, 2.4]],
+  [['swing', .66, -.05, -.30, .86, -.15], ['crumbs', .20, .20, 1.60, .52, 1.2]],
+  [['bloom', .46, .25, .80, .56, .4], ['crumbs', .86, .10, -.60, .66, 2]],
+  [['lamp', .62, .00, -.25, .80, -.1], ['crumb', .12, .30, 1.50, .42, 1.8]],
+  [['mail', .50, .20, .45, .68, -.25], ['crumbs', .95, .05, -.85, .74, .6]],
+  [['spring', .64, .00, .00, .86, -.2], ['crumb', .16, .30, -1.65, .52, 0]],
+];
+// 마을 섬 곁: [모양, x, 높이, z, 크기, 돌린 각]. 십자가 뒤 하늘은 비워 둬요
+const HOME = {
+  tall: [['shroom', 3.02, -.12, 5.15, .50, -.3], ['crumbs', -3.02, .02, 4.75, .40, 0], ['crumb', 3.55, .42, 3.30, .34, 1], ['pines', -4.35, 1.75, -6.6, .52, .3], ['bloom', 4.45, 1.55, -5.6, .50, 0], ['crumb', 3.75, 2.55, -7.4, .56, 2]],
+  wide: [['mail', -4.70, .10, 2.95, .66, .3], ['crumbs', -7.15, .05, 2.75, .60, 0], ['swing', 4.72, 1.05, -5.6, .62, -.2], ['crumb', 3.72, -.05, 3.05, .52, 1], ['bloom', -4.55, 1.95, -6.2, .46, .2], ['crumb', -3.70, 2.75, -7.0, .50, 2]],
+};
+/** 작은 섬들을 띄워요. set(섬들, 화면 꼴) 로 자리를 잡고, step(t, 보고 있는 자리) 로 물에 뜬 듯 천천히 오르내려요. lamps: 저녁에 켤 불빛 [x, y, z, 크기] */
+export function drift(scene, GEO, INFO) {
+  const mat = toy({ thin: true }); const pool = {}; let on = []; let near = 9;
+  const make = (k) => { const name = `mini_${k}`; const m = new THREE.Mesh(GEO[name], mat); m.receiveShadow = true; m.frustumCulled = false; if (INFO[name].way) stream(m, INFO[name].way, { drop: 2.3, reach: .42 }); scene.add(m); return m; };
+  return {
+    set(node, L) {
+      const used = {}; on = []; near = L.wide ? 9 : 14; const lamps = []; // 세로 화면은 아래쪽으로 더 가까운 곳까지 보여요
+      const put = ([k, , , , s, yaw], x, y, z, flip = 1) => {
+        const list = (pool[k] ||= []); const n = (used[k] = (used[k] || 0) + 1); const m = list[n - 1] || (list.push(make(k)), list[n - 1]); m.scale.setScalar(s); m.rotation.set(0, yaw * flip, 0); m.position.set(x, y, z); m.updateMatrix(); on.push({ m, y, z, ph: x * 1.7 + z * .9 });
+        (INFO[`mini_${k}`].lamps || []).forEach((l) => { const v = new V3(l[0], l[1], l[2]).applyMatrix4(m.matrix); lamps.push([v.x, v.y, v.z, l[3] * s * 1.7]); });
+      };
+      (L.wide ? HOME.wide : HOME.tall).forEach((d) => put(d, d[1], d[2], d[3]));
+      const edge = L.side + 1.84; const room = Math.max(.9, L.W / 2 - edge);
+      node.forEach((n) => (L.wide ? WIDE : TALL)[n.i % 8].forEach((d) => put(d, n.s * (L.wide ? edge + room * d[1] : d[1]), d[2], n.pos.z + d[3], n.s)));
+      Object.entries(pool).forEach(([k, list]) => list.forEach((m, i) => { if (i >= (used[k] || 0)) m.visible = false; })); return lamps;
+    },
+    // 땅이 둥글게 굽어서 화면 밖인지는 거리로 가려요
+    step(t, focus) { on.forEach(({ m, y, z, ph }) => { const d = z - focus; m.visible = d > -33 && d < near; if (!m.visible) return; m.castShadow = d > -10; m.position.y = y + Math.sin(t * .55 + ph) * .055; m.rotation.z = Math.sin(t * .38 + ph * 2) * .016; }); },
+  };
+}
