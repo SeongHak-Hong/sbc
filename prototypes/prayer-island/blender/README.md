@@ -12,6 +12,7 @@
 CC0라서 출처를 적지 않아도 되지만, 만든 분은 이름을 적어 주면 고맙다고 해요.
 나머지(섬, 다른 집 두 채, 장미 문과 종, 시냇물, 꽃밭, 다리, 등불, 선물 셋)와 오르골 그림, 단추 그림은 `kit.py`, `build.py`, `songs.py`, `menu.py`로 직접 만들었어요.
 나무와 덤불, 풀꽃도 `plants.py`로 잎을 한 장씩 겹쳐 만들었어요. 크기만 받은 소품의 나무에 맞췄어요.
+섬 가장자리에 드리운 풀, 바위 밑동, 디딤돌, 꽃 화분은 `land.py`로 만들었어요.
 동물 여섯은 미드저니 그림을 보고 `soft.py`로 한 마리씩 빚었어요. 기본 캐릭터 모음은 쓰지 않았어요.
 
 ## 다시 만들기
@@ -46,6 +47,9 @@ node "$B/menu.mjs" $W "src/components/prayer/island/models/menu"
 # 구름: 개발 서버에서 blender/clouds.html 을 열고 그림 열한 장을 $W/clouds 에 받은 뒤
 node "$B/tex.mjs" "$W/clouds" $M
 
+# 풀밭과 돌에 덧칠하는 붓 자국 무늬 (1초). 시안과 홈페이지 폴더에 같은 것을 하나씩 넣어요
+foreach ($d in $M, "src/components/prayer/island/models") { node "$B/grain.mjs" $d }
+
 # 3D 를 받는 동안 먼저 보여 주는 첫 화면 그림 네 장 (약 20초). 개발 서버를 켜 두고 찍어요. 홈페이지 폴더에만 넣어요
 node "$B/still.mjs" "src/components/prayer/island/models"
 ```
@@ -55,6 +59,7 @@ node "$B/still.mjs" "src/components/prayer/island/models"
 - `kit.py`: 둥근 덩어리, 상자, 원통 같은 모델링 도구. 꼭짓점마다 색과 번호(지붕, 문, 창문 …)를 칠해요.
 - `build.py`: 받은 소품의 색을 맑게 바꾸고, 섬과 집을 만들고, 멀리 서 있는 가벼운 동물까지 GLB 하나로 내보내요.
 - `plants.py`: 나무 여섯, 덤불과 울타리 다섯, 풀꽃 여섯. 파일에는 모양을 한 벌씩만 담고(`plant_…`), 섬에는 심을 자리만 적어요(`extras.plants`). 화면에서 받은 뒤에 `scenery.js`의 `plant`가 그 자리에 심어요. 땅에 드리운 그늘은 `build.py`의 `compose`가 미리 구워요.
+- `land.py`: 땅과 길. 섬 가장자리에 드리운 풀(`fringe`)과 둥근 바위 밑동(`crag`), 저마다 다르게 닳은 디딤돌 네 가지(`FLAGS`)와 그 틈의 풀·이끼, 꽃 화분(`pot`, `bouquet`)이에요. 디딤돌을 길에 놓는 일과 다리 난간(통나무와 밧줄)은 길이가 화면마다 달라서 `scenery.js`의 `trail`과 `railing`이 해요.
 - `glb.py`: 구석마다 그늘을 구워 색에 섞고 GLB로 써요. `build.py`와 `friends.py`가 함께 써요.
 - `soft.py`: 찰흙 도구. 덩어리를 부드럽게 녹여 붙이고 겉면 하나로 뽑아요. 겉면이 하나라 털 사이가 비지 않아요.
 - `lamb.py`, `bear.py`, `rabbit.py`, `cat.py`, `dog.py`, `fox.py`: 그림을 보고 빚은 친구들. 한 마리가 파일 하나예요.
@@ -65,11 +70,12 @@ node "$B/still.mjs" "src/components/prayer/island/models"
 - `menu.py`: PC 오른쪽 위의 단추 그림. 음표(찬양 듣기), 목록판(목록), 작은 섬(섬으로), 모은 두 손(기도 부탁), 하트를 붙인 편지(내 기도).
 - 꽃밭은 `build.py`의 `flower_bed`(흙과 돌 테두리)와 `bed_bloom`(꽃 한 송이)이에요. 꽃 자리 스물여섯 곳은 `BED`로 함께 내보내고, 몇 송이가 피어 있을지는 화면에서 정해요.
 - `clouds.js`, `clouds.html`: 구름 굽기. 크고 작은 덩이를 쌓아 부피를 만들고 햇빛이 스며드는 정도를 계산해요. 색은 넣지 않고 빛의 세기만 담아서, 낮과 저녁을 그림 한 벌로 써요.
-- `tex.mjs`: 구운 구름을 화면용 세 장으로 묶어요. `horizon.webp`(지평선에 솟은 먼 구름), `puffs.webp`(섬을 받치는 구름), `sea.webp`(구름바다). `grain.webp`는 풀밭과 물결에 쓰는 무늬라 따로 굽지 않아요.
-- `pack.mjs`: GLB를 휴대폰에서 빨리 받게 줄여요 (약 5.0MB → 2.1MB, 모양은 그대로).
-- `still.mjs`: 3D가 뜨기 전에 그 자리에 놓는 그림(`still-tall`, `still-wide`의 낮과 저녁). 실제 화면을 그대로 찍어서 3D가 그 위로 떠도 섬이 움직이지 않아요. 섬 모델이나 첫 화면의 섬 자리(`frame.js`)를 바꾸면 다시 찍어요.
+- `tex.mjs`: 구운 구름을 화면용 세 장으로 묶어요. `horizon.webp`(지평선에 솟은 먼 구름), `puffs.webp`(섬을 받치는 구름), `sea.webp`(구름바다).
+- `grain.mjs`: `grain.webp`를 그려요. 빨강은 빛 받은 풀끝, 초록은 그늘진 풀포기, 파랑은 넓고 옅은 얼룩이에요. 풀밭은 셋 다, 돌은 얼룩만 써요 (`toy.js`).
+- `pack.mjs`: GLB를 휴대폰에서 빨리 받게 줄여요 (약 5.2MB → 2.2MB, 모양은 그대로).
+- `still.mjs`: 3D가 뜨기 전에 그 자리에 놓는 그림(`still-tall`, `still-wide`의 낮과 저녁). 실제 화면을 그대로 찍어서 3D가 그 위로 떠도 섬이 움직이지 않아요. 섬 모델이나 첫 화면의 섬 자리(`frame.js`)를 바꾸면 다시 찍어요. 다리는 기도마다 달라서 치우고 찍는데, 이름이 `bridge`인 것을 찾아 치워요.
 - 지붕·문 색은 모델이 아니라 화면(`world.js`)에서 섬마다 바꿔요.
-- 기도 부탁을 보낸 뒤에 보이는 그림(`isle-rising.webp`)은 실제 화면에서 섬이 구름 위로 떠오르는 순간(`__stage.rise`)을 찍은 거예요. 집이나 나무를 바꾸면 다시 찍어요.
+- 기도 부탁을 보낸 뒤에 보이는 그림(`isle-rising.webp`)은 실제 화면에서 섬이 구름 위로 떠오르는 순간(`__stage.rise`)을 찍은 거예요. 집이나 나무, 땅을 바꾸면 다시 찍어요. 난간은 섬이 다 떠오른 뒤에 길에서 뻗어 나와서 이 그림에는 없어요.
 
 ## 새 친구 만들기
 

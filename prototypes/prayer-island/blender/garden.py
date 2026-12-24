@@ -6,6 +6,7 @@ import numpy as np
 from mathutils import Vector as V, Matrix, noise
 from kit import IDS, hexc, mix, smooth
 from glb import CACHE, SHADE, extract
+import land
 
 RAD = math.radians
 def frame(p, y, z, s=1.0):
@@ -91,10 +92,10 @@ def lotus(S, p, r, hue, rnd):
     for i, (n, l, a0, a1, w) in enumerate(((7, 1.0, 66, 58, 25), (5, .80, 42, 26, 34))):
         for j in range(n): y = turn((1, 0, 0), up, q + i * 26 + j * 360 / n); petal(S, frame(p, y, up), r * .10, 0, r * l, a0, a1, w, h, .7, 3, 2, 0, .55)
     S.dome(frame(V(p) + up * r * .16, (0, 1, 0), up), r * .22, r * .12, 7, hexc('#FFE59A'), hexc('#F2BE5C'), 'none')
-def tuft(S, p, h, rnd, n=6, tone=None, spread=.55):
-    """풀 한 포기: 가느다란 잎이 바깥으로 휘어진다"""
-    q = rnd.uniform(0, 360)
-    for j in range(n): a = RAD(q + j * 360 / n + rnd.uniform(-22, 22)); o = V((math.cos(a), math.sin(a), 0)); d = o * spread * rnd.uniform(.5, 1.1) + V((0, 0, 1)); leaf(S, V(p) + o * h * .06, d, V((0, 0, 1)) * .4 - o, h * rnd.uniform(.72, 1.08), h * .105, tone or rnd.choice(GREENS), -.30, .30, 3)
+def tuft(k, p, h, rnd, n=6):
+    """소품 곁에 풀 한 포기 (land.py). 소품과 따로 모아 두면 build.py 의 grassy 가 함께 놓는다"""
+    if not hasattr(k, 'grass'): k.grass = land.Mass()
+    land.tuft(k.grass, p, h * .92, rnd, n + 3)
 
 # ───────── 문을 감은 장미 넝쿨 ─────────
 ARC, TOP, LEG = .86, 1.95, .86; HALF = math.pi * ARC / 2      # 문의 반지름, 아치 가운데 높이, 기둥 자리, 꼭대기에서 어깨까지의 길이
@@ -201,7 +202,7 @@ def stream(k, W, zf, rim, rnd):
     for s, sizes in ((-1, (.092, .054, .070, .044, .080, .060, .100, .048, .066)), (1, (.064, .096, .050, .074, .046, .088, .056, .072))):
         edge = [((p.x + r.x * s * h, p.y + r.y * s * h), (r.x * s, r.y * s)) for p, r, h in zip(W, R, H)]; spots = bank(k, edge[1:], zf, rnd, sizes, off=.46, keep=lambda x, y: rim(x, y) < .950 and (W[0] - V((x, y, 0))).length > .175, extra=.5); every += spots
         for i, (c, r, o) in enumerate(spots):
-            if i % 4 == 1 and clear(q := c + o * (r + .055)): tuft(S, (q.x, q.y, zf(q.x, q.y) - .004), rnd.uniform(.13, .19), rnd, rnd.choice((5, 6, 7)))
+            if i % 4 == 1 and clear(q := c + o * (r + .055)): tuft(k, (q.x, q.y, zf(q.x, q.y) - .004), rnd.uniform(.13, .19), rnd, rnd.choice((5, 6, 7)))
             if i % 4 == 3:
                 for e in range(rnd.choice((2, 3))): q = c + o * (r + rnd.uniform(.05, .10)) + V((-o.y, o.x, 0)) * (e - 1) * .075; z = zf(q.x, q.y); g = rnd.uniform(.050, .085); k.tube([(q.x, q.y, z), (q.x + .006, q.y, z + g)], .006, ('#A5D490', '#7CBF74'), seg=4, pid='leaf', cap=False); blossom(S, V((q.x + .006, q.y, z + g)), (0, -.45, 1), rnd.uniform(.034, .042), ('white', 'pink', 'cream')[(i + e) % 3], rnd)
         i = max(j for j in range(n) if rim(W[j].x, W[j].y) < .945); q = W[i] + R[i] * s * (H[i] + .075); stone(k, q.x, q.y, zf(q.x, q.y) + .020, .118, rnd, STONES[0], tall=.80, seg=12, ring=8)      # 폭포 어귀의 큰 돌
@@ -232,7 +233,7 @@ def pond(k, rnd):
     x, y = at(.75, .60); lotus(S, V((x + .010, y + .006, .026)), .066, 'pink', rnd)
     for x, y, h in ((-.40, .33, .30), (-.33, .385, .38), (-.46, .27, .24)):                      # 부들
         top = V((x - .03, y + .02, h)); k.tube([(x, y, 0), (x - .012, y + .006, h * .55), tuple(top)], .0075, ('#A7D190', '#79B374'), seg=5, pid='leaf'); k.ball(top - V((.004, 0, .035)), (.0165, .0165, .046), ('#C08A62', '#A06F4E'), seg=8, ring=6, pid='leaf')
-    tuft(S, (-.41, .32, .0), .20, rnd, 7); tuft(S, (.50, .26, .0), .15, rnd, 6); tuft(S, (.40, -.33, .0), .12, rnd, 5); S.into(k); return k
+    tuft(k, (-.41, .32, .0), .20, rnd, 7); tuft(k, (.50, .26, .0), .15, rnd, 6); tuft(k, (.40, -.33, .0), .12, rnd, 5); S.into(k); return k
 
 # ───────── 금붕어 ─────────
 def fish(k, kind):

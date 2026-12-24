@@ -1,4 +1,4 @@
-// 기도 섬 · 살아 있는 풍경: 섬에 심는 나무와 꽃(blender/plants.py), 분수에서 섬 끝까지 흐르는 물, 연못의 금붕어, 떠다니는 작은 섬 (blender/garden.py)
+// 기도 섬 · 살아 있는 풍경: 섬에 심는 나무와 꽃(blender/plants.py), 분수에서 섬 끝까지 흐르는 물, 연못의 금붕어, 떠다니는 작은 섬(blender/garden.py), 디딤돌 길과 다리 난간(blender/land.py)
 import * as THREE from 'three';
 import { toy } from './toy.js';
 
@@ -63,6 +63,76 @@ export function school(parent, GEO, mat, [x, y, z, turn, a, b], kind = 'pond', f
   const at = (f, t) => { const q = f.ph + t * f.w + .42 * Math.sin(t * .53 + f.ph * 2); const r = kind === 'pool' ? f.r - .115 * Math.cos(q * 4) : f.r * (1 + .16 * Math.sin(q * 2 + f.ph)); // 분수는 네 잎 모양이라 잎마다 바깥으로 부풀어요
     return [f.ox + Math.cos(q) * a * r, f.oz + Math.sin(q) * b * r]; };
   return { step(t) { all.forEach((f) => { const [px, pz] = at(f, t); const [qx, qz] = at(f, t + .12); f.m.position.set(px, Math.sin(t * 1.1 + f.ph) * .003, pz); f.m.rotation.y = Math.atan2(qx - px, qz - pz); }); } };
+}
+
+/* ── 디딤돌 길 ── */
+const STONE = ['#FFF9EF', '#FAEDDF', '#F6ECF3', '#FFF3E8', '#ECEAF5', '#F8F1E2'].map((c) => new THREE.Color(c)); // 돌마다 조금씩 다른 빛깔
+// 한 줄에 놓이는 돌: [모양, 옆으로, 앞뒤로, 돌린 각]. 일곱 줄이 되풀이돼요
+const ROWS = [
+  [['a', 0, 0, .04]],
+  [['b', -.17, .01, -.05], ['c', .285, -.02, .3]],
+  [['d', -.235, 0, .1], ['d', .225, .02, 3.3]],
+  [['c', -.30, .02, 1.2], ['b', .15, -.01, 3.1]],
+  [['a', .02, 0, 3.2]],
+  [['b', -.18, -.01, 3.2], ['c', .28, .02, 2.2]],
+  [['c', -.29, -.01, 4.2], ['b', .16, .01, .06]],
+];
+/** 디딤돌과, 그 틈에 난 풀과 이끼. 돌려준 함수에 줄 [{ x, z, dx, dz: 길이 나아가는 쪽, e: 1 이다가 길 끝에서 0 }] 을 주면 그 자리에 놓아요 */
+export function trail(inst, GEO, max) {
+  const flags = {}; ['a', 'b', 'c', 'd'].forEach((k, q) => { const m = inst(GEO[`flag_${k}`], max); for (let i = 0; i < max; i++) m.setColorAt(i, STONE[(i * 5 + (i >> 2) + q * 2) % 6]); flags[k] = m; });
+  const grass = inst(GEO.edging, Math.ceil(max / 5)); const moss = inst(GEO.cushion, Math.ceil(max / 3)); const all = [...Object.values(flags), grass, moss]; const o = new THREE.Object3D(); o.rotation.order = 'YXZ';
+  return (rows, rnd) => {
+    all.forEach((m) => { m.count = 0; });
+    rows.forEach(({ x, z, dx, dz, e }, k) => {
+      const yaw = Math.atan2(dx, dz); const f = .30 + .70 * e; // 길 끝에서는 작아지며 구름에 잠겨요
+      const put = (m, u, v, y, turn, s, tip = 0) => { o.position.set(x + dz * u + dx * v, y - .035 - (1 - e) * .34, z - dx * u + dz * v); o.rotation.set((rnd() - .5) * tip, yaw + turn, (rnd() - .5) * tip); o.scale.setScalar(s); o.updateMatrix(); m.setMatrixAt(m.count, o.matrix); m.count += 1; };
+      ROWS[k % 7].forEach(([kind, u, v, turn]) => put(flags[kind], (u + (rnd() - .5) * .03) * f, v + (rnd() - .5) * .02, -rnd() * .022, turn + (rnd() - .5) * .10, (.95 + rnd() * .06) * f, .07));
+      if (e <= .8) return;
+      if (k % 5 === 2) put(grass, (Math.floor(k / 5) % 2 ? 1 : -1) * (.42 + rnd() * .05), .17, -.075, rnd() * 6.28, .92 + rnd() * .3); // 길섶의 풀은 왼쪽 오른쪽 번갈아
+      else if (k % 3 === 0) put(moss, (rnd() - .5) * .5, .20, -.085, rnd() * 6.28, .85 + rnd() * .45);
+    });
+    all.forEach((m) => { m.instanceMatrix.needsUpdate = true; });
+  };
+}
+
+/* ── 다리 난간 ── */
+const LOG = ['#DDB083', '#B07D55', '#F1D3A8'].map((c) => new THREE.Color(c)); const ROPE = ['#FFF3DC', '#D9B98C'].map((c) => new THREE.Color(c)); // 통나무: 위, 아래, 잘린 끝
+/** 널빤지 양옆을 받치는 통나무와, 기둥 사이에 느슨하게 맨 밧줄. 아직 놓이지 않은 칸도 어디까지 이어질지 보여요. 돌려준 함수에 섬들을 주면 다리마다 놓아요. grow: 길에서 섬 쪽으로 뻗은 만큼 (0~1) */
+export function railing(scene, inst, GEO, max) {
+  const mesh = new THREE.Mesh(new THREE.BufferGeometry(), toy()); mesh.castShadow = mesh.receiveShadow = true; mesh.visible = mesh.frustumCulled = false; scene.add(mesh);
+  const bars = inst(GEO.bridge_post, max * 4); const at = new THREE.Matrix4(); mesh.name = bars.name = 'bridge';
+  return (node, grow = 1) => {
+    const reach = (pts) => { const q = (pts.length - 1) * Math.max(.05, grow); const i = Math.floor(q); return i > pts.length - 2 ? pts : [...pts.slice(0, i + 1), pts[i].clone().lerp(pts[i + 1], q - i)]; };
+    const pos = []; const nor = []; const col = []; const idx = []; let count = 0;
+    const dot = (p, n, c) => { pos.push(p.x, p.y, p.z); nor.push(n.x, n.y, n.z); col.push(c.r, c.g, c.b, 0); };
+    // 점들을 따라 둥근 줄 하나를 이어요. seg: 둘레 칸 수, tint(둘레 몇째 칸, 위를 보는 정도, 길이 몇째 칸): 색, cap: 잘린 끝의 색
+    const pipe = (whole, r, seg, tint, cap) => {
+      const pts = reach(whole); const from = pos.length / 3; const last = pts.length - 1;
+      pts.forEach((p, j) => {
+        const t = pts[Math.min(j + 1, last)].clone().sub(pts[Math.max(0, j - 1)]).normalize(); const u = new V3(-t.z, 0, t.x).normalize(); const v = u.clone().cross(t);
+        for (let q = 0; q < seg; q++) { const a = (q / seg) * Math.PI * 2; const e = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); dot(p.clone().addScaledVector(e, r), e, tint(q, e.y, j)); }
+      });
+      for (let j = 0; j < last; j++) for (let q = 0; q < seg; q++) { const a = from + j * seg + q; const b = from + j * seg + ((q + 1) % seg); idx.push(a, a + seg, b, b, a + seg, b + seg); }
+      if (cap) [[0, 1], [last, last - 1]].forEach(([i, k]) => {
+        const out = pts[i].clone().sub(pts[k]).normalize(); const c = pos.length / 3; dot(pts[i].clone().addScaledVector(out, r * .35), out, cap);
+        for (let q = 0; q < seg; q++) { const p = (from + i * seg + q) * 3; dot({ x: pos[p], y: pos[p + 1], z: pos[p + 2] }, out, cap); }
+        for (let q = 0; q < seg; q++) { const a = c + 1 + q; const b = c + 1 + ((q + 1) % seg); if (i) idx.push(c, b, a); else idx.push(c, a, b); }
+      });
+    };
+    node.forEach((n) => {
+      const side = new V3(-n.dir.z, 0, n.dir.x); const along = (t, k, y) => { const p = n.at(t).addScaledVector(side, k * .335); p.y += y; return p; };
+      const lamps = (n.info.lamps || []).filter((l) => Math.abs(l[3] - .34) < .01).map((l) => new V3(l[0], l[1] - .150, l[2]).applyMatrix4(n.g.matrixWorld)); // 문 앞 등불 기둥 둘 (build.py 의 post2)
+      [-1, 1].forEach((k) => {
+        const near = n.a.clone().addScaledVector(side, k * .33).addScaledVector(n.dir, -.02).setY(.315); const far = lamps.find((p) => Math.sign(p.clone().sub(n.b).dot(side)) === k) || along(1, k, .30); const foot = far.clone(); foot.y -= .345;
+        pipe(Array.from({ length: 15 }, (_, j) => { const t = -.03 + 1.05 * j / 14; return along(t, k, -.055).lerp(foot, ss(.66, 1.02, t)); }), .040, 7, (q, up) => LOG[up > .1 ? 0 : 1], LOG[2]); // 섬 쪽 끝은 문 앞 등불 기둥 발치에 닿아요
+        const mid = [.30, .68].map((t) => { const p = along(t, k, -.03); if (t <= grow) { bars.setMatrixAt(count, at.makeTranslation(p.x, p.y, p.z)); count += 1; } return p.setY(p.y + .262); });
+        const hang = [near, ...mid, far]; const line = []; for (let j = 0; j < 3; j++) for (let q = 0; q < 9; q++) { const t = q / 9; const p = hang[j].clone().lerp(hang[j + 1], t); p.y -= .22 * t * (1 - t); line.push(p); } line.push(far);
+        pipe(line, .0165, 6, (q, up, j) => ROPE[(q + j * 2) % 6 < 3 ? 0 : 1]); // 두 가닥을 꼰 밧줄
+      });
+    });
+    bars.count = count; bars.instanceMatrix.needsUpdate = true; mesh.visible = node.length > 0;
+    const g = new THREE.BufferGeometry(); g.setIndex(idx); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(col, 4)); mesh.geometry.dispose(); mesh.geometry = g;
+  };
 }
 
 /* ── 떠다니는 작은 섬 ── */

@@ -34,9 +34,8 @@ async function browser(w, h, dpr, mobile) {
 
 // 기도 섬과 다리, 그 둘레의 등불과 그늘을 치우고 꽃밭을 비워요
 const BARE = `const w = window.__stage.world; const all = w.node[0].g.parent.children; const N = w.node.length; w.setBed(0); w.node.forEach((n) => { n.g.visible = false; });
-  all.forEach((o) => { const many = o.isInstancedMesh ? o.instanceMatrix.count : 0;
-    if ([192, 128, 32].includes(many) || (o.isMesh && !many && o.geometry.index?.count === N * 576)) o.visible = false;
-    if (many === 17) { for (let i = 0; i < N; i++) o.instanceMatrix.array.fill(0, i * 16, i * 16 + 16); o.instanceMatrix.needsUpdate = true; }
+  all.forEach((o) => { if (o.name === 'bridge') o.visible = false;
+    if (o.isInstancedMesh && o.instanceMatrix.count === 17) { for (let i = 0; i < N; i++) o.instanceMatrix.array.fill(0, i * 16, i * 16 + 16); o.instanceMatrix.needsUpdate = true; }
     if (o.renderOrder === 7) { const at = Object.values(o.geometry.attributes).find((a) => a.isInstancedBufferAttribute); for (let i = 0; i < at.count; i++) if (at.getZ(i) > 5) at.setW(i, 0); at.needsUpdate = true; } });`;
 
 async function shoot(kind, time) {

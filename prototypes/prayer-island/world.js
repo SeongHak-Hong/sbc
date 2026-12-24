@@ -2,7 +2,7 @@
 // 모델: models/island.glb (blender/build.py 로 만든 것). 여기서는 섬을 놓고, 카메라·동물·다리를 움직이기만 해요.
 // 스크롤은 가로채지 않아요. 페이지를 내린 만큼 카메라와 내 동물이 섬길을 따라 걸어요.
 import * as THREE from 'three';
-import { drift, plant, school, stream } from './scenery.js';
+import { drift, plant, railing, school, stream, trail } from './scenery.js';
 import { SKY, U, toy } from './toy.js';
 import { PETS, loadFriend, loadModel, makePet, pose } from './pets.js';
 
@@ -166,8 +166,9 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
 
   // 여러 번 되풀이되는 것들은 한꺼번에 그려요
   const inst = (geo, count, mat = toy()) => { const m = new THREE.InstancedMesh(geo, mat, count); m.castShadow = m.receiveShadow = true; m.frustumCulled = false; m.count = 0; scene.add(m); return m; };
-  const planks = inst(GEO.plank, N * BRIDGE + 1); const slabs = inst(GEO.slab, 420); const posts = inst(GEO.post, N * 2 + 2); const blooms = inst(GEO.bridge_flower, N * 8 + 1);
-  const railMat = toy(); const rails = new THREE.Mesh(new THREE.BufferGeometry(), railMat); rails.castShadow = rails.receiveShadow = true; rails.frustumCulled = false; scene.add(rails);
+  const planks = inst(GEO.plank, N * BRIDGE + 1); const posts = inst(GEO.post, N * 2 + 2); const blooms = inst(GEO.bridge_flower, N * 8 + 1);
+  const ROWS = 420; const layTrail = trail(inst, GEO, ROWS); const layRails = railing(scene, inst, GEO, N); const growRails = railing(scene, inst, GEO, 1); // growRails: 막 떠오른 섬으로 뻗어 나가는 난간
+  [planks, posts, blooms].forEach((m) => { m.name = 'bridge'; }); // 기다리는 그림을 찍을 때 이름으로 찾아 치워요 (blender/still.mjs)
 
   /* ── 광장 꽃밭: 끝난 기도 하나에 꽃 한 송이. 누구의 어떤 기도였는지는 드러내지 않아요 (빛깔은 자리마다 정해 둔 것) ── */
   const BED = HOME.bed; const TINT = ['#FFD3DD', '#FFE9B4', '#FFFFFF', '#E3D6F8', '#FFD6C0'].map((c) => new THREE.Color(c));
@@ -214,7 +215,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   const put = (m, i, x, y, z, ry, s) => { O.position.set(x, y, z); O.rotation.set(0, ry, 0); if (typeof s === 'number') O.scale.setScalar(s); else O.scale.set(...s); O.updateMatrix(); m.setMatrixAt(i, O.matrix); };
 
   function place() {
-    const rnd = rand(5); const cl = []; const glow = []; const railPos = []; const railIdx = []; const railCol = []; const railNor = [];
+    const rnd = rand(5); const cl = []; const glow = [];
     const pushLamps = (info, M) => (info.lamps || []).forEach((l) => { const v = new V3(l[0], l[1], l[2]).applyMatrix4(M); glow.push([v.x, v.y, v.z, l[3]]); });
     home.updateMatrixWorld(); pushLamps(HOME, home.matrixWorld);
     let np = 0;
@@ -227,11 +228,8 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
       n.join = P; n.a = P.clone().addScaledVector(d, .36); n.b = n.dock.clone(); n.dir = d; n.len = n.a.distanceTo(n.b); n.yaw = Math.atan2(-d.z, d.x);
       n.at = (t) => { const v = n.a.clone().lerp(n.b, t); v.y += .17 * 4 * t * (1 - t) + .035; return v; };
       n.mid = n.at(.5); pushLamps(n.info, n.g.matrixWorld);
-      // 난간 두 줄: 아직 놓이지 않은 칸도 어디까지 이어질지 보이게
-      const side = new V3(-d.z, 0, d.x); const S = 12; const w = .042; const h = .036;
-      [-1, 1].forEach((k) => { const st = railPos.length / 3; for (let j = 0; j <= S; j++) { const c = n.at(j / S).addScaledVector(side, k * .245); c.y -= .085; [[-w, -h], [w, -h], [w, h], [-w, h]].forEach(([u, v]) => { railPos.push(c.x + side.x * u, c.y + v, c.z + side.z * u); railNor.push(side.x * Math.sign(u) * .6, Math.sign(v) * .8, side.z * Math.sign(u) * .6); const t = v > 0 ? 1 : .72; railCol.push(.96 * t, .93 * t, .97 * t, 0); }); }
-        for (let j = 0; j < S; j++) for (let q = 0; q < 4; q++) { const a = st + j * 4 + q; const b = st + j * 4 + ((q + 1) % 4); railIdx.push(a, b, a + 4, b, b + 4, a + 4); } });
       // 길 쪽 기둥
+      const side = new V3(-d.z, 0, d.x);
       [-1, 1].forEach((k) => { const c = n.a.clone().addScaledVector(side, k * .33).addScaledVector(d, -.02); put(posts, np++, c.x, -.04, c.z, 0, .92); glow.push([c.x, .50, c.z, .30]); });
       // 섬을 받치는 구름
       const r = n.info.r; for (let j = 0; j < 9; j++) { const a = -.35 + (j / 8) * (Math.PI + .7); const f = .95 + rnd() * .35; const front = Math.sin(a); cl.push([x + Math.cos(a) * r[0] * f, -1.44 - rnd() * .30 - front * .06, z + Math.sin(a) * r[1] * f + .30, 2.4 + rnd() * 1.1, 1.20 + rnd() * .4, .92, rnd()]); }
@@ -240,12 +238,9 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
     });
     posts.count = np; posts.instanceMatrix.needsUpdate = true;
     put(shade, N, .7, -2.25, .3, 0, [HOME.r[0] * 2.9, 1, HOME.r[1] * 2.8]); shade.instanceMatrix.needsUpdate = true;
-    const rg = rails.geometry; rg.setIndex(railIdx); rg.setAttribute('position', new THREE.Float32BufferAttribute(railPos, 3)); rg.setAttribute('normal', new THREE.Float32BufferAttribute(railNor, 3)); rg.setAttribute('color', new THREE.Float32BufferAttribute(railCol, 4));
-    // 징검돌 길
-    L.zEnd = L.z0 + (N - 1) * L.D; let k = 0; let z = gate - .02; const last = L.zEnd + (L.wide ? 4.2 : 5.4);
-    while (z < last && k < 420) { const [dx, dzz] = dir(z); const r = rnd(); const e = clamp((last - z) / 2.6, 0, 1); const f = .30 + .70 * e; put(slabs, k++, pathX(z) + (r - .5) * .05, -.035 - r * .02 - (1 - e) * .34, z, Math.atan2(dx, dzz) + (r - .5) * .16, [(.62 + r * .05) * f, .8, .66 * (.5 + .5 * e)]); z += .405 * dzz; }
-    slabs.count = k; slabs.instanceMatrix.needsUpdate = true;
-    node.forEach(() => { for (let j = 0; j < 15; j++) rnd(); }); // 예전에 작은 돌을 놓던 만큼 건너뛰어, 구름 자리는 그대로 두어요
+    // 디딤돌 길
+    L.zEnd = L.z0 + (N - 1) * L.D; const last = L.zEnd + (L.wide ? 4.2 : 5.4); const rows = []; for (let z = gate - .02; z < last && rows.length < ROWS;) { const [dx, dz] = dir(z); rows.push({ x: pathX(z), z, dx, dz, e: clamp((last - z) / 2.6, 0, 1) }); z += .405 * dz; }
+    layTrail(rows, rand(11)); layRails(node); for (let j = rows.length + N * 15; j > 0; j--) rnd(); // 예전에 돌을 놓으며 뽑던 만큼 건너뛰어, 구름 자리는 그대로 두어요
     glow.push(...minis.set(node, L));
     // 마을 섬 둘레 구름과 넓은 구름밭
     for (let j = 0; j < 22; j++) { const a = -.5 + (j / 21) * (Math.PI + 1.0); const f = .96 + rnd() * .28; cl.push([Math.cos(a) * HOME.r[0] * f, -1.50 - rnd() * .34, Math.sin(a) * HOME.r[1] * f + .35, 3.0 + rnd() * 1.4, 1.5 + rnd() * .5, .95, rnd()]); }
@@ -261,8 +256,8 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   function setPlank(n, j, y = 0, rz = 0, sq = 1) { const t = (j + .5) / BRIDGE; const c = n.at(t); const e = n.at(Math.min(1, t + .04)).sub(n.at(Math.max(0, t - .04))); const slope = Math.atan2(e.y, Math.hypot(e.x, e.z)); O.position.set(c.x, c.y + y, c.z); O.rotation.set(0, plankY(n), 0); O.rotateZ(slope + rz); O.scale.set((n.len / BRIDGE) / .205 , sq, .64); O.updateMatrix(); planks.setMatrixAt(n.i * BRIDGE + j, O.matrix); }
   const HIDE = new THREE.Matrix4().makeScale(0, 0, 0);
   function layPlanks(n) { for (let j = 0; j < BRIDGE; j++) { if (j < n.laid) setPlank(n, j); else planks.setMatrixAt(n.i * BRIDGE + j, HIDE); } planks.count = N * BRIDGE; planks.instanceMatrix.needsUpdate = true; layBlooms(n); }
-  // 열두 칸이 넘으면 다리 옆에 꽃이 하나씩
-  function layBlooms(n) { const e = Math.min(8, n.extra); const side = new V3(-n.dir.z, 0, n.dir.x); for (let j = 0; j < 8; j++) { if (j < e) { const c = n.at(.14 + Math.floor(j / 2) * .24).addScaledVector(side, (j % 2 ? 1 : -1) * .33); put(blooms, n.i * 8 + j, c.x, c.y - .09, c.z, j * 1.3, .62); } else blooms.setMatrixAt(n.i * 8 + j, HIDE); } blooms.count = N * 8; blooms.instanceMatrix.needsUpdate = true; }
+  // 열두 칸이 넘으면 난간 바깥에 화분이 하나씩
+  function layBlooms(n) { const e = Math.min(8, n.extra); const side = new V3(-n.dir.z, 0, n.dir.x); for (let j = 0; j < 8; j++) { if (j < e) { const c = n.at(.14 + Math.floor(j / 2) * .24).addScaledVector(side, (j % 2 ? 1 : -1) * .445); put(blooms, n.i * 8 + j, c.x, c.y + .055, c.z, j * 1.3, .86); } else blooms.setMatrixAt(n.i * 8 + j, HIDE); } blooms.count = N * 8; blooms.instanceMatrix.needsUpdate = true; }
 
   /* ── 꽃밭 채우기 ── */
   const bedAt = (i, w = 1, h = w) => { const s = .94 + ((i * 7) % 10) * .018; put(bed, i, BED[i][0], BED[i][1], BED[i][2], Math.sin(i * 7.3) * .45, [s * w, s * h, s * w]); bed.instanceMatrix.needsUpdate = true; };
@@ -429,7 +424,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   /** 막 부탁한 섬처럼 첫 칸만 남겨요 */
   function fresh(i) { const n = node[i]; n.laid = 1; n.extra = 0; n.gifts.splice(0).forEach((g) => n.g.remove(g)); n.lit.value = 0; layPlanks(n); }
   /** 새 섬이 구름 속에서 떠오르는 장면 */
-  async function rise(i) { const n = node[i]; mode = 'rise'; const y0 = -4.4; const lift = (y) => { n.g.position.y = y; puffs.lift.set(n.pos.x, n.pos.z, y); }; lift(y0); const keep = n.laid; n.laid = 0; layPlanks(n); goCam(() => focusCam(i, 'bridge', tmpCam), .9); await tween(reduced ? .05 : 1.0, () => {}); await tween(reduced ? .01 : 1.9, (t) => { const q = 1 - (1 - t) ** 3; lift(lerp(y0, 0, q) + Math.sin(t * Math.PI) * .10); }); lift(0); petals.burst(n.top.clone().add(P3.set(0, -.8, .8)), 20, 1.6, 1.3); await tween(.35, () => {}); for (let k = 0; k < keep; k++) { const j = n.laid; await tween(reduced ? .01 : .34, (t) => { setPlank(n, j, 1.4 * (1 - t * t), .4 * (1 - t * t)); planks.instanceMatrix.needsUpdate = true; }); n.laid += 1; } layPlanks(n); }
+  async function rise(i) { const n = node[i]; mode = 'rise'; const y0 = -4.4; const lift = (y) => { n.g.position.y = y; puffs.lift.set(n.pos.x, n.pos.z, y); }; lift(y0); const keep = n.laid; n.laid = 0; layPlanks(n); layRails(node.filter((x) => x !== n)); goCam(() => focusCam(i, 'bridge', tmpCam), .9); await tween(reduced ? .05 : 1.0, () => {}); await tween(reduced ? .01 : 1.9, (t) => { const q = 1 - (1 - t) ** 3; lift(lerp(y0, 0, q) + Math.sin(t * Math.PI) * .10); }); lift(0); petals.burst(n.top.clone().add(P3.set(0, -.8, .8)), 20, 1.6, 1.3); await tween(.2, () => {}); await tween(reduced ? .01 : .7, (t) => growRails([n], inOut(t))); growRails([]); layRails(node); for (let k = 0; k < keep; k++) { const j = n.laid; await tween(reduced ? .01 : .34, (t) => { setPlank(n, j, 1.4 * (1 - t * t), .4 * (1 - t * t)); planks.instanceMatrix.needsUpdate = true; }); n.laid += 1; } layPlanks(n); }
 
   /* ── 매 프레임 ── */
   let last = 0; let raf = 0; let running = false; let acc = 0; let nf = 0; let slow = 0; const stat = { fps: 0, ms: 0, calls: 0, tris: 0 }; const after = new Set();

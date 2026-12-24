@@ -49,7 +49,7 @@ export function toy({ roof, door, lit = 0, clay = false, thin = false, flow = fa
         #endif
         vPid = floor(color.a * 255. + .5); vColor.a = 1.;
         #ifdef USE_INSTANCING_COLOR
-          if (vPid != 12.) vColor.rgb = color.rgb; // 송이마다 다른 빛깔은 꽃잎에만
+          if (vPid < 11.5) vColor.rgb = color.rgb; // 하나하나 다른 빛깔은 꽃잎(12)과 돌(13)에만
         #endif
         { float l = dot(vColor.rgb, vec3(.33, .5, .17));
           if (vPid == 1.) vColor.rgb = mix(vColor.rgb, uRoof * min(1.25, l / .36), uTint.x);
@@ -77,7 +77,10 @@ export function toy({ roof, door, lit = 0, clay = false, thin = false, flow = fa
         #endif`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         float pid = floor(vPid + .5); vec3 glow = vec3(0.);
-        if (pid == 7.) diffuseColor.rgb *= .955 + .13 * texture2D(uGrass, vW.xz * .19).r;
+        if (pid == 7.) { // 풀밭: 넓고 옅은 얼룩 위에, 그늘진 풀포기와 빛 받은 풀끝을 덧칠해요 (grain.webp)
+          vec3 g = texture2D(uGrass, vW.xz * .40).rgb; vec3 c = diffuseColor.rgb * (.97 + .09 * texture2D(uGrass, vW.xz * .11 + .3).b);
+          c = mix(c, c * vec3(.74, .88, .80), g.g * .62); diffuseColor.rgb = mix(c, c * vec3(1.18, 1.12, .98) + vec3(.02, .03, 0.), g.r * .62); }
+        else if (pid == 13.) { vec2 q = vW.xz + vW.y * vec2(.7, -.9); diffuseColor.rgb *= .915 + .10 * texture2D(uGrass, q * 1.45).b + .07 * texture2D(uGrass, q.yx * 3.6 + .4).b; } // 돌: 손으로 칠한 듯한 옅은 얼룩
         else if (pid == 3.) { diffuseColor.rgb = mix(diffuseColor.rgb, vec3(1., .78, .40), uLit * .9); glow = uLit * vec3(.34, .22, .07) * (.7 + uNight * 1.1); }
         else if (pid == 4.) glow = vec3(.50, .34, .12) * (.12 + uNight * .60);
         else if (pid == 5.) { vec2 p = vW.xz + .05 * sin(vW.zx * 9. + uTime * .5); float part = smoothstep(-.35, .75, sin(vW.x * 3.1 + uTime * .31) * sin(vW.z * 3.7 - uTime * .23)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(.93, .98, 1.), web(p * 4.4, uTime * .55, .15) * (.10 + .34 * part)); }
