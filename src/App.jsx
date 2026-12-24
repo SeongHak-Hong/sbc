@@ -20,7 +20,7 @@ import PostDetailPage from './pages/PostDetailPage';
 import MediaPage from './pages/MediaPage';
 import ScrollToTop from './components/ScrollToTop';
 
-// 중보기도 '기도 섬'(/prayer): 서버 함수(/api/prayer)를 만들기 전까지 개발 화면(npm run dev)에서만 연다.
+// 중보기도 '기도 섬'(/prayer): 방문자에게 여는 날까지 개발 화면(npm run dev)에서만 연다. 여는 순서는 docs/prayer-setup.md
 // 배포용 빌드에서는 이 줄이 null이 되어 페이지 코드가 아예 들어가지 않는다
 const PrayerPage = import.meta.env.DEV ? lazy(() => import('./pages/PrayerPage')) : null;
 
@@ -37,8 +37,8 @@ import AdminSchedule from './pages/admin/AdminSchedule';
 import AdminMembersNews from './pages/admin/AdminMembersNews';
 import AdminMemberBusiness from './pages/admin/AdminMemberBusiness';
 import AdminFeedback from './pages/admin/AdminFeedback';
-// 관리자 라운지 > 중보기도(중보기도팀 화면): 기도 섬과 함께 서버 함수 준비가 끝나기 전까지 개발 화면에서만 연다
-const AdminPrayer = import.meta.env.DEV ? lazy(() => import('./pages/admin/AdminPrayer')) : null;
+// 관리자 라운지 > 중보기도(중보기도팀 화면): 기도 섬(/prayer)보다 먼저 열어 팀이 시험해 본다
+const AdminPrayer = lazy(() => import('./pages/admin/AdminPrayer'));
 
 import Lenis from 'lenis';
 import './App.css';
@@ -225,9 +225,7 @@ function AppRoutes() {
                 <Route index element={<AdminDashboard />} />
                 <Route path="posts" element={<AdminPosts />} />
                 <Route path="cellgroups" element={<AdminCellgroups />} />
-                {AdminPrayer && (
-                    <Route path="prayer" element={<Suspense fallback={null}><AdminPrayer /></Suspense>} />
-                )}
+                <Route path="prayer" element={<Suspense fallback={null}><AdminPrayer /></Suspense>} />
                 <Route path="gallery" element={<AdminGallery />} />
                 <Route path="missions" element={<AdminMissions />} />
                 <Route path="schedule" element={<AdminSchedule />} />

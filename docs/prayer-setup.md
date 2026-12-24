@@ -180,7 +180,7 @@ node scripts/prayer-check.mjs
    - `legal.js`에서 `PRAYER`를 `true`로, `PRIVACY_EFFECTIVE_DATE`를 중보기도를 여는 날(예: `'2027년 1월 5일'`)로 바꿔 올리기. 이용약관은 기도 부탁을 이미 서비스로 적고 있어 그대로 둬요
    - **현장에서 받은 기도도 확인받기.** 처리방침 제1 · 2 · 7조에 넣었어요. 정할 것 두 가지: 말이나 전화로 여쭤본 동의로 충분한지(아니면 종이에 적어 받을지), 받은 종이를 옮겨 적은 뒤 어떻게 할지(파쇄를 권해요. 정해지면 처리방침 제3조에 적어요)
    - 처리방침 제13조에 '바뀌면 시행 7일 전부터 알린다'고 적혀 있어서, 이렇게 7일 앞서 올려 두면 그날부터 알리는 셈이에요
-4. **여는 날:** `import.meta.env.DEV` 조건을 풀어 주소와 메뉴 열기: `src/App.jsx`(`/prayer`, `/manager-lounge/prayer`), `src/components/Header.jsx`(공동체 > 중보기도), `src/components/admin/AdminLayout.jsx`(관리자 라운지 > 중보기도)
+4. **여는 날:** `import.meta.env.DEV` 조건을 풀어 주소와 메뉴 열기: `src/App.jsx`(`/prayer`), `src/components/Header.jsx`(공동체 > 중보기도). 관리자 라운지 > 중보기도는 팀이 먼저 시험하도록 2026-12-25에 열었어요
 
 중보기도팀 화면은 만들어 두었어요: 관리자 라운지 > 중보기도 (`src/pages/admin/AdminPrayer.jsx`, 시안 `prototypes/prayer-team-options` C안). 화요 중보기도회 순서지와 '기도했어요' 남기기, 받은 기도 확인(섬 띄우기 · 중보기도팀만 기도하기), 고친 글 · 감사 한 줄 확인, 종이로 뽑기(A4), 현장에서 받은 기도 적기(아래), 열쇠를 잃어버린 분께 새 열쇠 드리기를 여기서 해요. 확인 전 기도는 순서지와 종이에 들어가지 않아요. '기도했어요'는 그 주 화요일(화요일이 아니면 지난 화요일) 기도회 날짜로 남아요.
 
