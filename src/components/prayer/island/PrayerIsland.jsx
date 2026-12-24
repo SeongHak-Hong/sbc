@@ -9,7 +9,7 @@ import { Paws, SoundIcon, TagFace } from './IslandBits';
 import IslandList, { State } from './IslandList';
 import Papers from './IslandPapers';
 import { BRIDGE, GOAL, isThanks, labelOf, PET_NAMES, PETS, planksOf } from './rules';
-import { buzz, play, setSound, soundOn } from './sound';
+import { buzz, hush, inIsland, play, setSound, soundOn } from './sound';
 import ui from '../PrayerUI.module.css';
 import s from './Island.module.css';
 
@@ -80,6 +80,7 @@ const PrayerIsland = ({
     const [rang, setRang] = useState(() => deviceStore.bellToday());
     const [pet, setPet] = useState(myPet);
     const [sound, setSoundOn] = useState(soundOn);
+    const [heard, setHeard] = useState(soundOn); // 찬양을 한 번이라도 켰으면 첫 화면에서도 끄고 켤 수 있게
     const [evening] = useState(isEvening);
 
     const rootRef = useRef(null);
@@ -211,6 +212,16 @@ const PrayerIsland = ({
     useEffect(() => {
         if (stage3d === 'ready') stageRef.current?.setActive(!listMode && !paused);
     }, [stage3d, listMode, paused]);
+
+    /* ── 찬양: 섬에 있는 동안만 흐르고, 편지나 시트를 열면 작아진다 ── */
+    useEffect(() => {
+        inIsland(true);
+        return () => inIsland(false);
+    }, []);
+    useEffect(() => {
+        hush(paused || open === 'letter');
+    }, [paused, open]);
+
     useEffect(() => {
         if (!ready || !walkSoon.current) return undefined;
         walkSoon.current = false;
@@ -542,8 +553,9 @@ const PrayerIsland = ({
         wait(reduced ? 0 : 260).then(() => setOpen((now) => (now === 'pets' ? null : now)));
     };
     const toggleSound = () => {
-        setSound(!sound);
         setSoundOn(!sound);
+        setHeard(true);
+        setSound(!sound).then((title) => title && onToast(ISLAND.song(title)));
         play.step();
     };
     const toggleView = () => {
@@ -635,7 +647,10 @@ const PrayerIsland = ({
                         {!news && status === 'error' && (
                             <button type="button" className={`${ui.btn} ${s.glass}`} onClick={onRetry}>기도 제목 다시 불러오기</button>
                         )}
-                        {!news && status === 'ready' && total > 0 && <p className={s.pill}>기도 {total}번이 모였어요</p>}
+                        {!news && !heard && status === 'ready' && total > 0 && <p className={s.pill}>기도 {total}번이 모였어요</p>}
+                        {heard && (
+                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={toggleSound}>{sound ? '찬양 끄기' : '찬양 듣기'}</button>
+                        )}
                         <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
                     </div>
                 </section>
@@ -680,7 +695,7 @@ const PrayerIsland = ({
                         <Paws count={prayed.size} />
                     </button>
                 )}
-                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-pressed={sound} aria-label={sound ? '소리 끄기' : '소리 켜기'} onClick={toggleSound}>
+                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-pressed={sound} aria-label={sound ? '찬양과 소리 끄기' : '찬양과 소리 켜기'} onClick={toggleSound}>
                     <SoundIcon on={sound} />
                 </button>
                 {!failed && (

@@ -1,7 +1,7 @@
 // 기도 섬 · 화면 동작 (2026-12-23 시안)
 // 주소 뒤에 붙여 볼 수 있는 것: ?perf=1 (초당 화면 수), ?time=eve (저녁), ?view=list (목록), ?pet=lamb (내 동물)
 import { PRAYERS, TODAY, GARDEN, GOAL, VERSE, TUESDAY, PET_NAMES, GIFTS, HELLO } from './data.js';
-import { soundOn, setSound, play, buzz } from './sound.js';
+import { soundOn, setSound, hush, play, buzz } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const query = new URLSearchParams(location.search);
@@ -76,10 +76,10 @@ function pinTags() {
 /* ── 종이 열고 닫기 ── */
 const sheets = ['letter', 'done', 'bell', 'pets'].map($);
 const scene = (v) => { root.classList.toggle('inScene', v); tags.classList.toggle('off', v); $('hud').classList.toggle('off', v); };
-function show(el) { sheets.forEach((s) => { if (s !== el) s.classList.remove('open'); }); el.hidden = false; el.getBoundingClientRect(); el.classList.add('open'); open = el; root.classList.add('locked'); if (el.id !== 'pets') root.classList.add('inScene'); tags.classList.add('off'); $('hud').classList.add('off'); el.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true }); }
+function show(el) { sheets.forEach((s) => { if (s !== el) s.classList.remove('open'); }); el.hidden = false; el.getBoundingClientRect(); el.classList.add('open'); open = el; root.classList.add('locked'); if (el.id !== 'pets') root.classList.add('inScene'); tags.classList.add('off'); $('hud').classList.add('off'); hush(el.id === 'letter'); el.querySelector('[tabindex="-1"]')?.focus({ preventScroll: true }); }
 // 종이가 화면을 얼마나 가리는지 재서 3D 카메라에 알려 줘요 (넓은 화면의 편지는 옆에 있어 가리지 않아요)
 function measureSheet(el, key) { if (!world) return; el.hidden = false; const h = el.firstElementChild.offsetHeight; const { wide, low } = world.L; const side = wide && (key !== 'bridge' || low); world.setFree(key, low ? 44 : key === 'bell' ? 72 : side ? 60 : view.w < 768 ? 24 : 40, low ? 14 : side ? 60 : h + (wide ? 40 : 0)); }
-function hide() { sheets.forEach((s) => s.classList.remove('open')); open = null; root.classList.remove('locked', 'bedScene'); scene(false); }
+function hide() { sheets.forEach((s) => s.classList.remove('open')); open = null; hush(false); root.classList.remove('locked', 'bedScene'); scene(false); }
 
 function fillLetter(i) {
   const p = PRAYERS[i]; $('letterWho').textContent = `${whoOf(p)} · ${p.thanks ? p.done : p.date}`; $('letterTitle').textContent = p.title; const b = $('letterBody'); b.querySelectorAll('.note, .old').forEach((e) => e.remove()); $('letterText').hidden = !!p.thanks; $('letterText').textContent = p.text;
@@ -126,14 +126,14 @@ document.addEventListener('click', (e) => {
   if (act === 'close') close(); else if (act === 'next') next(); else if (act === 'walk') { if (world) goIsle(0, true); } else if (act === 'ask') toast('시안이라 아직 열리지 않아요.', '부탁하기 화면은 지금 것을 그대로 쓸 거예요.');
   else if (isle) openLetter(Number(isle.dataset.i), isle); else if (e.target.closest('#pray')) pray(); else if (e.target.closest('#today')) openPets(); else if (e.target.closest('.petBtn')) { choosePet(e.target.closest('.petBtn').dataset.pet); setTimeout(close, reduced ? 0 : 260); }
   else if (e.target.closest('.gift')) { const g = e.target.closest('.gift').dataset.gift; const p = PRAYERS[cur]; p.gave = g; const x = GIFTS.find((q) => q.kind === g); if (world && !listMode) world.addGift(cur, g); play.bloom(); buzz(10); $('gifts').innerHTML = `<p class="giftDone">문 앞에 ${x.name} 놓았어요. ‘${x.say}’</p>`; }
-  else if (e.target.closest('#sound')) { setSound(!soundOn()); drawSound(); play.step(); } else if (e.target.closest('#viewList')) setList(!listMode);
+  else if (e.target.closest('#sound')) { setSound(!soundOn()).then((song) => song && toast(`찬송가 ‘${song}’`, '곡조가 흘러요.')); drawSound(); play.step(); } else if (e.target.closest('#viewList')) setList(!listMode);
   else if (world && !listMode && !busy && (e.target === $('stage') || e.target === document.body || e.target === root || e.target.closest('main'))) {
     if (open) { if (open.id !== 'done') close(); return; } const pal = world.greet(e.clientX, e.clientY); if (pal) { greet(pal); return; } if (world.atBed(e.clientX, e.clientY)) { play.bloom(); buzz(8); toast('끝난 기도가 꽃으로 남은 꽃밭이에요.', '기도 하나에 한 송이씩 피어요.'); return; } const r = world.hit(e.clientX, e.clientY); if (r.me) openPets(); else if (r.isle >= 0 && window.scrollY > view.hero * .35) openLetter(r.isle);
   }
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) close(); });
 tags.addEventListener('focusin', (e) => { const b = e.target.closest('.tagBtn'); if (b && b.matches(':focus-visible') && world?.mode === 'walk') goIsle(Number(b.dataset.i), true); });
-const drawSound = () => { const v = soundOn(); $('sound').setAttribute('aria-pressed', String(v)); $('sound').setAttribute('aria-label', v ? '소리 끄기' : '소리 켜기'); $('sound').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z"/>${v ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>' : '<path d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/>'}</svg>`; };
+const drawSound = () => { const v = soundOn(); $('sound').setAttribute('aria-pressed', String(v)); $('sound').setAttribute('aria-label', v ? '찬양과 소리 끄기' : '찬양과 소리 켜기'); $('sound').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z"/>${v ? '<path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11"/>' : '<path d="M16 9.8l4.4 4.4M20.4 9.8L16 14.2"/>'}</svg>`; };
 
 /* ── 시작 ── */
 drawToday(); drawSound(); drawList(); drawPets();

@@ -400,6 +400,23 @@ button.today:focus-visible {
     gap: 0.5rem;
 }
 
+/* 휴대폰에서 단추가 셋이면: 새 소식은 윗줄에 혼자, 나머지 둘은 아랫줄에 나란히 */
+@media (max-width: 480px) {
+    .heroEnd:has(> :nth-child(3))::before {
+        content: '';
+        order: 1;
+        flex-basis: 100%;
+    }
+
+    .heroEnd:has(> :nth-child(3)) > .news {
+        margin-bottom: -0.5rem; /* 줄을 나누는 빈칸의 간격만큼 */
+    }
+
+    .heroEnd > :not(.news) {
+        order: 2;
+    }
+}
+
 .pill {
     display: flex;
     align-items: center;

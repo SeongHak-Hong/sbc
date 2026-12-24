@@ -199,6 +199,22 @@ node scripts/prayer-check.mjs
 - 부탁하신 분이 홈페이지에서 직접 보고 싶어 하시면 **열쇠 만들어 드리기**로 여덟 자리 열쇠를 드려요.
 - 적다가 창을 닫아도 이 화면에 있는 동안은 그대로 남아요. 다른 화면으로 가거나 새로 고치면 지워져요 (민감한 글이라 기기에 저장하지 않아요).
 
+## 기도 섬의 찬양 (저작권)
+
+기도 섬에서 소리 단추를 누르면 찬송가 곡조가 흘러요. 음원 파일은 없어요. `src/components/prayer/island/music.js`에 적어 둔 악보를 브라우저가 그 자리에서 칼림바와 오르골 소리로 연주해요. 켜고 끄는 일은 `sound.js`가 맡아요.
+
+| 곡 | 곡조 이름 | 곡조를 지은 이 | 음을 대조한 악보 |
+|---|---|---|---|
+| 내 기도하는 그 시간 | SWEET HOUR (1861) | 윌리엄 B. 브래드버리 (1816–1868) | [Timeless Truths](https://library.timelesstruths.org/music/Sweet_Hour_of_Prayer/score/) |
+| 참 아름다워라 | TERRA BEATA (1915) | 프랭클린 L. 셰퍼드 (1852–1930)가 영국 옛 곡조를 다듬음 | [Timeless Truths](https://library.timelesstruths.org/music/This_Is_My_Fathers_World/) |
+| 예수 사랑하심을 | JESUS LOVES ME (1862) | 윌리엄 B. 브래드버리 (1816–1868) | [Timeless Truths](https://library.timelesstruths.org/music/Jesus_Loves_Me/) |
+| 죄짐 맡은 우리 구주 | CONVERSE (1868) | 찰스 C. 컨버스 (1832–1918) | [Timeless Truths](https://library.timelesstruths.org/library/music/W/What_a_Friend_We_Have_in_Jesus/What_a_Friend_We_Have_in_Jesus.pdf) |
+
+- **쓸 수 있는 까닭:** 음악 저작권은 지은이가 세상을 떠난 뒤 70년까지 보호돼요([찾기쉬운 생활법령정보](https://www.easylaw.go.kr/CSA/template/hwp/csm/695/3-2-1-11/parsed/content.view.html)). 네 곡 모두 그 기간이 끝났어요. 화음과 반주는 이 홈페이지에 맞춰 새로 만들었고, 가사는 쓰지 않아요.
+- **넣지 말 것:** 요즘 만든 CCM, 남이 새로 편곡한 악보와 반주, 유튜브나 음반의 음원, 찬송가책의 우리말 가사. 옛 찬송가라도 이런 것은 따로 보호돼요.
+- **곡을 빼거나 순서를 바꾸려면:** `music.js`의 `SONGS`에서 그 곡을 지우거나 자리를 옮겨요. 첫 곡은 날마다 하나씩 바뀌고, 네 곡이 끝나면 처음부터 다시 흘러요.
+- **들리는 때:** 누른 분에게만 들려요. 편지를 읽거나 기도를 부탁하는 동안은 작아지고, 다른 페이지로 가거나 화면을 덮으면 멈춰요. 아이폰은 무음 모드에서 들리지 않을 수 있어요.
+
 ## 더 막고 싶을 때 (선택)
 
 한곳에서 너무 많이 보내지 못하게 서버가 한 시간 단위로 세고 있어요 (기도 부탁 30번, 기도했어요·마음 보내기 600번, 틀린 열쇠 20번). 교회 와이파이처럼 여럿이 한 주소를 쓰는 곳에서도 예배 뒤 한꺼번에 쓸 수 있게 넉넉히 잡았어요. 그래도 여러 곳에서 한꺼번에 몰려오면 Firestore 무료 사용량을 넘길 수 있어요. 그럴 때는 Cloudflare 대시보드 → 도메인 → **Security** → **WAF** → **Rate limiting rules**에서 `/api/prayer/` 주소에 규칙 하나를 더해 두면 Cloudflare가 앞에서 막아 줘요.

@@ -1003,6 +1003,7 @@
     letter-spacing: -0.02em;
     word-break: keep-all;
     text-align: center;
+    text-wrap: balance; /* 끝에 한 낱말만 떨어지지 않게 */
     opacity: 0;
     transform: translate(-50%, 8px);
     transition: opacity 0.2s var(--ease-smooth), transform 0.2s var(--ease-smooth);
