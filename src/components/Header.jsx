@@ -253,6 +253,10 @@ const Header = () => {
                 onPointerLeave={() => {
                     if (activeFlyoutId) handleFlyoutScheduleClose(140);
                 }}
+                onBlur={(e) => {
+                    // 키보드(Tab)로 머리말을 벗어나면 큰 메뉴도 닫는다. 열린 채 남으면 페이지 위쪽을 가린다
+                    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setActiveFlyoutId(null);
+                }}
             >
                 <div className={styles.navInner}>
                     {/* 모바일 2depth: 헤더 좌측 상단(로고 자리)의 '< 전체 메뉴' 버튼 */}
@@ -269,7 +273,7 @@ const Header = () => {
                         <span>전체 메뉴</span>
                     </button>
 
-                    <Link to="/" className={styles.logo} onClick={closeAll}>
+                    <Link to="/" className={styles.logo} onClick={closeAll} onFocus={() => setActiveFlyoutId(null)}>
                         <img
                             src={logoSbc}
                             alt="신탄진침례교회"
