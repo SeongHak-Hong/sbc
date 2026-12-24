@@ -19,8 +19,8 @@ const Header = () => {
     const lastScrollY = useRef(0);
     const closeTimer = useRef(null);
     const openTimer = useRef(null);
+    const pressedAt = useRef(0);
     const navRef = useRef(null);
-    const flyoutInnerRef = useRef(null);
     const flyoutGroupRefs = useRef({});
 
     const location = useLocation();
@@ -159,19 +159,18 @@ const Header = () => {
     };
 
     // PC 호버 드롭다운 핸들러
-    // 배경 판(.nav::before)이 늘어날 높이 = 활성 그룹 높이 + 시트 위아래 여백. 그룹마다 달라서 전환 때 부드럽게 늘고 줄어듦
+    // 배경 판(.nav::before)이 늘어날 높이 = 펼칠 그룹의 높이(위아래 여백 포함). 그룹마다 달라서 전환 때 부드럽게 늘고 줄어듦
     const setFlyoutHeight = (id) => {
         const group = flyoutGroupRefs.current[id];
-        const inner = flyoutInnerRef.current;
-        if (!group || !inner || !navRef.current) return;
-        const cs = getComputedStyle(inner);
-        const h = group.offsetHeight + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
-        navRef.current.style.setProperty('--flyout-h', `${h}px`);
+        if (!group || !navRef.current) return;
+        navRef.current.style.setProperty('--flyout-h', `${group.offsetHeight}px`);
     };
 
-    const handleFlyoutOpen = (id) => {
+    // at: 눌러서(손가락, 클릭, Enter) 연 시각. 마우스를 올려서 열린 것은 0
+    const handleFlyoutOpen = (id, at = 0) => {
         clearTimeout(closeTimer.current);
         clearTimeout(openTimer.current);
+        pressedAt.current = at;
         setFlyoutHeight(id);
         setActiveFlyoutId(id);
     };
@@ -197,10 +196,13 @@ const Header = () => {
             closeAll();
         } else if (item.links) {
             e.preventDefault();
-            if (activeFlyoutId === item.id) {
+            // 누르면 열리고, 다시 누르면 닫힌다.
+            // 마우스를 올려 이미 열린 메뉴를 처음 누른 것과, 연달아 두 번 누른 것은 닫으라는 뜻이 아니라서 열어 둔다
+            const pressedBefore = pressedAt.current > 0 && e.timeStamp - pressedAt.current > 600;
+            if (activeFlyoutId === item.id && pressedBefore) {
                 setActiveFlyoutId(null);
             } else {
-                handleFlyoutOpen(item.id);
+                handleFlyoutOpen(item.id, e.timeStamp);
             }
         }
     };
@@ -249,14 +251,13 @@ const Header = () => {
                     ${isMenuOpen ? styles.navOpen : ''}
                     ${isDrilled ? styles.navDrilled : ''}
                 `}
+                onFocus={() => setIsVisible(true)} // 키보드로 들어오면 숨어 있던 헤더도 보이게
                 onPointerEnter={() => clearTimeout(closeTimer.current)}
-                onPointerLeave={() => {
-                    if (activeFlyoutId) handleFlyoutScheduleClose(140);
+                onPointerLeave={(e) => {
+                    // 손가락은 떼는 것도 '벗어남'이 된다. 마우스가 나갔을 때만 닫는다
+                    if (activeFlyoutId && e.pointerType !== 'touch') handleFlyoutScheduleClose(140);
                 }}
-                onBlur={(e) => {
-                    // 키보드(Tab)로 머리말을 벗어나면 큰 메뉴도 닫는다. 열린 채 남으면 페이지 위쪽을 가린다
-                    if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setActiveFlyoutId(null);
-                }}
+                onPointerCancel={() => setActiveFlyoutId(null)} // 펼친 판에서 손가락으로 페이지를 넘기기 시작하면 닫는다
             >
                 <div className={styles.navInner}>
                     {/* 모바일 2depth: 헤더 좌측 상단(로고 자리)의 '< 전체 메뉴' 버튼 */}
@@ -273,7 +274,7 @@ const Header = () => {
                         <span>전체 메뉴</span>
                     </button>
 
-                    <Link to="/" className={styles.logo} onClick={closeAll} onFocus={() => setActiveFlyoutId(null)}>
+                    <Link to="/" className={styles.logo} onClick={closeAll}>
                         <img
                             src={logoSbc}
                             alt="신탄진침례교회"
@@ -303,64 +304,64 @@ const Header = () => {
                             const hasSub = !!item.links;
                             const isActive = activeFlyoutId === item.id;
                             return (
-                                <button
+                                // 하위 메뉴는 자기 단추 바로 뒤에 둔다. 키보드(Tab)와 화면 읽기가 보이는 순서대로 단추 → 하위 메뉴 → 다음 단추로 간다
+                                <div
                                     key={item.id}
-                                    type="button"
-                                    className={`${styles.navLink} ${isActive ? styles.activeLink : ''} ${currentMenuId === item.id ? styles.currentLink : ''}`}
-                                    aria-current={currentMenuId === item.id ? 'true' : undefined}
-                                    onClick={(e) => handleNavLinkClick(e, item)}
-                                    onPointerEnter={(e) => {
-                                        if (e.pointerType === 'touch') return;
-                                        if (hasSub) handleFlyoutHover(item.id);
-                                        else handleFlyoutScheduleClose(90);
+                                    className={styles.navItem}
+                                    onBlur={(e) => {
+                                        // 키보드로 이 메뉴를 벗어나면 닫는다. 열린 채 남으면 페이지 위쪽을 가린다
+                                        if (isActive && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setActiveFlyoutId(null);
                                     }}
-                                    onPointerLeave={() => clearTimeout(openTimer.current)}
-                                    onFocus={() => {
-                                        if (hasSub) handleFlyoutOpen(item.id);
-                                        else setActiveFlyoutId(null);
+                                    onKeyDown={(e) => {
+                                        // 하위 메뉴에서 Esc로 닫으면(위의 ESC 처리) 있던 자리를 잃지 않게 단추로 돌아온다
+                                        if (e.key === 'Escape') e.currentTarget.firstElementChild.focus();
                                     }}
-                                    aria-expanded={hasSub ? isActive : undefined}
                                 >
-                                    {item.title}
-                                </button>
+                                    <button
+                                        type="button"
+                                        className={`${styles.navLink} ${isActive ? styles.activeLink : ''} ${currentMenuId === item.id ? styles.currentLink : ''}`}
+                                        aria-current={currentMenuId === item.id ? 'true' : undefined}
+                                        onClick={(e) => handleNavLinkClick(e, item)}
+                                        onPointerEnter={(e) => {
+                                            if (e.pointerType === 'touch') return;
+                                            if (hasSub) handleFlyoutHover(item.id);
+                                            else handleFlyoutScheduleClose(90);
+                                        }}
+                                        onPointerLeave={() => clearTimeout(openTimer.current)}
+                                        aria-expanded={hasSub ? isActive : undefined}
+                                    >
+                                        {item.title}
+                                    </button>
+                                    {hasSub && (
+                                        <div
+                                            ref={(el) => { flyoutGroupRefs.current[item.id] = el; }}
+                                            className={`${styles.navFlyoutGroup} ${isActive ? styles.activeGroup : ''}`}
+                                            inert={!isActive} // 흐려지며 닫히는 동안에도 눌리거나 초점이 들어가지 않게
+                                        >
+                                            <p className={styles.navFlyoutLabel}>{item.subLabel}</p>
+                                            <ul className={styles.navFlyoutList}>
+                                                {item.links.map((link, idx) => (
+                                                    <li key={link.path} style={{ '--stagger': idx }}>
+                                                        <a
+                                                            href={link.path}
+                                                            aria-current={isHere(link.path) ? 'page' : undefined}
+                                                            onClick={(e) => handleSubLinkClick(e, link.path)}
+                                                        >
+                                                            {link.text}
+                                                        </a>
+                                                    </li>
+                                                ))}
+                                            </ul>
+                                        </div>
+                                    )}
+                                </div>
                             );
                         })}
                     </nav>
                 </div>
 
-                {/* PC: Apple Globalnav 스타일 호버 드롭다운 시트 */}
-                <div
-                    className={styles.navFlyout}
-                    aria-hidden={!activeFlyoutId}
-                >
-                    <div className={styles.navFlyoutInner} ref={flyoutInnerRef}>
-                        {menuItems.filter(item => !!item.links).map((item) => {
-                            const isCurrentGroup = activeFlyoutId === item.id;
-                            return (
-                                <div
-                                    key={item.id}
-                                    ref={(el) => { flyoutGroupRefs.current[item.id] = el; }}
-                                    className={`${styles.navFlyoutGroup} ${isCurrentGroup ? styles.activeGroup : ''}`}
-                                >
-                                    <p className={styles.navFlyoutLabel}>{item.subLabel}</p>
-                                    <ul className={styles.navFlyoutList}>
-                                        {item.links.map((link, idx) => (
-                                            <li key={link.path} style={{ '--stagger': idx }}>
-                                                <a
-                                                    href={link.path}
-                                                    aria-current={isHere(link.path) ? 'page' : undefined}
-                                                    onClick={(e) => handleSubLinkClick(e, link.path)}
-                                                >
-                                                    {link.text}
-                                                </a>
-                                            </li>
-                                        ))}
-                                    </ul>
-                                </div>
-                            );
-                        })}
-                    </div>
-                </div>
+                {/* PC: 펼친 판의 자리. 글자 옆 빈 곳에 마우스가 있어도 헤더 안에 있는 것으로 (글자는 위 메뉴 안에, 배경은 .nav::before) */}
+                <div className={styles.navFlyout} />
 
                 {/* Mobile: Apple 스타일 풀스크린 커튼 + 좌우 슬라이드 드릴다운 */}
                 <div className={styles.navMobile} aria-hidden={!isMenuOpen} data-lenis-prevent>
@@ -436,8 +437,8 @@ const Header = () => {
             <div
                 className={`${styles.navScrim} ${activeFlyoutId ? styles.scrimActive : ''}`}
                 aria-hidden={!activeFlyoutId}
-                onPointerEnter={() => handleFlyoutScheduleClose(80)}
                 onClick={closeAll}
+                onPointerCancel={closeAll} // 손가락으로 페이지를 넘기기 시작하면 닫는다
             />
         </>
     );

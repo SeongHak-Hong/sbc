@@ -93,6 +93,11 @@
   gap: 0.5rem;
 }
 
+/* 메뉴 하나: 단추 + 펼쳐지는 하위 메뉴 (.navFlyoutGroup). 하위 메뉴가 .navInner 를 기준으로 놓이도록 position 은 주지 않는다 */
+.navItem {
+  display: flex;
+}
+
 .navLink {
   min-height: 2.75rem;
   display: inline-flex;
@@ -220,37 +225,28 @@
 }
 
 /* PC 호버 드롭다운 시트 (Apple Globalnav Flyout)
-   시트 자체엔 배경이 없음 (.nav::before가 늘어나며 깔림). 글자는 배경이 먼저 내려온 뒤 조용히 떠오름 */
+   배경은 .nav::before가 늘어나며 깔림. 글자는 배경이 먼저 내려온 뒤 조용히 떠오름.
+   이 칸은 보이지 않는 자리: 글자 옆 빈 곳을 지나도 마우스가 헤더 안에 있는 것으로 해서 닫히지 않게 한다 */
 .navFlyout {
   position: absolute;
   left: 0;
   right: 0;
   top: 100%;
   z-index: 1;
+  height: var(--flyout-h, 0px);
   visibility: hidden;
-  pointer-events: none;
-  transition: visibility 0s linear 420ms;
 }
 
 .navFlyoutOpen .navFlyout {
   visibility: visible;
-  pointer-events: auto;
-  transition: visibility 0s;
 }
 
-/* 그룹을 한 칸에 겹쳐 두고 서로 교차 페이드 (display 전환으로 툭 바뀌지 않게) */
-.navFlyoutInner {
-  max-width: 1440px;
-  margin: 0 auto;
-  padding: 2rem 3rem 3.25rem;
-  display: grid;
-  justify-items: end; /* 메뉴 우측 배치 */
-  align-items: start;
-  box-sizing: border-box;
-}
-
+/* 하위 메뉴는 모두 .navInner 의 오른쪽 아래 같은 자리에 겹쳐 두고 서로 교차 페이드 (display 전환으로 툭 바뀌지 않게) */
 .navFlyoutGroup {
-  grid-area: 1 / 1;
+  position: absolute;
+  top: 100%;
+  right: 3rem; /* .navInner 의 옆 여백 */
+  padding: 2rem 0 3.25rem;
   text-align: right;
   opacity: 0;
   visibility: hidden;
@@ -597,7 +593,6 @@
   .nav::before {
     transition: opacity 200ms ease !important;
   }
-  .navFlyout,
   .navMobile {
     transition: opacity 200ms ease, visibility 0s !important;
     clip-path: none !important;
