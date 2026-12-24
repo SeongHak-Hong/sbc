@@ -6,11 +6,12 @@
 
 | 묶음 | 만든 분 | 라이선스 | 쓴 곳 |
 | --- | --- | --- | --- |
-| [Homely House](https://tinytreats.itch.io/homely-house) | Isa Lousberg (www.isalousberg.com) | CC0 | 집, 우체통, 울타리, 나무 |
-| [Pretty Park](https://tinytreats.itch.io/pretty-park) | Isa Lousberg | CC0 | 분수, 가로등, 덤불, 의자, 나무 |
+| [Homely House](https://tinytreats.itch.io/homely-house) | Isa Lousberg (www.isalousberg.com) | CC0 | 집, 우체통, 울타리 |
+| [Pretty Park](https://tinytreats.itch.io/pretty-park) | Isa Lousberg | CC0 | 분수, 가로등, 의자, 새 |
 
 CC0라서 출처를 적지 않아도 되지만, 만든 분은 이름을 적어 주면 고맙다고 해요.
 나머지(섬, 다른 집 두 채, 장미 문과 종, 시냇물, 꽃밭, 다리, 등불, 선물 셋)와 오르골 그림, 단추 그림은 `kit.py`, `build.py`, `songs.py`, `menu.py`로 직접 만들었어요.
+나무와 덤불, 풀꽃도 `plants.py`로 잎을 한 장씩 겹쳐 만들었어요. 크기만 받은 소품의 나무에 맞췄어요.
 동물 여섯은 미드저니 그림을 보고 `soft.py`로 한 마리씩 빚었어요. 기본 캐릭터 모음은 쓰지 않았어요.
 
 ## 다시 만들기
@@ -50,6 +51,7 @@ node "$B/tex.mjs" "$W/clouds" $M
 
 - `kit.py`: 둥근 덩어리, 상자, 원통 같은 모델링 도구. 꼭짓점마다 색과 번호(지붕, 문, 창문 …)를 칠해요.
 - `build.py`: 받은 소품의 색을 맑게 바꾸고, 섬과 집을 만들고, 멀리 서 있는 가벼운 동물까지 GLB 하나로 내보내요.
+- `plants.py`: 나무 여섯, 덤불과 울타리 다섯, 풀꽃 여섯. 파일에는 모양을 한 벌씩만 담고(`plant_…`), 섬에는 심을 자리만 적어요(`extras.plants`). 화면에서 받은 뒤에 `scenery.js`의 `plant`가 그 자리에 심어요. 땅에 드리운 그늘은 `build.py`의 `compose`가 미리 구워요.
 - `glb.py`: 구석마다 그늘을 구워 색에 섞고 GLB로 써요. `build.py`와 `friends.py`가 함께 써요.
 - `soft.py`: 찰흙 도구. 덩어리를 부드럽게 녹여 붙이고 겉면 하나로 뽑아요. 겉면이 하나라 털 사이가 비지 않아요.
 - `lamb.py`, `bear.py`, `rabbit.py`, `cat.py`, `dog.py`, `fox.py`: 그림을 보고 빚은 친구들. 한 마리가 파일 하나예요.
@@ -61,8 +63,9 @@ node "$B/tex.mjs" "$W/clouds" $M
 - 꽃밭은 `build.py`의 `flower_bed`(흙과 돌 테두리)와 `bed_bloom`(꽃 한 송이)이에요. 꽃 자리 스물여섯 곳은 `BED`로 함께 내보내고, 몇 송이가 피어 있을지는 화면에서 정해요.
 - `clouds.js`, `clouds.html`: 구름 굽기. 크고 작은 덩이를 쌓아 부피를 만들고 햇빛이 스며드는 정도를 계산해요. 색은 넣지 않고 빛의 세기만 담아서, 낮과 저녁을 그림 한 벌로 써요.
 - `tex.mjs`: 구운 구름을 화면용 세 장으로 묶어요. `horizon.webp`(지평선에 솟은 먼 구름), `puffs.webp`(섬을 받치는 구름), `sea.webp`(구름바다). `grain.webp`는 풀밭과 물결에 쓰는 무늬라 따로 굽지 않아요.
-- `pack.mjs`: GLB를 휴대폰에서 빨리 받게 줄여요 (약 3.6MB → 1.4MB, 모양은 그대로).
+- `pack.mjs`: GLB를 휴대폰에서 빨리 받게 줄여요 (약 5.0MB → 2.1MB, 모양은 그대로).
 - 지붕·문 색은 모델이 아니라 화면(`world.js`)에서 섬마다 바꿔요.
+- 기도 부탁을 보낸 뒤에 보이는 그림(`isle-rising.webp`)은 실제 화면에서 섬이 구름 위로 떠오르는 순간(`__stage.rise`)을 찍은 거예요. 집이나 나무를 바꾸면 다시 찍어요.
 
 ## 새 친구 만들기
 

@@ -2,7 +2,7 @@
 // 모델: models/island.glb (blender/build.py 로 만든 것). 여기서는 섬을 놓고, 카메라·동물·다리를 움직이기만 해요.
 // 스크롤은 가로채지 않아요. 페이지를 내린 만큼 카메라와 내 동물이 섬길을 따라 걸어요.
 import * as THREE from 'three';
-import { drift, school, stream } from './scenery.js';
+import { drift, plant, school, stream } from './scenery.js';
 import { SKY, U, toy } from './toy.js';
 import { PETS, loadFriend, loadModel, makePet, pose } from './pets.js';
 
@@ -47,7 +47,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
   ]);
   U.uGrass.value = grain; seaTex.anisotropy = 4;
 
-  const { GEO, INFO } = island;
+  const { GEO, INFO } = island; plant(GEO, INFO);
 
   /* ── 빛 ── */
   const sun = new THREE.DirectionalLight('#fff', 2); const LIGHT = new V3(-.52, 1, .50).normalize();
@@ -400,7 +400,7 @@ export async function createWorld({ canvas, isles, pet = 'lamb', reduced = false
 
   /* ── 놀이 동작 ── */
   // 섬 앞으로 가서 편지를 읽을 준비: 내 동물은 다리 앞에 서서 두 손을 모아요
-  function openIsle(i) { mode = 'letter'; focusI = i; const n = node[i]; const k = Math.min(n.laid, BRIDGE); const c = k > 1 ? n.at((k - .5) / BRIDGE) : n.join; me.job = { x: c.x, y: c.y - (k > 1 ? .02 : 0), z: c.z, face: Math.atan2(n.dir.x, n.dir.z) + Math.PI * .72 * (n.s) }; me.job.face = 0; tween(.5, (t) => { me.pray = t; }, .5); return goCam(() => focusCam(i, 'letter', tmpCam), 1.05); }
+  function openIsle(i) { mode = 'letter'; focusI = i; const n = node[i]; const k = Math.min(n.laid, BRIDGE); const c = k > 1 ? n.at(((k < BRIDGE ? k : 5) - .5) / BRIDGE) : n.join; /* 다 놓인 다리에서는 문 앞 선물이 가리지 않게 가운데쯤에 서요 */ me.job = { x: c.x, y: c.y - (k > 1 ? .02 : 0), z: c.z, face: Math.atan2(n.dir.x, n.dir.z) + Math.PI * .72 * (n.s) }; me.job.face = 0; tween(.5, (t) => { me.pray = t; }, .5); return goCam(() => focusCam(i, 'letter', tmpCam), 1.05); }
   function closeIsle() { mode = 'walk'; focusI = -1; me.job = null; const p0 = me.pray || 0; tween(.25, (t) => { me.pray = p0 * (1 - t); }); return goCam(() => walkCam(tmpCam), .9); }
   /** 다리 한 칸 놓기 → 몇 칸이 됐는지 돌려줘요 */
   async function layOne(i, hooks = {}) {

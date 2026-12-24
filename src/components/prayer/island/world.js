@@ -6,7 +6,7 @@ import * as THREE from 'three';
 import { SCENE_URL } from './assets.js';
 import { loadFriend, loadModel, makePet, pose } from './pets.js';
 import { BRIDGE, PATH_MAX, PETS, lookOf } from './rules.js';
-import { drift, school, stream } from './scenery.js';
+import { drift, plant, school, stream } from './scenery.js';
 import { SKY, U, toy } from './toy.js';
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -56,7 +56,7 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
   const [island, own, puffTex, seaTex, farTex, grain] = kit;
   U.uGrass.value = grain; seaTex.anisotropy = 4;
 
-  const { GEO, INFO } = island;
+  const { GEO, INFO } = island; plant(GEO, INFO);
 
   /* ── 빛 ── */
   const sun = new THREE.DirectionalLight('#fff', 2); const LIGHT = new V3(-.52, 1, .50).normalize();
@@ -428,7 +428,7 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
 
   /* ── 놀이 동작 ── */
   // 섬 앞으로 가서 편지를 읽을 준비: 내 동물은 다리 앞에 서서 두 손을 모아요
-  function openIsle(i) { mode = 'letter'; const n = node[i]; const k = Math.min(n.laid, BRIDGE); const c = k > 1 ? n.at((k - .5) / BRIDGE) : n.join; me.job = { x: c.x, y: c.y - (k > 1 ? .02 : 0), z: c.z, face: Math.atan2(n.dir.x, n.dir.z) + Math.PI * .72 * (n.s) }; me.job.face = 0; tween(.5, (t) => { me.pray = t; }, .5); return goCam(() => focusCam(i, 'letter', tmpCam), 1.05); }
+  function openIsle(i) { mode = 'letter'; const n = node[i]; const k = Math.min(n.laid, BRIDGE); const c = k > 1 ? n.at(((k < BRIDGE ? k : 5) - .5) / BRIDGE) : n.join; /* 다 놓인 다리에서는 문 앞 선물이 가리지 않게 가운데쯤에 서요 */ me.job = { x: c.x, y: c.y - (k > 1 ? .02 : 0), z: c.z, face: Math.atan2(n.dir.x, n.dir.z) + Math.PI * .72 * (n.s) }; me.job.face = 0; tween(.5, (t) => { me.pray = t; }, .5); return goCam(() => focusCam(i, 'letter', tmpCam), 1.05); }
   /** 다시 찾은 섬: 문 앞에 선물을 두고 가려고 다리 쪽을 봐요 */
   function visit(i) { mode = 'bridge'; const p0 = me.pray || 0; tween(.25, (t) => { me.pray = p0 * (1 - t); }); return goCam(() => focusCam(i, 'bridge', tmpCam), .7); }
   function closeIsle() { mode = 'walk'; me.job = null; const p0 = me.pray || 0; tween(.25, (t) => { me.pray = p0 * (1 - t); }); return goCam(() => walkCam(tmpCam), .9); }

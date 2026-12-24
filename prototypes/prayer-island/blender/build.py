@@ -1,6 +1,6 @@
 # 기도 섬 모델 만들기 (블렌더 3.2, 명령 줄)
 #   blender -b --factory-startup --python build.py -- <작업 폴더> <내보낼 .glb>
-# 받은 소품: Tiny Treats 'Homely House', 'Pretty Park' (Isa Lousberg, CC0). 나머지(섬·집 두 채·문·다리·동물·성)는 여기서 직접 만든다.
+# 받은 소품: Tiny Treats 'Homely House', 'Pretty Park' (Isa Lousberg, CC0). 나머지(섬·집 두 채·문·다리·나무·동물)는 여기서 직접 만든다.
 import bpy, bmesh, sys, os, glob, math, random, colorsys, time
 import numpy as np
 from mathutils import Vector, Matrix, noise
@@ -12,7 +12,7 @@ want = lambda n: PART is None or any(n.startswith(p) for p in PART)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import Kit, Surf, IDS, hexc, mix, smooth
 from glb import Glb, Soup, extract
-import friends, garden
+import friends, garden, plants
 bpy.ops.wm.read_factory_settings(use_empty=True)
 T0 = time.time()
 
@@ -28,7 +28,6 @@ def pixels(img):
     if img.name not in PIX:
         w, h = img.size; PIX[img.name] = (np.array(img.pixels[:], dtype=np.float32).reshape(h, w, 4), w, h)
     return PIX[img.name]
-PLANT = ('tree', 'pine', 'bush', 'hedge', 'grass', 'foliage', 'flower')
 def cell_id(n, cu, cv):
     if cv == 3 and cu >= 6: return IDS['glass']
     if n == 'house' and (cu, cv) == (2, 2): return IDS['roof']
@@ -36,8 +35,6 @@ def cell_id(n, cu, cv):
     if n == 'house_heart': return IDS['heart']
     if n in ('street_lantern', 'house') and (cu, cv) == (0, 3): return IDS['lamp']
     if n == 'fountain_water': return IDS['water']
-    if n.startswith('flower') and not (cv == 1 and cu <= 1): return IDS['bloom']
-    if n.startswith(PLANT) and cv == 1 and cu <= 2: return IDS['leaf']
     return 0
 TT = {}   # 이름 → [(오브젝트, 놓인 자리)]
 def load(pack, file, rename=None):
@@ -61,9 +58,8 @@ def load(pack, file, rename=None):
         mw = o.matrix_world.copy(); loc = mw.to_translation(); rot = mw.copy(); rot.translation = (0, 0, 0); me.transform(rot)
         o.parent = None; o.matrix_world = Matrix.Translation(loc); o.name = nm
         TT[top].append((o, Matrix.Translation(loc)))
-for f in ['house', 'bench_A', 'cobblestones', 'fence_straight', 'fence_straight_long', 'fence_open', 'foliage_A', 'foliage_B', 'letter', 'mailbox', 'package']: load('house', f)
-load('house', 'tree', 'pine'); load('house', 'tree_large', 'pine_large')
-for f in ['bench', 'bird', 'bush', 'bush_large', 'cobble_stones', 'cobble_stones_large', 'flower_A', 'flower_B', 'fountain', 'grass_A', 'grass_B', 'hedge_corner', 'hedge_straight', 'hedge_straight_long', 'street_lantern', 'tree', 'tree_large']: load('park', f)
+for f in ['house', 'bench_A', 'cobblestones', 'fence_straight', 'fence_straight_long', 'fence_open', 'letter', 'mailbox', 'package']: load('house', f)
+for f in ['bench', 'bird', 'cobble_stones', 'cobble_stones_large', 'fountain', 'street_lantern']: load('park', f)
 
 # ───────── 2. 직접 만드는 소품 ─────────
 MY = {}
@@ -260,23 +256,25 @@ G = Glb(); export, stat = G.export, G.stat
 def g3(p): return [round(p[0], 4), round(p[2], 4), round(-p[1], 4)]   # 블렌더 좌표 → 화면 좌표
 
 S = .27
-def blossom(c, I):
-    m = I == IDS['leaf']; lum = c[m].mean(1, keepdims=True); t = np.clip((lum - .35) / .5, 0, 1); c[m] = np.array(hexc('#EFA3B8')) * (1 - t) + np.array(hexc('#FFDDE4')) * t; return c
+# 나무와 꽃은 모양을 한 벌씩만 파일에 담고(PS 크기로), 섬에는 심을 자리만 적는다. 화면(scenery.js 의 plant)에서 받은 뒤에 심는다. 땅에 드리운 그늘은 여기서 굽는다
+PLANTS = plants.make() if PART is None or any(p.startswith(('home', 'islet', 'mini', 'plant')) for p in PART) else {}; PS = .45
 def whitefence(c, I): l = c.mean(1, keepdims=True); c[:] = np.array(hexc('#D9CFE2')) * (1 - np.clip(l * 1.5 - .3, 0, 1)) + np.array(hexc('#FFFFFF')) * np.clip(l * 1.5 - .3, 0, 1); return c
 def compose(name, base, items, dock_x=0.0, top=2.0, dist=.85, extras=None, near=None):
     if not want(name): return
-    s = Soup(name); isl = MY[base]; s.add(isl); P, N, C, I, T, *_ = extract(isl)
+    s = Soup(name); isl = MY[base]; s.add(isl); P, N, C, I, T, *_ = extract(isl); green = Soup('green'); spots = {}
     tree = BVHTree.FromPolygons([tuple(p) for p in P.tolist()], [tuple(t) for t in T.tolist()], all_triangles=True)
     def gz(x, y): h = tree.ray_cast(Vector((x, y, 5)), Vector((0, 0, -1))); return h[0].z if h[0] else 0
     lamps = []
     for it in items:
-        n, x, y, rot, sc = it[:5]; o = it[5] if len(it) > 5 else {}
-        M = Matrix.Translation((x, y, (0 if o.get('flat') else gz(x, y)) + o.get('z', 0))) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Scale(sc, 4)
+        n, x, y, rot, sc = it[:5]; o = it[5] if len(it) > 5 else {}; z = (0 if o.get('flat') else gz(x, y)) + o.get('z', 0)
+        M = Matrix.Translation((x, y, z)) @ Matrix.Rotation(math.radians(rot), 4, 'Z') @ Matrix.Scale(sc, 4)
+        if n in PLANTS: green.add(PLANTS[n], M); spots.setdefault(n, []).append([*(round(q, 3) for q in g3((x, y, z))), round(rot, 1), round(sc / PS, 3)]); continue
         for ob, off in (TT[n] if n in TT else [(MY[n], Matrix.Identity(4))]): s.add(ob, M @ off, o.get('tint'))
         if n == 'street_lantern': lamps.append(g3(M @ Vector((0, 0, 3.62))) + [.62])
         if n == 'post': lamps.append(g3(M @ Vector((0, 0, .72))) + [.34])
     shape, rx, ry = SHAPE[base]; a = math.atan2(-1 / 1, dock_x / rx * 1.0) if dock_x else -math.pi / 2; edge = -shape(a) * ry * math.sqrt(max(0, 1 - (dock_x / rx) ** 2)) if dock_x else -shape(a) * ry
     ex = dict(dock=g3((dock_x, edge + .10, gz(dock_x, edge + .16))), top=g3((0, 0, top)), lamps=lamps, r=[rx, ry]); ex.update({q: v(gz) if callable(v) else v for q, v in (extras or {}).items()})      # 땅 높이가 있어야 정해지는 자리는 함수로
+    if spots: ex['plants'] = spots; at, tri = np.concatenate(green.P), np.concatenate(green.T); near = (at, tri) if near is None else (np.concatenate([near[0], at]), np.concatenate([near[1], tri + len(near[0])]))
     export(name, s, ao=dist, extras=ex, near=near); return gz
 def scatter(seed, n, r, box, names, sc=(.45, .62), avoid=()):
     rnd = random.Random(seed); out = []
@@ -290,17 +288,17 @@ post2 = lambda e: [('post', -.42, e, 0, .74), ('post', .42, e, 0, .74)]
 print('SOUP', round(time.time() - T0, 1), 's')
 compose('islet_1', 'isle_a', [('house', -.10, .46, 0, S), ('cobblestones', 0, -1.02, 20, .30), ('mailbox', .78, -.86, 60, .32), ('tree_large', 1.18, .66, 30, .36), ('bush_large', -1.20, .62, 0, .50), ('bush', -1.32, .10, 50, .52), ('fence_straight', -1.02, -1.00, 8, .33), ('fence_straight', 1.02, -.16, -78, .33),
     ('foliage_B', .62, -.52, 0, .6), ('bench_A', -.98, -.42, 38, .26)] + post2(-1.34) + scatter(1, 9, 0, (-1.45, 1.45, -1.15, .1), FLW, avoid=[(0, -.7, .62), (-.98, -.42, .3)]), top=1.95)
-compose('islet_2', 'isle_b', [('hut', .06, .46, 0, S * .92), ('cobble_stones', 0, -.86, 0, .46), ('mailbox', -.76, -.80, 118, .32), ('tree', -1.14, .55, 80, .44, dict(tint=blossom)), ('hedge_straight', 1.18, .30, 84, .30), ('hedge_straight', 1.10, -.42, 70, .26), ('bush', -1.26, -.10, 0, .5),
-    ('foliage_A', .72, -.82, 0, .7)] + post2(-1.42) + scatter(2, 14, 0, (-1.35, 1.35, -1.2, .0), FLW, avoid=[(0, -.7, .58), (-.76, -.8, .2)]), top=1.95)
+compose('islet_2', 'isle_b', [('hut', .06, .46, 0, S * .92), ('cobble_stones', 0, -.86, 0, .46), ('mailbox', -.76, -.80, 118, .32), ('tree_pink', -1.14, .55, 80, .44), ('hedge_straight', 1.18, .30, 84, .30), ('hedge_straight', 1.10, -.42, 70, .26), ('bush', -1.26, -.10, 0, .5),
+    ('foliage_A', .72, -.82, 0, .7)] + post2(-1.42) + scatter(2, 14, 0, (-1.35, 1.35, -1.2, .0), FLW, avoid=[(0, -.7, .58), (-.76, -.8, .2), (.06, -.10, .46)]), top=1.95)
 compose('islet_3', 'isle_c', [('loft', -.18, .42, 0, S * .90), ('cobblestones', -.10, -.90, 200, .30), ('pine_large', 1.16, .62, 10, .36), ('pine', 1.34, -.06, 40, .34), ('pine', -1.36, .66, 0, .36), ('mailbox', .60, -.90, 60, .32), ('bench', 1.02, -.62, -30, .27), ('bush_large', -1.24, -.02, 20, .42),
-    ('fence_straight_long', -1.00, -.96, 10, .30)] + post2(-1.32) + scatter(3, 8, 0, (-1.5, 1.5, -1.1, .0), FLW, avoid=[(0, -.7, .6), (1.02, -.62, .36)]), top=2.15)
+    ('fence_straight_long', -1.00, -.96, 10, .30)] + post2(-1.32) + scatter(3, 8, 0, (-1.5, 1.5, -1.1, .0), FLW, avoid=[(0, -.7, .6), (1.02, -.62, .36), (-.18, -.14, .46)]), top=2.15)
 # 연못이 있는 섬
 reg(garden.pond(Kit('pond'), random.Random(9)).done(auto=60))
 compose('islet_4', 'isle_c', [('house', .30, .52, -6, S * .94), ('cobblestones', .16, -.94, 60, .30), ('pond', -1.02, -.36, 12, 1.0), ('tree', -1.14, .66, 10, .46), ('mailbox', .92, -.74, 60, .32), ('bush', 1.42, .12, 0, .52), ('bush_large', 1.36, .62, 60, .42), ('grass_A', -.52, -.12, 0, .55), ('grass_A', -1.50, -.12, 90, .55)]
     + post2(-1.32) + scatter(4, 8, 0, (-1.45, 1.45, -1.15, .1), FLW, avoid=[(.1, -.7, .6), (-1.02, -.36, .86), (.92, -.74, .2)]), top=1.95, extras=dict(pond=lambda gz: g3((-1.02, -.36, gz(-1.02, -.36) + .017)) + [round(math.radians(12), 4), *garden.POND]))      # 금붕어가 헤엄칠 자리 [x, y, z, 돌린 각, 반너비, 반깊이]
 compose('islet_5', 'isle_b', [('hut', -.10, .46, 0, S * .90), ('cobble_stones', 0, -.86, 90, .46), ('street_lantern', .92, -.62, 0, .30), ('fence_straight', -1.02, -.98, 14, .33), ('fence_straight', -1.38, -.30, 78, .33), ('tree_large', 1.10, .62, 90, .34), ('bush_large', -1.18, .58, 0, .44), ('mailbox', -.66, -.70, 118, .32), ('package', .62, -.26, 20, .24)]
     + post2(-1.42) + [('flower_A' if (i + j) % 2 else 'flower_B', -1.18 + i * .17, -.72 + j * .19, i * 40, .62) for i in range(3) for j in range(3)] + scatter(5, 5, 0, (.3, 1.35, -1.15, .1), FLW, avoid=[(0, -.7, .55), (.92, -.62, .15)]), top=1.9)
-compose('islet_6', 'isle_a', [('loft', .14, .44, 0, S * .88), ('cobblestones', .06, -.92, 120, .30), ('tree', 1.24, .40, 40, .44, dict(tint=blossom)), ('tree', -1.12, .66, 140, .40, dict(tint=blossom)), ('mailbox', -.68, -.92, 118, .32), ('bench_A', -1.12, -.28, 46, .26), ('bush', 1.34, -.24, 0, .46), ('hedge_straight', 1.02, -.86, -24, .24)]
+compose('islet_6', 'isle_a', [('loft', .14, .44, 0, S * .88), ('cobblestones', .06, -.92, 120, .30), ('tree_pink', 1.24, .40, 40, .44), ('tree_pink', -1.12, .66, 140, .40), ('mailbox', -.68, -.92, 118, .32), ('bench_A', -1.12, -.28, 46, .26), ('bush', 1.34, -.24, 0, .46), ('hedge_straight', 1.02, -.86, -24, .24)]
     + post2(-1.34) + scatter(6, 11, 0, (-1.5, 1.5, -1.15, .1), FLW, avoid=[(0, -.7, .6), (-1.12, -.28, .3)]), top=2.1)
 print('ISLETS', round(time.time() - T0, 1), 's')
 
@@ -361,7 +359,7 @@ for i in range(40):   # 아직 꽃이 없는 자리에도 새순이 옅게 돋�
 reg(k.done(auto=60))
 plaza = [('cobble_stones_large', math.cos(a) * r + .10, math.sin(a) * r * .8 - .55, a * 57 + 20, .46) for r, m in ((.0, 1), (.82, 6)) for a in [i / m * math.tau for i in range(m)]]
 compose('home', 'isle_main', [('gate', 0, 1.78, 0, .86), ('fountain', -1.72, .52, 45, .44), ('stream', 0, 0, 0, 1, dict(z=.004)), ('flower_bed', 0, 0, 0, 1, dict(flat=True)), ('cobble_stones', 0, 1.18, 0, .5), ('cobble_stones', .03, .72, 40, .5), ('cobble_stones', 0, -2.12, 10, .5), ('cobble_stones', .02, -1.72, 80, .5),
-    ('tree_large', -2.70, 1.22, 0, .46), ('pine_large', -1.95, 2.02, 30, .42), ('pine', -2.55, 1.88, 0, .40), ('tree_large', 2.72, 1.05, 70, .46), ('tree', 2.02, 1.94, 10, .46, dict(tint=blossom)), ('tree', 1.86, -.02, 60, .52, dict(tint=blossom)), ('tree', -1.25, 2.30, 50, .36, dict(tint=blossom)), ('pine', 1.36, 2.36, 30, .36),
+    ('tree_large', -2.70, 1.22, 0, .46), ('pine_large', -1.95, 2.02, 30, .42), ('pine', -2.55, 1.88, 0, .40), ('tree_large', 2.72, 1.05, 70, .46), ('tree_pink', 2.02, 1.94, 10, .46), ('tree_pink', 1.86, -.02, 60, .52), ('tree_pink', -1.25, 2.30, 50, .36), ('pine', 1.36, 2.36, 30, .36),
     ('bench', 1.42, .58, 146, .30), ('bench_A', 2.52, -.36, -62, .28), ('street_lantern', -.98, -1.72, 0, .34), ('street_lantern', 1.00, -1.28, 0, .34), ('hedge_corner', 2.74, -.92, 180, .32), ('hedge_straight', -2.92, .22, 84, .32), ('bush_large', -3.02, -.55, 0, .50), ('bush_large', 3.10, .30, 0, .52), ('bush', -.98, 1.92, 0, .55), ('bush', 1.02, 1.90, 90, .55), ('bird', -1.02, -.02, 30, .62), ('bird', 2.60, -1.86, -62, .55)]
     + plaza + post2(-2.74) + scatter(20, 34, 0, (-3.0, 3.0, -2.3, 2.2), FLW, avoid=[(.1, -.55, 1.15), (0, 1.0, .5), (0, -1.9, .5), (-1.72, .52, 1.0), (-1.80, -.60, .42), (-2.0, -1.05, .42), (-2.2, -1.5, .42), (-2.5, -1.95, .45), (1.86, -.02, .3), (2.5, -.4, .4), (1.4, .6, .35), (0, 1.8, .9), (2.40, -1.28, .60), (1.98, -1.72, .62), (1.40, -2.08, .55), (2.60, -1.86, .30)]), top=3.0, dist=1.1,
     near=(np.concatenate((_v := Soup('v').add(MY['vine'], Matrix.Translation((0, 1.78, 0)) @ Matrix.Scale(.86, 4))).P), np.concatenate(_v.T)) if want('home') else None, extras=dict(bell=g3((0, 1.78, 2.62 * .86 + .02)), spout=[g3(p[:3]) + [round(p[3], 3)] for p in FLOW[:2]], way=[g3(p[:3]) + [round(p[3], 3)] for p in FLOW[2:]], pool=lambda gz: g3((-1.72, .52, gz(-1.72, .52) + .222)) + [0, .60, .60], bed=[g3((x, y, _z(x, y) + .070)) for x, y, _ in BED]))
@@ -377,7 +375,7 @@ if want('mini'):
     def ringspots(n, rx, ry, rnd, a0=200, a1=340, q=(.62, .86)): return [(math.cos(math.radians(a)) * rx * u, math.sin(math.radians(a)) * ry * u) for a, u in [(a0 + (a1 - a0) * (i + .5) / n + rnd.uniform(-7, 7), rnd.uniform(*q)) for i in range(n)]]
     # 1 벚나무와 그네
     def f(k, z, rnd): garden.swing(k, .20, -.16, z(.2, -.16) + .26, .86, .38); garden.meadow(k, ringspots(8, 1.30, 1.06, rnd), z, rnd); garden.meadow(k, [(-.92, .20), (-.80, .42)], z, rnd)
-    deco('d_swing', 'bit_b', 41, f, 8, .70); compose('mini_swing', 'bit_b', [('tree_large', -.18, .14, 20, .62, dict(tint=blossom)), ('d_swing', 0, 0, 0, 1, ON), ('bush', -.86, -.10, 30, .42)], top=2.2, dist=.7)
+    deco('d_swing', 'bit_b', 41, f, 8, .70); compose('mini_swing', 'bit_b', [('tree_large_pink', -.18, .14, 20, .62), ('d_swing', 0, 0, 0, 1, ON), ('bush', -.86, -.10, 30, .42)], top=2.2, dist=.7)
     # 2 전나무 숲과 버섯
     def f(k, z, rnd): garden.rock(k, .52, -.30, z(.52, -.3) + .06, .19, rnd); garden.rock(k, .72, -.16, z(.72, -.16) + .02, .10, rnd); garden.mushroom(k, -.36, -.52, z(-.36, -.52), .24, .155, ('#FF9C8F', '#E8685F'), rnd); garden.mushroom(k, -.16, -.62, z(-.16, -.62), .15, .095, ('#FFB58F', '#EE8259'), rnd); S = garden.Sheets(); [garden.tuft(S, (x, y, z(x, y) - .01), h, rnd, 6) for x, y, h in ((.18, -.58, .22), (-.62, -.38, .20), (.86, .10, .18))]; S.into(k)
     deco('d_pines', 'bit_a', 42, f); compose('mini_pines', 'bit_a', [('pine_large', -.16, .24, 40, .42), ('pine', .40, .18, 10, .40), ('pine', -.60, .02, 70, .30), ('d_pines', 0, 0, 0, 1, ON)], top=2.0, dist=.7)
@@ -419,6 +417,8 @@ if want('mini'):
         if want(name): export(name, Soup(name).add(MY[name]), ao=.3)
     print('MINI', round(time.time() - T0, 1), 's')
 
+for n, o in PLANTS.items():
+    if want('plant_' + n): export('plant_' + n, Soup(n).add(o, Matrix.Scale(PS, 4)), ao=.38, floor=-.02)
 for n in ('slab', 'plank', 'garland', 'gift_flower', 'gift_tea', 'gift_lamp', 'bridge_flower', 'bed_bloom'):
     if want(n): export(n, Soup(n).add(MY[n]), ao=.25)
 GATE = Matrix.Translation((0, 1.78, 0)) @ Matrix.Scale(.86, 4)

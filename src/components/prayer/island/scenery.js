@@ -1,9 +1,35 @@
-// 기도 섬 · 살아 있는 풍경: 분수에서 섬 끝까지 흐르는 물, 연못의 금붕어, 떠다니는 작은 섬 (모델은 blender/garden.py)
+// 기도 섬 · 살아 있는 풍경: 섬에 심는 나무와 꽃(blender/plants.py), 분수에서 섬 끝까지 흐르는 물, 연못의 금붕어, 떠다니는 작은 섬 (blender/garden.py)
 import * as THREE from 'three';
 import { toy } from './toy.js';
 
 const V3 = THREE.Vector3;
 const ss = (a, b, v) => { const t = Math.min(1, Math.max(0, (v - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+/* ── 나무와 꽃 심기 ── */
+const raw = (a) => (a.isInterleavedBufferAttribute ? [a.data.array, a.data.stride, a.offset] : [a.array, a.itemSize, 0]);
+/** 파일에는 나무마다 모양이 한 벌씩만 있고, 섬마다 심을 자리 [x, y, z, 돌린 각, 크기] 가 적혀 있어요. 받은 뒤에 그 자리로 옮겨 섬과 한 덩어리로 합쳐요 (그릴 때는 섬 하나를 한 번에) */
+export function plant(GEO, INFO) {
+  Object.entries(INFO).forEach(([name, { plants }]) => {
+    if (!plants) return;
+    const bits = [[GEO[name], [0, 0, 0, 0, 1]]]; Object.entries(plants).forEach(([kind, spots]) => spots.forEach((at) => bits.push([GEO[`plant_${kind}`], at])));
+    const sum = (f) => bits.reduce((n, [g]) => n + f(g), 0); const nv = sum((g) => g.attributes.position.count);
+    const pos = new Float32Array(nv * 3); const nor = new Int8Array(nv * 4); const col = new Uint8Array(nv * 4); const idx = new Uint32Array(sum((g) => g.index.count)); let v = 0; let t = 0;
+    bits.forEach(([g, [x, y, z, turn, size]]) => {
+      const c = Math.cos(turn * Math.PI / 180); const s = Math.sin(turn * Math.PI / 180); const n = g.attributes.position.count; const from = g.index.array;
+      const [P, ps, po] = raw(g.attributes.position); const [Q, qs, qo] = raw(g.attributes.normal); const [C, cs, co] = raw(g.attributes.color);
+      for (let i = 0; i < n; i++) {
+        const p = i * ps + po; const q = i * qs + qo; const k = i * cs + co; const o = v + i;
+        pos[o * 3] = x + (c * P[p] + s * P[p + 2]) * size; pos[o * 3 + 1] = y + P[p + 1] * size; pos[o * 3 + 2] = z + (c * P[p + 2] - s * P[p]) * size;
+        nor[o * 4] = c * Q[q] + s * Q[q + 2]; nor[o * 4 + 1] = Q[q + 1]; nor[o * 4 + 2] = c * Q[q + 2] - s * Q[q];
+        col[o * 4] = C[k]; col[o * 4 + 1] = C[k + 1]; col[o * 4 + 2] = C[k + 2]; col[o * 4 + 3] = C[k + 3];
+      }
+      for (let i = 0; i < from.length; i++) idx[t + i] = from[i] + v;
+      v += n; t += from.length;
+    });
+    const g = new THREE.BufferGeometry(); g.setIndex(new THREE.BufferAttribute(nv > 65535 ? idx : Uint16Array.from(idx), 1)); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('normal', new THREE.BufferAttribute(nor, 4, true)); g.setAttribute('color', new THREE.BufferAttribute(col, 4, true));
+    g.computeBoundingSphere(); g.computeBoundingBox(); GEO[name] = g;
+  });
+}
 
 /* ── 물길 ── */
 /** 지나는 자리 [x, y, z, 반너비] 를 따라 흐르다가, 끝에서는 나아가던 쪽으로 포물선을 그리며 떨어지는 물 한 줄기. drop: 떨어지는 높이, reach: 앞으로 뻗는 거리, fade: 아래로 갈수록 스르르 사라지는지, rings: 첫머리에 물 떨어지는 물결이 있는지 */
@@ -46,7 +72,7 @@ const TALL = [
   [['shroom', 2.02, .20, 3.05, .62, -.3], ['crumb', 2.45, -.05, 4.25, .42, 1]],
   [['pines', 1.92, .02, 3.05, .74, .2], ['crumbs', 2.36, .25, 1.75, .40, 0]],
   [['nest', 2.05, .25, 2.85, .56, -.2], ['crumb', 1.62, -.10, 3.95, .50, 2.4]],
-  [['swing', 1.90, .00, 3.10, .66, -.15], ['crumbs', 2.45, .10, 4.55, .40, 1.2]],
+  [['swing', 2.02, -.12, 3.55, .52, -.15], ['crumbs', 2.45, .10, 4.55, .40, 1.2]],
   [['bloom', 2.02, .20, 2.75, .50, .4], ['crumbs', 2.20, .00, 3.95, .44, 2]],
   [['lamp', 1.90, .02, 3.05, .62, -.1], ['crumb', 2.42, .20, 1.70, .34, 1.8]],
   [['mail', 2.04, .20, 2.90, .60, -.25], ['crumb', 2.42, -.05, 4.10, .46, .6]],
