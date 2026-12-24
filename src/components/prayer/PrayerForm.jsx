@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CHURCH_TEL, CRISIS, CRISIS_TEL, DEFAULT_PERIOD, LIMITS, PERIODS } from '../../content/prayer';
 import { KEEP_DAYS } from '../../lib/prayerCore';
+import { useDraft } from './drafts';
 import risingIsle from './island/models/isle-rising.webp';
 import { CheckIcon } from './PrayerArt';
 import ui from './PrayerUI.module.css';
@@ -26,12 +27,21 @@ export const CrisisBox = ({ className = '' }) => (
     </div>
 );
 
-const TextField = ({ label, value, onChange, placeholder }) => {
+// 창이 닫혔다가 다시 열렸을 때: 쓰던 글이 남아 있다고 알려 주고, 바라면 처음부터 쓰게 한다
+const KeptNote = ({ children, action, onReset }) => (
+    <p className={ui.kept}>
+        <span>{children}</span>
+        <button type="button" className={ui.link} onClick={onReset}>{action}</button>
+    </p>
+);
+
+const TextField = ({ ref, label, value, onChange, placeholder }) => {
     const id = useId();
     return (
         <div className={ui.field}>
             <label className={ui.label} htmlFor={id}>{label}</label>
             <textarea
+                ref={ref}
                 id={id}
                 className={ui.textarea}
                 maxLength={LIMITS.text}
@@ -90,13 +100,15 @@ const NameField = ({ anon, name, onAnon, onName }) => {
     );
 };
 
+const NEW = { text: '', vis: 'public', anon: true, name: '', period: DEFAULT_PERIOD };
+const wrote = ({ text, name }) => Boolean(text.trim() || name.trim());
+
 export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
     const group = useId();
-    const [text, setText] = useState('');
-    const [vis, setVis] = useState('public');
-    const [anon, setAnon] = useState(true);
-    const [name, setName] = useState('');
-    const [period, setPeriod] = useState(DEFAULT_PERIOD);
+    const textRef = useRef(null);
+    const { draft, put, found, reset } = useDraft('ask', NEW, wrote);
+    const { text, vis, anon, name, period } = draft;
+    // 동의는 남겨 두지 않는다: 보내는 분이 그때 직접 누른다
     const [consent, setConsent] = useState(false);
     const [sensitive, setSensitive] = useState(false);
     const [website, setWebsite] = useState('');
@@ -125,11 +137,23 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
         <form className={ui.body} onSubmit={submit} noValidate>
             <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>기도 부탁하기</h2>
             <p className={ui.lead}>적어 주신 기도 제목은 중보기도팀이 먼저 읽고 함께 기도해요.</p>
+            {found && (
+                <KeptNote
+                    action="지우고 새로 쓰기"
+                    onReset={() => {
+                        reset();
+                        textRef.current?.focus();
+                    }}
+                >
+                    쓰던 글이 남아 있어요.
+                </KeptNote>
+            )}
 
             <TextField
+                ref={textRef}
                 label="어떤 기도가 필요하세요?"
                 value={text}
-                onChange={setText}
+                onChange={(next) => put({ text: next })}
                 placeholder="예: 다음 주 어머니 수술이 잘 끝나도록 기도해 주세요."
             />
 
@@ -142,7 +166,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                             className={ui.srInput}
                             name={`${group}-vis`}
                             checked={vis === option.id}
-                            onChange={() => setVis(option.id)}
+                            onChange={() => put({ vis: option.id })}
                         />
                         <span className={ui.choiceMark} aria-hidden="true" />
                         <span className={ui.choiceTitle}>{option.title}</span>
@@ -151,7 +175,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                 ))}
             </fieldset>
 
-            {isPublic && <NameField anon={anon} name={name} onAnon={setAnon} onName={setName} />}
+            {isPublic && <NameField anon={anon} name={name} onAnon={(next) => put({ anon: next })} onName={(next) => put({ name: next })} />}
 
             <fieldset className={ui.field}>
                 <legend className={ui.label}>얼마 동안 기도할까요?</legend>
@@ -163,7 +187,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                                 className={ui.srInput}
                                 name={`${group}-period`}
                                 checked={period === option.id}
-                                onChange={() => setPeriod(option.id)}
+                                onChange={() => put({ period: option.id })}
                             />
                             {option.label}
                         </label>
@@ -238,9 +262,11 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
 export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
     const isPublic = item.vis !== 'team';
     const named = (item.asked ?? item.vis) !== 'team';
-    const [text, setText] = useState(item.text || '');
-    const [anon, setAnon] = useState(!item.name);
-    const [name, setName] = useState(item.name || '');
+    const textRef = useRef(null);
+    const first = { text: item.text || '', anon: !item.name, name: item.name || '' };
+    const changed = (now) => now.text !== first.text || now.anon !== first.anon || now.name !== first.name;
+    const { draft, put, found, reset } = useDraft(`edit:${item.id}`, first, changed);
+    const { text, anon, name } = draft;
     const valid = text.trim().length >= 2;
 
     const submit = (e) => {
@@ -257,8 +283,19 @@ export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
                     ? '고친 글은 중보기도팀이 한 번 더 읽어 본 뒤 기도 섬에 보여요.'
                     : '고친 글은 중보기도팀에게 바로 전해져요.'}
             </p>
-            <TextField label="기도 제목" value={text} onChange={setText} />
-            {named && <NameField anon={anon} name={name} onAnon={setAnon} onName={setName} />}
+            {found && (
+                <KeptNote
+                    action="처음 글로 되돌리기"
+                    onReset={() => {
+                        reset();
+                        textRef.current?.focus();
+                    }}
+                >
+                    고치던 글이 남아 있어요.
+                </KeptNote>
+            )}
+            <TextField ref={textRef} label="기도 제목" value={text} onChange={(next) => put({ text: next })} />
+            {named && <NameField anon={anon} name={name} onAnon={(next) => put({ anon: next })} onName={(next) => put({ name: next })} />}
             <div className={ui.actions}>
                 <button type="submit" className={`${ui.btn} ${ui.btnPrimary} ${ui.btnBlock}`} disabled={!valid || Boolean(busy)}>
                     {busy ? '보내는 중…' : '고친 내용 보내기'}

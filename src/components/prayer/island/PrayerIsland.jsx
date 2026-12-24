@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { GIFTS, HELLO, ISLAND, TUESDAY, VERSE } from '../../../content/prayer';
 import { deviceStore } from '../../../lib/prayers';
+import { useBackStep } from '../backStep';
 import { jumpPage, lockPage } from '../pageHold';
 import { MENU_ART, PET_FACE } from './assets';
 import { Beat, NoteIcon, Paws, TagFace } from './IslandBits';
@@ -105,6 +106,7 @@ const PrayerIsland = ({
     const stageRef = useRef(null);
     const openerRef = useRef(null);
     const busy = useRef(false); // 장면이 펼쳐지는 중
+    const leaving = useRef(false); // 장면이 펼쳐지는 사이에 뒤로 가기를 눌렀는지 (장면이 끝나면 창을 열지 않고 닫는다)
     const turn = useRef(0); // 기다리는 사이에 다른 일이 시작됐는지
     const walkSoon = useRef(false); // 섬이 뜨기 전에 '섬으로 걸어가기'를 눌렀는지
     const savedY = useRef(0);
@@ -155,6 +157,7 @@ const PrayerIsland = ({
             mounted?.destroy();
             stageRef.current = null;
             busy.current = false;
+            leaving.current = false;
             turn.current += 1;
             setOpen(null);
             setScene(false);
@@ -337,9 +340,7 @@ const PrayerIsland = ({
         });
         if (openerRef.current?.isConnected) openerRef.current.focus({ preventScroll: true });
     };
-    const close = async () => {
-        if (busy.current || !open) return;
-        const was = open;
+    const shut = async (was) => {
         turn.current += 1;
         const my = turn.current;
         const stage = on3d();
@@ -353,6 +354,16 @@ const PrayerIsland = ({
         else stage.goIsle(letterId);
         await stage.closeIsle();
         if (turn.current === my && was !== 'bell' && letterId) stage.focusTag(letterId);
+    };
+    const close = () => {
+        if (!busy.current && (open || scene)) shut(open);
+    };
+    // 장면이 끝났을 때: 그사이 뒤로 가기를 눌렀으면 다음 창을 열지 않고 섬길로 돌아간다
+    const left = (was) => {
+        if (!leaving.current) return false;
+        leaving.current = false;
+        shut(was);
+        return true;
     };
 
     const backToLetter = (id) => {
@@ -389,7 +400,7 @@ const PrayerIsland = ({
         await walked;
         const answer = await Promise.race([sent, wait(stage ? REOPEN_WAIT : 0)]);
         busy.current = false;
-        if (turn.current !== my) return;
+        if (turn.current !== my || left('done')) return;
         if (answer && !answer.ok) {
             backToLetter(item.id);
             return;
@@ -420,7 +431,7 @@ const PrayerIsland = ({
             await stage.rejoice(item.id);
         }
         busy.current = false;
-        if (turn.current === my) setOpen('done');
+        if (turn.current === my && !left('done')) setOpen('done');
     };
 
     // 오늘 이미 기도한 섬에 선물만 두고 가기
@@ -461,7 +472,7 @@ const PrayerIsland = ({
             await wait(reduced ? 200 : 1300);
             busy.current = false;
         } else bell();
-        if (turn.current === my) setOpen('bell');
+        if (turn.current === my && !left('bell')) setOpen('bell');
     };
 
     const next = async () => {
@@ -504,7 +515,9 @@ const PrayerIsland = ({
         await run(stage);
         busy.current = false;
         if (turn.current !== my) return;
-        if (text) {
+        const stay = !leaving.current;
+        leaving.current = false;
+        if (text && stay) {
             setOpen('done');
             return;
         }
@@ -619,6 +632,17 @@ const PrayerIsland = ({
         if (ready) stageRef.current?.goIsle(null, true);
         else walkSoon.current = true;
     };
+
+    /* ── 휴대폰의 뒤로 가기: 펼친 편지나 창을 닫고, 목록에서는 섬길로 돌아간다 (처음부터 목록이 열리는 기기는 그 반대) ── */
+    useBackStep(!failed && view !== (saver ? 'list' : 'isle') ? 1 : 0, toggleView);
+    useBackStep(open || scene ? 1 : 0, () => {
+        if (busy.current) {
+            leaving.current = true;
+            return false;
+        }
+        close();
+        return true;
+    });
     const tapScene = (e) => {
         const stage = on3d();
         if (!stage || busy.current || locked || e.target.closest('button')) return;

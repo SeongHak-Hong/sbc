@@ -2,6 +2,8 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CHEERS, LIMITS } from '../../content/prayer';
 import { formatDay, isExpired } from '../../lib/prayers';
+import { useBackStep } from './backStep';
+import { useDraft } from './drafts';
 import { Bar } from './island/IslandBits';
 import { BRIDGE, metaOf, planksOf } from './island/rules';
 import { useHoldFirst } from './pageHold';
@@ -53,7 +55,7 @@ const Bridge = ({ item, answered, onVisit }) => {
 const OwnerActions = ({ item, busy, floating, onEdit, onAnswer, onExtend, onClosePrayer, onDelete }) => {
     const reduce = useReducedMotion();
     const [mode, setMode] = useState(null); // 'answer' 감사 편지 쓰기 | 'down' 마무리하기 · 지우기 고르기 | 'delete' 지울지 한 번 더 묻기
-    const [note, setNote] = useState('');
+    const { draft: { note }, put } = useDraft(`thanks:${item.id}`, { note: '' }, (now) => Boolean(now.note.trim()));
     const noteId = useId();
     const askId = useId();
     const boxRef = useRef(null);
@@ -66,6 +68,7 @@ const OwnerActions = ({ item, busy, floating, onEdit, onAnswer, onExtend, onClos
     const team = item.vis === 'team';
     const pending = item.status === 'pending';
     const answered = item.status === 'answered';
+    useBackStep(mode ? 1 : 0, () => setMode(null)); // 휴대폰의 뒤로 가기는 '그대로 두기'와 같다
 
     // 열린 칸으로 초점을 옮기고, 닫히면 누른 버튼으로 돌려준다 (지우기는 되돌릴 수 없는 일이라 '그대로 두기'에 먼저)
     useEffect(() => {
@@ -90,7 +93,7 @@ const OwnerActions = ({ item, busy, floating, onEdit, onAnswer, onExtend, onClos
                     className={`${ui.textarea} ${ui.textareaShort}`}
                     maxLength={LIMITS.note}
                     value={note}
-                    onChange={(e) => setNote(e.target.value)}
+                    onChange={(e) => put({ note: e.target.value })}
                     placeholder="예: 가고 싶은 학과를 정했어요. 고마워요."
                 />
                 <div className={ui.row}>

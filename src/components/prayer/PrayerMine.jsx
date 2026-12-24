@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CHURCH_TEL } from '../../content/prayer';
 import { formatDay, formatKey, isExpired, keyDigits, keyLink, KEY_LENGTH } from '../../lib/prayers';
+import { useBackStep } from './backStep';
 import { metaOf } from './island/rules';
 import { useHoldFirst } from './pageHold';
 import { BackIcon, NextIcon } from './PrayerArt';
@@ -44,6 +45,7 @@ export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], o
     const confirmRef = useRef(null);
     const asked = useRef(false);
     const holdFirst = useHoldFirst(confirm);
+    useBackStep(confirm ? 1 : 0, () => setConfirm(false));
 
     // 묻는 칸이 열리면 그 칸이 보이게 올리고 '그대로 두기'로, 닫히면 누른 버튼으로 (지운 뒤에는 그 버튼이 없어 '불러오기'로)
     useEffect(() => {

@@ -4,6 +4,8 @@ import { useLocation } from 'react-router-dom';
 import Footer from '../components/Footer';
 import PrayerIsland from '../components/prayer/island/PrayerIsland';
 import { PATH_MAX, pathOf, walkOrder } from '../components/prayer/island/rules';
+import { useBackStep } from '../components/prayer/backStep';
+import { dropAllDrafts, dropDraft } from '../components/prayer/drafts';
 import PrayerSheet from '../components/prayer/PrayerSheet';
 import PrayerDetail from '../components/prayer/PrayerDetail';
 import { PrayerDone, PrayerEditForm, PrayerRequestForm } from '../components/prayer/PrayerForm';
@@ -23,6 +25,14 @@ const EMPTY = { status: 'loading', items: [], order: [], path: [], flowers: 0 };
 
 // 나중에 떠오른 섬을 넣는 자리: 길의 다섯째
 const placeAt = (ids, id) => (ids.includes(id) ? ids : [...ids.slice(0, 4), id, ...ids.slice(4)]);
+
+// 시트 안에서 한 걸음 앞 화면 (없으면 시트가 닫힌다). 휴대폰의 뒤로 가기가 이 길을 거꾸로 걷는다
+const before = (at) => {
+    if (at.view === 'edit') return { view: 'detail', id: at.id, fromMine: at.fromMine };
+    if (at.view === 'keySend' || at.view === 'keyLoad' || (at.view === 'detail' && at.fromMine)) return { view: 'mine' };
+    return null;
+};
+const stepsIn = (at) => (at ? 1 + stepsIn(before(at)) : 0);
 
 const PrayerPage = () => {
     const location = useLocation();
@@ -225,6 +235,7 @@ const PrayerPage = () => {
     };
 
     const dropOwned = (id) => {
+        dropDraft(`edit:${id}`, `thanks:${id}`);
         setMine((m) => ({ ...m, items: m.items.filter((p) => p.id !== id) }));
         setBoard((b) => ({ ...b, items: b.items.filter((p) => p.id !== id) }));
     };
@@ -304,7 +315,9 @@ const PrayerPage = () => {
             }
             setMine((m) => ({ status: 'ready', items: [...m.items, result.prayer] }));
             if (result.prayer.vis === 'public' && result.prayer.status === 'pending') setWaiting([...hoped, result.prayer.id]);
-            setView({ view: 'done', id: result.prayer.id });
+            dropDraft('ask');
+            if (openRef.current) setView({ view: 'done', id: result.prayer.id });
+            else showToast('기도 부탁을 받았어요. ‘내 기도’에서 다시 볼 수 있어요.'); // 보내는 사이에 창을 닫았을 때
         } catch (e) {
             showToast(e.message);
         } finally {
@@ -336,12 +349,14 @@ const PrayerPage = () => {
     };
 
     const edit = (id, fields) => ownerRun('edit', () => prayerApi.edit(key, id, fields), (result) => {
+        dropDraft(`edit:${id}`);
         applyOwner(result);
         setView((v) => ({ view: 'detail', id, fromMine: v?.fromMine }));
         showToast(result.prayer.editPending ? '고친 글을 보냈어요. 중보기도팀이 읽은 뒤 바뀌어요.' : '고쳤어요.');
     });
 
     const answer = (id, note) => ownerRun('answer', () => prayerApi.answer(key, id, note), (result) => {
+        dropDraft(`thanks:${id}`);
         applyOwner(result);
         if (result.public) queueScene({ kind: 'thanks', id });
     });
@@ -370,6 +385,14 @@ const PrayerPage = () => {
     };
 
     const openForm = (opener) => openView({ view: 'form' }, opener);
+
+    useBackStep(sheetOpen ? stepsIn(view) : 0, (left) => {
+        let to = view;
+        while (to && stepsIn(to) > left) to = before(to);
+        if (!to) closeSheet();
+        else if (to.view === 'mine') openMine();
+        else setView(to);
+    });
 
     const openOwn = (id, opener) => {
         sawRisen(id);
@@ -413,6 +436,7 @@ const PrayerPage = () => {
     };
 
     const unlink = () => {
+        dropAllDrafts(); // 함께 쓰는 기기라면 쓰던 글도 남지 않게
         deviceStore.clearKey();
         setKey(null);
         setMine({ status: 'idle', items: [] });
@@ -465,7 +489,10 @@ const PrayerPage = () => {
                 titleId={titleId}
                 busy={busy === 'edit'}
                 onSubmit={(fields) => edit(shownItem.id, fields)}
-                onCancel={() => setView((v) => ({ view: 'detail', id: shownItem.id, fromMine: v?.fromMine }))}
+                onCancel={() => {
+                    dropDraft(`edit:${shownItem.id}`);
+                    setView((v) => ({ view: 'detail', id: shownItem.id, fromMine: v?.fromMine }));
+                }}
             />
         );
     } else if (view?.view === 'form') {
