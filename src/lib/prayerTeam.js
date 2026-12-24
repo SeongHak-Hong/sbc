@@ -3,7 +3,7 @@
 // - 서버: /api/prayer/team-<동작>. 로그인 표(Firebase ID 토큰)를 붙여 보내면 서버(functions/api/prayer/[action].js)가
 //   중보기도팀 명단(Firestore prayerTeam)에 있는 계정인지 확인한 뒤 prayerCore.js 규칙대로 바꾼다.
 //   명단에 없으면 code 'not_team' (관리자 계정이어도). 명단에 넣는 법은 docs/prayer-setup.md ⑥.
-// - 개발 화면(npm run dev)에서는 기도 정원처럼 예시 저장소(prayerSample.js)로 돌아간다 (로그인 확인 없이).
+// - 개발 화면(npm run dev)에서는 기도 섬처럼 예시 저장소(prayerSample.js)로 돌아간다 (로그인 확인 없이).
 import { auth } from '../firebase';
 import { ANSWERED_DAYS, addDays } from './prayerCore';
 import { PrayerError, formatDay, prayerRequest } from './prayers';
@@ -20,7 +20,7 @@ const send = async (action, body = {}) => {
     return prayerRequest(`team-${action}`, body, { Authorization: `Bearer ${token}` });
 };
 
-// 돌려받는 기도 하나(prayerCore.js teamView): 기도 정원에 보이는 칸 + vis(지금 보이는 곳) · asked(부탁한 분이 고른 곳)
+// 돌려받는 기도 하나(prayerCore.js teamView): 기도 섬에 보이는 칸 + vis(지금 보이는 곳) · asked(부탁한 분이 고른 곳)
 //   · pendingEdit · pendingNote · closedAt · createdMs
 //   · by('team' 현장에서 받아 팀이 적은 기도, 아니면 null) · asker(부탁하신 분, 팀만 보는 이름) · keyed(열쇠가 있는지)
 //   · review(확인할 것이 있음) · crisis(많이 힘든 마음이 보이는 글). 부탁한 분의 열쇠는 오지 않는다.
@@ -34,7 +34,7 @@ export const teamApi = {
     applyNote: (id) => send('apply-note', { id }),
     dropNote: (id) => send('drop-note', { id }),
     only: (id) => send('only', { id }),
-    show: (id, title) => send('show', { id, title }), // 공개에 동의한 기도를 정원에 올린다 (확인 전이면 확인도 함께)
+    show: (id, title) => send('show', { id, title }), // 공개에 동의한 기도를 기도 섬에 올린다 (확인 전이면 확인도 함께)
     edit: (id, fields) => send('edit', { id, ...fields }), // { text, name, title, asker } 가운데 바꿀 것
     answer: (id, note) => send('answer', { id, note }), // note 가 없으면 기본 인사
     extend: (id) => send('extend', { id }), // 2주 더 (끝난 기도는 오늘부터)
@@ -95,7 +95,7 @@ export const who = (p) => {
 };
 
 // 화요 기도회 순서지. fresh: 이 화면을 연 뒤로 '아직 함께 기도한 적 없던' 기도 (저장해도 자리가 바뀌지 않게)
-// 확인 전(pending) 기도는 넣지 않는다: 먼저 읽고 정원에 심거나 팀만 기도하기로 정한 뒤에 순서지와 종이에 들어간다
+// 확인 전(pending) 기도는 넣지 않는다: 먼저 읽고 섬을 띄우거나 팀만 기도하기로 정한 뒤에 순서지와 종이에 들어간다
 export const meetingLists = (prayers, today, fresh) => {
     const record = recordMeeting(today);
     const since = addDays(today, -ANSWERED_DAYS);
@@ -131,7 +131,7 @@ export const metaOf = (p, today) => {
     if (p.status === 'closed') return `${asker}마무리했어요 · ${formatDay(p.closedAt)}`;
     if (!isLive(p, today)) return `${asker}기간이 끝났어요 · ${formatDay(p.until)}까지`;
     const tail = p.teamPrayedAt === recordMeeting(today) ? prayedLine(p.teamPrayedAt, today) : `${formatDay(p.until)}까지`;
-    return p.vis === 'team' ? `${who(p)} · ${tail}` : `${who(p)} · 물 ${p.count}번 · ${tail}`;
+    return p.vis === 'team' ? `${who(p)} · ${tail}` : `${who(p)} · 이웃 기도 ${p.count}번 · ${tail}`;
 };
 
 // 고친 글: 낱말 단위로 맞춰 보고 빠진 말(del) · 새로 쓴 말(add)을 나눈다 (가장 긴 공통 부분, LCS)

@@ -1,4 +1,4 @@
-// /api/prayer/<동작> — 중보기도 '기도 정원'(/prayer)의 서버 함수.
+// /api/prayer/<동작> — 중보기도 '기도 섬'(/prayer)의 서버 함수.
 // 무엇을 받아 무엇을 돌려주는지는 src/lib/prayerCore.js 에 있다 (개발 화면의 예시 저장소와 같은 규칙).
 // 여기서 하는 일: Firestore 에 읽고 쓰기(서비스 계정) · 내 기도 열쇠를 HMAC 으로 바꾸기 ·
 //               중보기도팀 로그인 · 명단 확인 · 한곳에서 너무 많이 보내지 못하게 막기 · 지울 날이 지난 기도 지우기.
@@ -10,8 +10,9 @@
 //   VITE_FIREBASE_PROJECT_ID 이미 있음 (Firestore 프로젝트 · 중보기도팀 로그인 확인)
 //   OPENAI_API_KEY           기도 글 자동 검사(OpenAI 검사, 무료) 키 — Secret 으로. 없으면 낱말 목록으로만 살핀다 (docs ⑦)
 // Firestore 컬렉션: prayers(기도) · prayerKeys(열쇠, 문서 이름이 HMAC. 만든 시각과 다음 확인 시각만) · prayerLimits(횟수 세기, 한 시간 단위)
-//                  · prayerTeam(중보기도팀 명단, 문서 이름이 계정 UID. 사람이 콘솔에서 만들고 이 함수는 읽기만)
-// 브라우저는 이 네 컬렉션을 직접 읽거나 쓰지 않는다. Firestore 규칙에서 열어 두지 않는다.
+//                  · prayerBloom(꽃밭: 끝난 기도의 수 하나만. 문서 all 의 n) · prayerTeam(중보기도팀 명단, 문서 이름이 계정 UID.
+//                    사람이 콘솔에서 만들고 이 함수는 읽기만)
+// 브라우저는 이 다섯 컬렉션을 직접 읽거나 쓰지 않는다. Firestore 규칙에서 열어 두지 않는다.
 // 접속한 곳(IP)은 저장하지 않는다: 횟수를 셀 때만 비밀 문자열과 섞어 알아볼 수 없는 이름으로 바꿔 두 시간 쓴다.
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose';
 import { KEY_CHECK_DAYS, PrayerFail, runPrayerAction, sweepKeys } from '../../../src/lib/prayerCore.js';
@@ -24,7 +25,7 @@ const KST = 9 * HOUR;
 const MAX_BODY = 16 * 1024;
 
 // 한곳(IP)에서 한 시간에 보낼 수 있는 횟수 [세는 칸, 횟수].
-// 교회 와이파이처럼 여럿이 한 주소를 쓰는 곳에서, 주일 예배 뒤 여럿이 한꺼번에 부탁하고 물을 줘도 막히지 않게 넉넉하게
+// 교회 와이파이처럼 여럿이 한 주소를 쓰는 곳에서, 주일 예배 뒤 여럿이 한꺼번에 부탁하고 다리를 놓아도 막히지 않게 넉넉하게
 const HOURLY = {
     submit: ['write', 30],
     pray: ['tap', 600],
@@ -40,13 +41,20 @@ const HOURLY = {
 const KEYED = new Set(['mine', 'merge', 'edit', 'answer', 'extend', 'close', 'delete']);
 const MISS_CODES = new Set(['no_key', 'not_owner', 'no_old_key']);
 const MISS_MAX = 20;
-// 지울 날이 지난 기도 · 다 쓴 횟수 칸 · 기도가 하나도 없는 열쇠 기록은 누군가 기도 정원을 쓸 때 10분에 한 번쯤 (팀 화면은 열 때마다) 정리한다
+// 지울 날이 지난 기도 · 다 쓴 횟수 칸 · 기도가 하나도 없는 열쇠 기록은 누군가 기도 섬을 쓸 때 10분에 한 번쯤 (팀 화면은 열 때마다) 정리한다
 const SWEEP_EVERY = 10 * 60000;
 let lastSweep = 0;
 
 const reply = (status, data) =>
     Response.json(data, { status, headers: { 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' } });
 const limited = () => new PrayerFail('limited', '여러 번 보내셨어요. 한 시간쯤 뒤에 다시 해 주세요.', 429);
+
+/* ── 꽃밭: 끝난 기도의 수 (글 · 이름 없이 숫자만) ── */
+const bloomWrite = (db, n) => ({
+    update: { name: `${db.root}/prayerBloom/all`, fields: {} },
+    updateMask: { fieldPaths: [] },
+    updateTransforms: [{ fieldPath: 'n', increment: { integerValue: String(n) } }],
+});
 
 /* ── 날짜 ── */
 const kstToday = () => new Date(Date.now() + KST).toISOString().slice(0, 10);
@@ -240,6 +248,19 @@ const prayerStore = (db, secret) => {
         remove: async (id) => {
             await db.call('DELETE', doc(id), undefined, { allow404: true });
         },
+        // 꽃을 세지 못해도 섬을 보여 주고 마무리하는 일은 그대로 되게 한다
+        flowers: async () => {
+            try {
+                const found = await db.call('GET', `${db.root}/prayerBloom/all`, undefined, { allow404: true });
+                return decode(found?.fields?.n) ?? 0;
+            } catch (error) {
+                console.error('꽃밭 읽기 실패', error);
+                return 0;
+            }
+        },
+        bloom: async () => {
+            await db.commit([bloomWrite(db, 1)]).catch((error) => console.error('꽃밭 세기 실패', error));
+        },
     };
 };
 
@@ -271,12 +292,19 @@ const limiter = (db, secret, ip) => {
 /* ── 지울 날이 지난 기도 · 다 쓴 횟수 칸 · 기도가 없는 열쇠 기록 지우기 ── */
 const sweep = async (db, secret) => {
     const now = new Date();
-    const old = [
-        ...(await db.query('prayers', ['deleteAt', 'LESS_THAN', now], 200)),
-        ...(await db.query('prayerLimits', ['expiresAt', 'LESS_THAN', now], 200)),
-    ];
-    if (old.length) await db.commit(old.map((d) => ({ delete: d.name })));
-    // 기도를 먼저 지운 뒤에 본다: 방금 마지막 기도가 지워진 열쇠도 확인 시각이 지났으면 함께 지운다 (바깥 요청 7번 안쪽)
+    const prayers = await db.query('prayers', ['deleteAt', 'LESS_THAN', now], 200);
+    const limits = await db.query('prayerLimits', ['expiresAt', 'LESS_THAN', now], 200);
+    // 섬으로 떠 있던 기도는 꽃밭에 숫자로만 남긴다 (마무리한 기도는 그때 이미 셌다).
+    // 지우기와 세기는 함께 된다. 그사이 다른 곳에서 먼저 지웠으면 아무것도 바뀌지 않고, 다음 정리 때 다시 본다 (두 번 세지 않게)
+    if (prayers.length) {
+        const bloomed = prayers.filter((d) => decode(d.fields?.listed) === true).length;
+        await db.commit([
+            ...prayers.map((d) => ({ delete: d.name, currentDocument: { exists: true } })),
+            ...(bloomed ? [bloomWrite(db, bloomed)] : []),
+        ], { allow404: true });
+    }
+    if (limits.length) await db.commit(limits.map((d) => ({ delete: d.name })));
+    // 기도를 먼저 지운 뒤에 본다: 방금 마지막 기도가 지워진 열쇠도 확인 시각이 지났으면 함께 지운다 (바깥 요청 8번 안쪽)
     await sweepKeys(prayerStore(db, secret));
 };
 
@@ -341,7 +369,7 @@ export async function onRequest(context) {
     const secret = String(env.PRAYER_KEY_SECRET ?? '');
     const projectId = env.VITE_FIREBASE_PROJECT_ID || account?.project_id;
     if (!account?.client_email || !account?.private_key || secret.length < 16 || !projectId) {
-        return reply(503, { code: 'not_configured', error: '기도 정원 준비가 아직 끝나지 않았어요. 잠시 뒤 다시 들러 주세요.' });
+        return reply(503, { code: 'not_configured', error: '기도 섬 준비가 아직 끝나지 않았어요. 잠시 뒤 다시 들러 주세요.' });
     }
 
     let body = {};
@@ -374,7 +402,7 @@ export async function onRequest(context) {
         // 정리는 응답을 기다리게 하지 않는다
         if (action === 'team-list' || Date.now() - lastSweep > SWEEP_EVERY) {
             lastSweep = Date.now();
-            const cleanup = sweep(db, secret).catch((error) => console.error('기도 정원 정리 실패', error));
+            const cleanup = sweep(db, secret).catch((error) => console.error('기도 섬 정리 실패', error));
             if (context.waitUntil) context.waitUntil(cleanup);
         }
         return reply(200, result);
@@ -385,7 +413,7 @@ export async function onRequest(context) {
             }
             return reply(error.status, { code: error.code, error: error.message });
         }
-        console.error('기도 정원 서버 오류', action, error);
+        console.error('기도 섬 서버 오류', action, error);
         return reply(500, { code: 'server', error: '잠시 문제가 생겼어요. 조금 뒤 다시 해 주세요.' });
     }
 }

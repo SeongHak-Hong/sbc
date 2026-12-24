@@ -1,4 +1,4 @@
-// 중보기도 '기도 정원'의 규칙: 무엇을 받아 어떻게 저장하고, 누구에게 무엇을 돌려주는지.
+// 중보기도 '기도 섬'의 규칙: 무엇을 받아 어떻게 저장하고, 누구에게 무엇을 돌려주는지.
 // 한 곳에만 적고 두 곳이 같이 쓴다.
 //   · 실제 서버  functions/api/prayer/[action].js  (Cloudflare Pages 함수 → Firestore)
 //   · 개발 화면  src/lib/prayerSample.js           (npm run dev 에서 함수가 없을 때, 브라우저 저장소)
@@ -10,27 +10,29 @@
 //   hasKey(keyId) · addKey(keyId) · dropKey(keyId)     addKey 는 이미 있으면 false (만들 때 다음 확인 날도 잡는다)
 //   dueKeys(limit) · settleKeys({ drop, keep })        확인 날이 지난 열쇠 이름들 · 지우거나(drop) 다음 확인 날을 다시 잡는다(keep)
 //   get(id) · getMany(ids)           기도 하나 또는 null · 있는 것만 모아서
-//   listed() · owned(keyId) · all()  정원 후보(listed) · 그 열쇠로 부탁한 기도 · 모든 기도
+//   listed() · owned(keyId) · all()  섬 후보(listed) · 그 열쇠로 부탁한 기도 · 모든 기도
 //   create(fields)                   새 기도에 id 를 붙여 돌려준다
 //   update(id, fields)               적은 칸만 바꾼다
 //   updateMany([{ id, fields }])     여러 기도를 한 번에 (서버는 요청 하나로: Cloudflare 무료 요금제는 함수 하나가 바깥에 50번까지만 물을 수 있다)
 //   bump(id, field)                  count · joy · cheer0~2 하나를 1 올리고 새 값을 돌려준다 (여럿이 같이 눌러도 빠지지 않게)
 //   remove(id)
+//   flowers() · bloom()              꽃밭에 남긴 꽃의 수(끝난 뒤 홈페이지에서 사라진 기도의 수) · 한 송이 더하기.
+//                                    글 · 이름 없이 숫자 하나만 둔다. 세지 못해도 하려던 일은 그대로 되게 store 가 오류를 던지지 않는다
 //
 // 저장하는 기도 하나
 //   owner(열쇠 이름. 현장에서 받아 팀이 적은 기도는 열쇠를 드리기 전까지 null)
 //   status 'pending'(팀 확인 전)|'open'|'answered'|'closed'(마무리)
 //   by    'team'           종이 · 전화 · 말로 부탁받아 중보기도팀이 대신 적은 기도 (홈페이지로 부탁한 기도에는 없다)
-//   asker                  부탁하신 분 (by 'team' 인 기도만). 중보기도팀만 보는 이름이라 정원 · 내 기도에는 보내지 않는다
+//   asker                  부탁하신 분 (by 'team' 인 기도만). 중보기도팀만 보는 이름이라 기도 섬 · 내 기도에는 보내지 않는다
 //                          홈페이지에 보이는 이름은 늘 name 하나다
 //   asked 'public'|'team'  부탁한 분이 고른 공개 범위 ('public' 이면 홈페이지에 올리는 데 동의한 것)
 //   vis   'public'|'team'  지금 보이는 곳. 많이 힘든 마음이 담긴 글은 공개로 부탁해도 'team' 으로 받아 두고,
-//                          정원에 올릴지는 중보기도팀이 정한다 (asked 가 'public' 인 기도만 올릴 수 있다)
+//                          기도 섬에 올릴지는 중보기도팀이 정한다 (asked 가 'public' 인 기도만 올릴 수 있다)
 //   title · text · name · count · cheers[3] · joy · answerNote · pendingNote · pendingEdit{ text, name, aiFlags }
 //   aiFlags · noteAiFlags  OpenAI 검사가 붙인 표시 이름 (기도 글 · 감사 한 줄. 검사를 못 했으면 null, src/lib/prayerCheck.js).
 //                          낱말 목록 표시는 저장하지 않고 중보기도팀 화면을 열 때마다 지금 글로 다시 본다
 //   createdAt · createdMs · until · answeredAt · closedAt · teamPrayedAt   (날짜는 'YYYY-MM-DD')
-//   listed(정원에 보일 수 있는지) · keepUntil(이날이 지나면 서버가 지운다)
+//   listed(기도 섬에 보일 수 있는지) · keepUntil(이날이 지나면 서버가 지운다)
 // 접속한 기기 · 연락처 · IP 는 받지도 저장하지도 않는다.
 // 부탁할 때는 민감한 내용(건강 · 신앙 등) 처리 동의를 다른 동의와 따로 받는다 (없으면 받지 않는다).
 // 현장에서 받은 기도는 팀이 부탁하신 분께 여쭤본 것을 표시해야 적을 수 있다 (없으면 받지 않는다).
@@ -38,7 +40,7 @@ import { CHEERS, EXTEND_DAYS, LIMITS, PERIODS, makeTitle } from '../content/pray
 import { mergeFlags, wordFlags } from './prayerCheck.js';
 
 export const DEFAULT_THANKS = '함께 기도해 주셔서 고마워요.';
-export const ANSWERED_DAYS = 30; // 감사의 꽃은 감사 편지가 온 뒤 30일까지 정원에 둔다
+export const ANSWERED_DAYS = 30; // 감사 편지가 온 섬은 30일 더 떠 있는다
 export const KEEP_DAYS = 60; // 기도가 끝나고(기간이 지나거나 감사 편지·마무리) 60일이 지나면 지운다
 // 열쇠 기록은 열쇠마다 한 달에 한 번, 그 열쇠로 부탁한 기도가 남아 있는지 본다. 하나도 없으면 지운다 (sweepKeys)
 export const KEY_CHECK_DAYS = 30;
@@ -93,7 +95,7 @@ const aiCheck = async (ctx, text) => {
 const aiCheckOf = async (ctx, p, text) => (p.by === 'team' ? null : aiCheck(ctx, text));
 // 많이 힘든 마음이 담긴 글: 낱말 목록(content/prayer.js CRISIS)이나 OpenAI 검사가 그렇게 본 글
 const crisisIn = (text, aiFlags) => wordFlags(text).includes('crisis') || Boolean(aiFlags?.includes('crisis'));
-// 공개 기도에 많이 힘든 마음이 담긴 글이 들어오면 정원에 올리지 않고 중보기도팀만 본다.
+// 공개 기도에 많이 힘든 마음이 담긴 글이 들어오면 섬을 띄우지 않고 중보기도팀만 본다.
 // 내릴 때는 부탁한 분이 고른 공개 범위(asked)도 함께 적어 둔다 (asked 가 없던 기도도 다시 올릴 수 있게)
 const holdIfCrisis = (p, text, aiFlags) => (p.vis === 'public' && crisisIn(text, aiFlags) ? { vis: 'team', asked: askedOf(p) } : {});
 
@@ -150,7 +152,7 @@ const teamView = (p) => {
     };
 };
 
-// 정원에 보이는 것: 공개 · 팀 확인 끝 · 기간 안 (감사 편지가 온 기도는 온 뒤 30일까지)
+// 기도 섬에 보이는 것: 공개 · 팀 확인 끝 · 기간 안 (감사 편지가 온 기도는 온 뒤 30일까지)
 const shownPublic = (p, today) => {
     if (p.vis !== 'public') return null;
     if (p.status === 'open' && p.until >= today) return publicView(p);
@@ -230,7 +232,7 @@ const newKey = async (store) => {
     return fail('busy', '잠시 문제가 생겼어요. 조금 뒤 다시 해 주세요.', 503);
 };
 
-// 열쇠 기록 정리 (서버는 정원을 정리할 때, 개발 화면은 정원 · 팀 화면을 열 때 부른다).
+// 열쇠 기록 정리 (서버는 지난 기도를 지울 때, 개발 화면은 기도 섬 · 팀 화면을 열 때 부른다).
 // 확인 날이 지난 열쇠를 몇 개씩 보고, 그 열쇠로 부탁한 기도가 하나도 없으면 지우고 아니면 한 달 뒤 다시 본다.
 // 기도를 모두 지운 뒤 곧 다시 부탁하면 대개 확인 날 전이라 같은 열쇠를 그대로 쓴다
 export const sweepKeys = async (store, limit = 5) => {
@@ -265,9 +267,14 @@ const save = async (store, p, fields) => {
 
 /* ── 누구나 · 부탁한 분 ── */
 const PUBLIC = {
+    // flowers: 광장 꽃밭의 꽃. 홈페이지에 떠 있던 기도가 끝날 때마다 한 송이 (감사 편지가 왔든 기간이 지났든 똑같은 꽃).
+    // 기간이 막 지나 아직 지우지 않은 기도는 여기서 세고, 마무리했거나 지운 기도는 숫자(store.flowers)로만 남아 있다.
+    // '지우기'로 지운 기도와 팀에게만 부탁한 기도는 꽃을 남기지 않는다
     async list(store) {
         const today = store.today();
-        return { prayers: (await store.listed()).map((p) => shownPublic(p, today)).filter(Boolean) };
+        const [listed, kept] = await Promise.all([store.listed(), store.flowers()]);
+        const prayers = listed.map((p) => shownPublic(p, today)).filter(Boolean);
+        return { prayers, flowers: kept + listed.length - prayers.length };
     },
 
     async submit(store, f, ctx) {
@@ -296,7 +303,9 @@ const PUBLIC = {
 
     async pray(store, { id }) {
         const p = await found(store, id);
-        if (p.status !== 'open' || !shownPublic(p, store.today())) fail('not_open', '지금은 물을 줄 수 없는 화분이에요.', 409);
+        if (p.status !== 'open' || !shownPublic(p, store.today())) {
+            fail('not_open', p.status === 'answered' ? '이 섬에는 감사 편지가 왔어요. 새로 들어오시면 읽을 수 있어요.' : '이 섬은 기도 기간이 끝나 길에서 내려갔어요.', 409);
+        }
         return { count: await store.bump(p.id, 'count') };
     },
 
@@ -336,7 +345,7 @@ const PUBLIC = {
         let fields;
         let crisis = false;
         if (p.status === 'pending' || p.vis === 'team') {
-            // 아직 정원에 오르지 않았거나 팀에게만 보이는 기도는 바로 고친다
+            // 아직 섬이 떠오르지 않았거나 팀에게만 보이는 기도는 바로 고친다
             const aiFlags = await checked();
             crisis = crisisIn(nextText, aiFlags);
             fields = { text: nextText, name: nextName, aiFlags, pendingEdit: null, ...holdIfCrisis(p, nextText, aiFlags) };
@@ -344,7 +353,7 @@ const PUBLIC = {
         } else if (nextText === p.text && nextName === (p.name ?? null)) {
             fields = { pendingEdit: null };
         } else {
-            // 정원에 오른 공개 기도는 중보기도팀이 다시 읽은 뒤 바뀐다 (그동안 정원에는 예전 글)
+            // 섬이 떠 있는 공개 기도는 중보기도팀이 다시 읽은 뒤 바뀐다 (그동안 섬에는 예전 글)
             const aiFlags = await checked();
             crisis = crisisIn(nextText, aiFlags);
             fields = { pendingEdit: { text: nextText, name: nextName, aiFlags } };
@@ -375,9 +384,11 @@ const PUBLIC = {
         return changed(await save(store, p, extended(p, today)), today);
     },
 
+    // 마무리: 섬이 길에서 내려가고, 떠 있던 섬이었으면 꽃밭에 꽃이 한 송이 남는다
     async close(store, { key, id }) {
         const p = await owned(store, key, id);
         await save(store, p, { status: 'closed', closedAt: store.today() });
+        if (p.listed) await store.bloom();
         return { ok: true };
     },
 
@@ -416,7 +427,7 @@ const TEAM = {
     },
 
     // 현장에서 받은 기도(종이 · 전화 · 말)를 대신 적는다. 팀이 이미 읽은 글이라 확인 단계 없이 바로 순서지에,
-    // 공개면 정원에도 들어간다. 열쇠는 없고, 바라시면 '열쇠 만들어 드리기'(rekey)로 드린다.
+    // 공개면 섬도 바로 떠오른다. 열쇠는 없고, 바라시면 '열쇠 만들어 드리기'(rekey)로 드린다.
     // 글은 OpenAI 에 보내지 않는다. 많이 힘든 마음이 담긴 글은 공개를 골라도 낱말 목록으로 보고 팀만 보기로 받아 둔다
     async add(store, f) {
         const text = cleanText(f.text);
@@ -436,7 +447,7 @@ const TEAM = {
         return teamResult(await store.create({ ...p, owner: null, ...derive(p, today) }));
     },
 
-    // 받은 기도를 확인한다 (짧은 제목을 다듬어서): 공개 기도는 정원에, 팀만 보는 기도는 순서지에
+    // 받은 기도를 확인한다 (짧은 제목을 다듬어서): 공개 기도는 섬으로, 팀만 보는 기도는 순서지에
     async approve(store, { id, title }) {
         const p = await found(store, id);
         if (p.status !== 'pending') fail('not_pending', '이미 확인한 기도예요.', 409);
@@ -478,7 +489,7 @@ const TEAM = {
     },
 
     // 열쇠를 잊은 분이 전화로 부탁하면 대신 고친다 (짧은 제목만 다듬을 때도).
-    // 정원에 심기 전에 전화번호 같은 것을 지울 때도 쓴다 (확인 전 기도의 '글 고치기')
+    // 섬을 띄우기 전에 전화번호 같은 것을 지울 때도 쓴다 (확인 전 기도의 '글 고치기')
     async edit(store, { id, text, name, title, asker }) {
         const p = await found(store, id);
         const fields = {};
@@ -495,8 +506,8 @@ const TEAM = {
         return teamResult(await save(store, p, fields));
     },
 
-    // 정원에 올리기 어려운 글: 홈페이지에서는 내리고 중보기도팀만 기도한다.
-    // 부탁한 분이 고른 이름은 남겨 둔다 ('정원에 올리기'로 다시 올리면 그대로 보이게)
+    // 기도 섬에 올리기 어려운 글: 홈페이지에서는 내리고 중보기도팀만 기도한다.
+    // 부탁한 분이 고른 이름은 남겨 둔다 ('기도 섬에 올리기'로 다시 올리면 그대로 보이게)
     async only(store, { id }) {
         const p = await found(store, id);
         return teamResult(await save(store, p, {
@@ -508,13 +519,13 @@ const TEAM = {
         }));
     },
 
-    // 부탁한 분이 홈페이지에 올리는 데 동의했지만 팀만 보고 있던 기도를 정원에 올린다
+    // 부탁한 분이 홈페이지에 올리는 데 동의했지만 팀만 보고 있던 기도를 기도 섬에 올린다
     // (많이 힘든 마음이 담겨 팀만 보기로 받아 둔 기도 · 팀이 '중보기도팀만 기도하기'로 둔 기도)
     async show(store, { id, title }) {
         const p = await found(store, id);
         if (askedOf(p) !== 'public') fail('no_consent', '부탁하신 분이 홈페이지에 올리는 데 동의하지 않은 기도예요.', 409);
-        if (p.vis === 'public') fail('no_change', '이미 정원에 있는 기도예요.', 409);
-        if (p.status === 'closed') fail('not_open', '마무리한 기도는 정원에 올릴 수 없어요.', 409);
+        if (p.vis === 'public') fail('no_change', '이미 기도 섬에 떠 있는 기도예요.', 409);
+        if (p.status === 'closed') fail('not_open', '마무리한 기도는 기도 섬에 올릴 수 없어요.', 409);
         return teamResult(await save(store, p, {
             vis: 'public',
             ...(p.status === 'pending' ? { status: 'open' } : {}),
@@ -547,7 +558,9 @@ const TEAM = {
 
     async close(store, { id }) {
         const p = await found(store, id);
-        return teamResult(await save(store, p, { status: 'closed', closedAt: store.today() }));
+        const next = await save(store, p, { status: 'closed', closedAt: store.today() });
+        if (p.listed) await store.bloom();
+        return teamResult(next);
     },
 
     async delete(store, { id }) {
@@ -563,7 +576,7 @@ const TEAM = {
         const day = date ?? store.today();
         const wanted = [...new Set(ids.filter((id) => typeof id === 'string' && ID_RE.test(id)))];
         const prayers = wanted.length ? await store.getMany(wanted) : [];
-        // 기도한 날짜는 정원에 보일지 · 지울 날에 영향이 없어 그 칸만 바꾼다
+        // 기도한 날짜는 기도 섬에 보일지 · 지울 날에 영향이 없어 그 칸만 바꾼다
         await store.updateMany(prayers.map((p) => ({ id: p.id, fields: { teamPrayedAt: day } })));
         return { prayers: prayers.map((p) => teamView({ ...p, teamPrayedAt: day })) };
     },

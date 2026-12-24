@@ -1,7 +1,7 @@
-// 중보기도 '기도 정원' (src/pages/PrayerPage.jsx) 의 데이터.
+// 중보기도 '기도 섬' (src/pages/PrayerPage.jsx) 의 데이터.
 // - 서버: Cloudflare Pages 함수 /api/prayer/<동작> (functions/api/prayer/[action].js, 서비스 계정으로 Firestore에 쓴다)
 //         규칙은 src/lib/prayerCore.js 한 곳에 있고, 개발 화면의 예시 저장소(prayerSample.js)도 같은 규칙을 쓴다
-// - 이 기기: 내 기도 열쇠 · 오늘 물 준 화분 · 보낸 마음 한마디 · 함께 기뻐한 기도 (localStorage)
+// - 이 기기: 내 기도 열쇠 · 오늘 기도한 섬 · 보낸 마음 한마디 · 함께 기뻐한 기도 · 고른 동물 · 종 울린 날 · 섬을 기다리는 내 기도 (localStorage)
 // 로그인·연락처·기기 정보는 받지 않는다. 열쇠는 서버가 알아볼 수 없게 바꿔(HMAC) 저장한다.
 //
 // 서버가 돌려주는 기도 하나
@@ -40,13 +40,13 @@ const request = async (action, body, headers) => {
 
     // 함수가 아직 배포되지 않은 곳에서는 JSON 대신 사이트 화면(html)이나 빈 응답이 온다
     if (!response.headers.get('content-type')?.includes('application/json')) {
-        // 개발 화면에서만 예시 기도 정원으로 그려 본다. 운영 빌드에는 이 부분이 빠진다
+        // 개발 화면에서만 예시 기도로 그려 본다. 운영 빌드에는 이 부분이 빠진다
         if (import.meta.env.DEV) {
             const { handlePrayerSample } = await import('./prayerSample.js');
             sample = handlePrayerSample;
             return sample(action, body);
         }
-        throw new PrayerError('missing', '기도 정원을 불러오지 못했어요. 잠시 뒤 다시 들러 주세요.');
+        throw new PrayerError('missing', '기도 제목을 불러오지 못했어요. 잠시 뒤 다시 들러 주세요.');
     }
 
     const result = await response.json().catch(() => ({}));
@@ -102,27 +102,18 @@ export const formatDay = (iso) => {
 };
 export const isExpired = (prayer) => Boolean(prayer.until) && prayer.until < dayKey();
 
-/* ── 화분 ── */
-// 화분 색 세 가지: 기도마다 늘 같은 색이 나오게 id로 정한다
-export const toneOf = (id) => [...String(id)].reduce((acc, ch) => (acc * 31 + ch.charCodeAt(0)) >>> 0, 7) % 3;
-// 0 씨앗 · 1 새싹(물 1~2번) · 2 잎(3~5) · 3 무성(6~11) · 4 꽃봉오리(12~) · 5 꽃(부탁한 분이 '감사 편지'를 보냈을 때만)
-export const stageOf = (prayer) => {
-    if (prayer.status === 'answered') return 5;
-    if (prayer.status === 'pending') return 0;
-    const n = prayer.count || 0;
-    if (n >= 12) return 4;
-    if (n >= 6) return 3;
-    if (n >= 3) return 2;
-    return n >= 1 ? 1 : 0;
-};
+// 받은 마음 한마디를 모두 더한 수
 export const cheerTotal = (prayer) => (prayer.cheers || []).reduce((sum, n) => sum + (n || 0), 0);
 
 /* ── 이 기기에 남기는 것 ── */
 const STORE = {
     key: 'sbc-prayer-key',
-    prayed: 'sbc-prayer-prayed', // { id: 'YYYY-MM-DD' } 오늘 물 준 화분 (하루 한 번)
+    prayed: 'sbc-prayer-prayed', // { id: 'YYYY-MM-DD' } 오늘 기도한 섬 (하루 한 번)
     cheered: 'sbc-prayer-cheered', // { id: 0~2 } 보낸 마음 한마디
     joyed: 'sbc-prayer-joyed', // { id: true } 함께 기뻐한 기도
+    pet: 'sbc-prayer-pet', // 섬길을 함께 걷는 내 동물
+    bell: 'sbc-prayer-bell', // 'YYYY-MM-DD' 다섯 섬을 걷고 종을 울린 날 (하루 한 번)
+    waiting: 'sbc-prayer-waiting', // [id] 중보기도팀이 읽고 있는 내 공개 기도 (섬이 떠오르면 한 번 알려 주려고)
 };
 const MAX_REMEMBERED = 300;
 
@@ -180,4 +171,16 @@ export const deviceStore = {
     joyed: () => read(STORE.joyed, {}),
     markJoyed: (id) => remember(STORE.joyed, id, true),
     unmarkJoyed: (id) => forget(STORE.joyed, id),
+
+    getPet: () => read(STORE.pet, null),
+    setPet: (name) => write(STORE.pet, name),
+
+    bellToday: () => read(STORE.bell, null) === dayKey(),
+    markBell: () => write(STORE.bell, dayKey()),
+
+    waiting: () => {
+        const ids = read(STORE.waiting, []);
+        return Array.isArray(ids) ? ids : [];
+    },
+    setWaiting: (ids) => write(STORE.waiting, ids.length ? [...new Set(ids)].slice(-20) : null),
 };
