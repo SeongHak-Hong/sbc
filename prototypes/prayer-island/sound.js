@@ -1,21 +1,31 @@
 // 소리는 파일 없이 만들어요. 처음에는 꺼져 있고, 켜면 찬양이 잔잔히 흐르면서 나무 놓이는 소리·발소리·종소리가 나요.
 // 찬양은 섬에 머무는 동안에만 흘러요: 편지나 창을 열면 작고 먹먹해지고, 다른 화면으로 가거나 휴대폰을 덮으면 멈춰요.
+import { jukebox } from './music.js';
+import { SONGS, songOfDay } from './songs.js';
+
 let ctx = null; let on = false; let here = true; let out = null; let music = null; let low = false; let rest = 0;
+let only = null; let now = null; const ears = new Set(); // 고른 곡(null 이면 차례로) · 지금 흐르는 곡 · 곡이 넘어가면 알려 줄 곳
+const tell = (id) => { now = id; ears.forEach((fn) => fn()); };
 export const soundOn = () => on;
+/** 지금 흐르는 곡의 이름표(id)와, 곡이 넘어갈 때 알려 주기 */
+export const songNow = () => now;
+export const watchSong = (fn) => { ears.add(fn); return () => ears.delete(fn); };
 const flow = () => { // 켜져 있고, 섬에 있고, 화면이 보일 때만
   if (!ctx) return; clearTimeout(rest);
   if (on && here && !document.hidden) { ctx.resume?.()?.catch?.(() => {}); music?.play(); } else { music?.pause(); rest = setTimeout(() => ctx.suspend?.()?.catch?.(() => {}), 1000); }
 };
-/** 소리 켜기·끄기. 켜면 지금 흐르는 찬송가의 제목을 알려 줘요 (꺼졌으면 빈 글) */
-export async function setSound(v) {
+/** 소리 켜기·끄기. 켜면 지금 흐르는 찬송가의 제목을 돌려줘요 (껐거나, 소리를 낼 수 없는 기기면 빈 글) */
+export function setSound(v) {
   on = v;
   if (v && !ctx) {
-    ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }); out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination);
+    try { ctx = new (window.AudioContext || window.webkitAudioContext)({ latencyHint: 'balanced' }); } catch { on = false; return ''; }
+    tell(only || songOfDay()); out = ctx.createGain(); out.gain.value = .9; out.connect(ctx.destination); music = jukebox(ctx, out, { first: now, only, tell }); music.hush(low);
     document.addEventListener('visibilitychange', flow); window.addEventListener('pointerdown', () => { if (on && here && ctx.state !== 'running') flow(); }, { passive: true }); // 전화가 왔다 가면 다음에 누를 때 이어져요
   }
-  flow(); if (!v) return '';
-  try { const { jukebox } = await import('./music.js'); music ||= jukebox(ctx, out); music.hush(low); flow(); return on ? music.title() : ''; } catch { return ''; } // 찬양을 못 불러와도 다른 소리는 나요
+  flow(); return v ? SONGS.find((s) => s.id === now).title : '';
 }
+/** 듣고 싶은 곡 고르기: 그 곡이 되풀이돼요. null 이면 목록 차례로 이어서 들어요 */
+export function pickSong(id) { only = id; music?.pick(id); }
 /** 편지나 창이 열려 있는 동안 찬양을 작게 */
 export function hush(v) { low = v; music?.hush(v); }
 /** 섬에 들어올 때 true, 떠날 때 false */

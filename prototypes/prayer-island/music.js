@@ -1,6 +1,7 @@
 // 배경 찬양: 저작권 보호 기간이 끝난 찬송가 네 곡의 곡조를 칼림바·오르골·줄 소리로 새로 편곡했어요.
 // 가사·음원·지금 찬송가집의 화음은 쓰지 않고, 소리는 파일 없이 여기서 만들어요 (곡조의 출처와 작곡가는 docs/prayer-setup.md).
-// 길이의 단위는 8분음표. 곡조는 '음이름+옥타브:길이', 화음은 '이름:길이' (길이를 안 적으면 반 마디).
+// 길이의 단위는 8분음표. 곡조는 '음이름+옥타브:길이', 화음은 '이름:길이' (길이를 안 적으면 반 마디). 제목과 차례는 songs.js 에 있어요.
+import { SONGS as NAMES } from './songs.js';
 
 const HOUR = 'D4:1 F#4:2 G4:1 A4:2 A4:1 B4:2 C#5:1 D5:2 B4:1 A4:2 F#4:1 F#4:1 E4:1 D4:1'; const HOUR2 = 'D4:1 D4:2 E4:1 F#4:2 F#4:1 G4:2 A4:1 B4:2 G4:1 F#4:2 D4:1 D4:1 C#4:1 D4:1';
 const HIGH = 'D5:2 C#5:1 D5:2 B4:1 A4:2 F#4:1'; const HIGH2 = 'F#4:2 G4:1 A4:2 G4:1 F#4:2 D4:1';
@@ -10,32 +11,33 @@ const FRIEND = 'C5:3 C5:1 D5:1 C5:1 A4:1 F4:1 F4:4 D4:4 C4:3 F4:1 A4:1'; const F
 
 const LEVEL = .75; // 찬양의 크기 (효과음보다 작게)
 
-export const SONGS = [
-  { title: '내 기도하는 그 시간', bar: 6, pick: 1, u: .372, tonic: 62, comp: 'lull',
+const SCORE = {
+  hour: { bar: 6, pick: 1, u: .372, tonic: 62, comp: 'lull',
     tune: `${HOUR} E4:2 F#4:1 E4:2 ${HOUR} F#4:2 E4:1 D4:2 A4:1 ${HIGH} A4:2 A4:1 ${HIGH} E4:2 ${HOUR} F#4:2 E4:1 D4:2`,
     alto: `${HOUR2} C#4:2 D4:1 C#4:2 ${HOUR2} D4:2 C#4:1 A3:2 F#4:1 ${HIGH2} F#4:2 D4:1 ${HIGH2} C#4:2 ${HOUR2} D4:2 C#4:1 A3:2`,
     one: 'D D G G D Bm A A7  D D G G D/A Bm D/A:2 A7:1 D  D G D D/F# D G D/F# A7  D D7 G G D/A Bm D/A:2 A7:1 D',
     two: 'D F#m G Em7 D/F# Bm7 E7/G# A7  D F#m G Em7 D/A Bm7 D/A:2 A7:1 D  D D/F#:2 G:1 D/F# Bm7 Bm7 D/F#:2 G:1 D/A A7  D D7/F# G G#dim D/A Bm7 D/A:2 A7:1 D',
     last: 93, hold: { 81: .4, 82: .4 } }, // 늘임표: 마지막 줄의 가장 높은 음
-  { title: '참 아름다워라', bar: 8, pick: 2, u: .335, tonic: 63, comp: 'flow',
+  world: { bar: 8, pick: 2, u: .335, tonic: 63, comp: 'flow',
     tune: `Eb4:1 F4:1 G4:2 Bb4:2 G4:2 F4:2 Eb4:6 F4:1 G4:1 Ab4:2 C5:2 Bb4:2 G4:2 F4:6 ${EARTH} Bb4:2 Eb5:2 Bb4:2 C5:2 D5:2 Eb5:6 Eb5:1 D5:1 C5:2 Eb5:2 D5:2 C5:2 Bb4:6 ${EARTH}`,
     alto: `C4:1 D4:1 Eb4:2 G4:2 Eb4:2 D4:2 Bb3:6 D4:1 Eb4:1 Eb4:2 Ab4:2 G4:2 Eb4:2 D4:6 ${EARTH2} F4:2 G4:2 G4:2 Ab4:2 Ab4:2 G4:6 G4:1 F4:1 Eb4:2 Ab4:2 Ab4:2 Ab4:2 G4:6 ${EARTH2}`,
     one: 'Eb Bb7 Eb Eb Ab Eb Bb Bb7  Eb Bb7 Bb7 Eb Eb Bb7 Eb Eb  Eb Ab:2 Bb7:2 Eb Cm Ab Bb7 Eb Eb  Eb Bb7 Bb7 Eb Eb Bb7 Eb Eb',
     two: 'Eb Gm7 Cm7 Eb/Bb Ab Eb/G Fm7 Bb7  Eb Bb7 Bb7 Cm7 Eb/G Bb7 Eb Eb/G  Eb Ab:2 Bb7:2 Eb Cm7 Ab Bb7 Eb/G Cm7  Eb Bb7 Bb7 Cm7 Eb/G Bb7 Eb Eb',
     last: 120 },
-  { title: '예수 사랑하심을', bar: 8, pick: 0, u: .305, tonic: 60, comp: 'skip', swing: .15,
+  love: { bar: 8, pick: 0, u: .305, tonic: 60, comp: 'skip', swing: .15,
     tune: `${LOVE} C5:2 A4:2 A4:2 G4:2 G4:4 ${LOVE} G4:2 C4:2 E4:2 D4:2 C4:4 G4:4 E4:2 G4:2 A4:2 C5:6 G4:4 E4:2 C4:2 E4:2 D4:6 G4:4 E4:2 G4:2 A4:2 C5:4 A4:2 G4:2 C4:2 E4:2 D4:2 C4:8`,
     alto: `${LOVE2} A4:2 F4:2 F4:2 E4:2 E4:4 ${LOVE2} E4:2 G3:2 C4:2 B3:2 G3:4 E4:4 C4:2 E4:2 F4:2 A4:6 E4:4 C4:2 A3:2 C4:2 B3:6 E4:4 C4:2 E4:2 F4:2 A4:4 F4:2 E4:2 G3:2 C4:2 B3:2 G3:8`,
     one: 'C C C C F F F C  C C C C7 F C C/G:2 G7:2 C  C C F F C Am C/G:2 G:2 G7  C C7 F Dm7 C/G C/G:2 G7:2 C C',
     two: 'C Am7 C/E C F Dm7 F C  C Am7 C/G C7 F C/E C/G:2 G7:2 C  C Em7 F F/A C/E Am7 D7/F#:2 G:2 G7  C C7 F/A Dm7 C/G C/G:2 G7:2 C C',
     last: 120 },
-  { title: '죄짐 맡은 우리 구주', bar: 8, pick: 0, u: .352, tonic: 65, comp: 'pick',
+  friend: { bar: 8, pick: 0, u: .352, tonic: 65, comp: 'pick',
     tune: `${FRIEND} F4:1 C5:1 A4:1 G4:8 ${FRIEND} G4:1 F4:1 E4:1 F4:8 G4:3 F#4:1 G4:1 A4:1 Bb4:1 G4:1 A4:4 C5:4 D5:3 D5:1 C5:1 A4:1 Bb4:1 A4:1 G4:8 ${FRIEND} G4:1 F4:1 E4:1 F4:8`,
     alto: `${FRIEND2} C4:1 A4:1 F4:1 E4:8 ${FRIEND3} E4:1 D4:1 C4:1 A3:8 E4:3 D#4:1 E4:1 F4:1 G4:1 E4:1 F4:4 A4:4 Bb4:3 Bb4:1 A4:1 F4:1 G4:1 F4:1 E4:8 ${FRIEND3} E4:1 D4:1 C4:1 A3:8`,
     one: 'F Bb:2 F:2 Bb Gm7 F F C C7  F Bb:2 F:2 Bb Gm7 F/C C7 F F  C7 C7 F F Bb F C C7  F Bb:2 F:2 Bb Gm7 F/C C7 F F',
     two: 'F Bb:2 F/A:2 Bb Gm7 F/A Dm7 Gm7 C7  F Bb:2 F/A:2 Bb Bdim F/C C7 F F  C7/E C7 F Dm7 Bb F/A G7 C7  F Bb:2 F/A:2 Bb Bdim F/C C7 F F',
     last: 120 },
-];
+};
+export const SONGS = NAMES.map((name) => ({ ...name, ...SCORE[name.id] }));
 
 /* ── 악보 읽기 ── */
 const STEP = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }; const KIND = { '': [0, 4, 7], 7: [0, 4, 7, 10], m: [0, 3, 7], m7: [0, 3, 7, 10], dim: [0, 3, 6, 9] };
@@ -134,10 +136,12 @@ export function band(ctx, out) {
   };
 }
 
-/** 찬양을 이어서 틀어요 (날마다 첫 곡이 바뀌어요). play · pause · hush(작고 먹먹하게) · dip(종이 울리는 동안) · tones(지금 화음의 음들) */
-export function jukebox(ctx, out) {
+/** 찬양을 이어서 틀어요. first: 처음 틀 곡, only: 되풀이할 곡(없으면 목록 차례로), tell: 곡이 넘어갈 때마다 이름표를 알려 줄 곳.
+ *  play · pause · pick(곡 고르기) · hush(작고 먹먹하게) · dip(종이 울리는 동안) · tones(지금 화음의 음들) */
+export function jukebox(ctx, out, { first, only = null, tell = () => {} } = {}) {
   const vol = ctx.createGain(); vol.gain.value = 0; const veil = ctx.createBiquadFilter(); veil.type = 'lowpass'; veil.Q.value = .3; veil.frequency.value = 18000; const under = ctx.createGain(); vol.connect(veil).connect(under).connect(out);
-  const sheets = []; let players = null; let i = Math.floor((Date.now() - new Date().getTimezoneOffset() * 6e4) / 864e5) % SONGS.length; let song = null; let k = 0; let from = 0; let timer = 0; let live = []; let quiet = false; let want = false; let cueing = false; let baking = false;
+  const spot = (id) => Math.max(0, SONGS.findIndex((s) => s.id === id)); const nap = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  const sheets = []; let players = null; let i = spot(first); let song = null; let k = 0; let from = 0; let timer = 0; let live = []; let quiet = false; let want = false; let cueing = false; let baking = false; let turn = 0;
   const to = (param, v, s, t = ctx.currentTime) => { param.setTargetAtTime(v, t, s); };
   const loud = () => (quiet ? .42 : 1) * LEVEL;
   const tick = () => { // 0.7초 앞까지만 미리 걸어 두고, 다음에 쓸 악기 소리도 조금씩 만들어 둬요
@@ -145,19 +149,24 @@ export function jukebox(ctx, out) {
     if (k < list.length && from + list[k].t < now - .1) from = now + .05 - list[k].t; // 화면이 멈칫했으면 몰아서 치지 않고 그만큼 늦춰요
     while (k < list.length && from + list[k].t < now + .7) { const e = list[k++]; const t = Math.max(now, from + e.t); const s = players.strike(e, t); if (s) live.push(s); }
     const soon = baking ? [] : list.slice(k, k + 120).filter((e) => !players.known(e)).slice(0, 12); if (soon.length) { baking = true; players.make(soon).then(() => { baking = false; }); }
-    if (now > from + len) { i = (i + 1) % SONGS.length; cue(); }
+    if (now > from + len) { if (!only) i = (i + 1) % SONGS.length; cue(); }
   };
   const start = () => { from = ctx.currentTime + .12 - (k ? song.list[Math.min(k, song.list.length - 1)].t : 0); vol.gain.cancelScheduledValues(ctx.currentTime); to(vol.gain, loud(), k ? .4 : .05); tick(); timer = setInterval(tick, 180); };
-  const cue = async () => { // 곡을 펴고, 첫 몇 초에 쓸 악기 소리가 다 되면 시작해요
-    cueing = true; clearInterval(timer); timer = 0; k = 0; song = sheets[i] ||= compose(SONGS[i]); await new Promise((ok) => setTimeout(ok, 0));
-    players ||= band(ctx, vol); players.clear(); await players.make(song.list.slice(0, 16)); cueing = false; if (want) start();
+  const still = (fade, ring) => { clearInterval(timer); timer = 0; const t = ctx.currentTime; to(vol.gain, 0, fade); live.forEach((s) => s.stop(t + ring)); live = []; return t; };
+  const cue = async (gap = 0) => { // 곡을 펴고, 첫 몇 초에 쓸 악기 소리가 다 되면 시작해요. 그 사이에 다른 곡을 고르면 나중에 고른 곡만 시작해요
+    const my = ++turn; cueing = true; clearInterval(timer); timer = 0; k = 0; tell(SONGS[i].id); await nap(0);
+    if (my !== turn) return; song = sheets[i] ||= compose(SONGS[i]); players ||= band(ctx, vol); players.clear(); await Promise.all([players.make(song.list.slice(0, 16)), nap(gap)]); if (my !== turn) return; cueing = false; if (want) start();
   };
   return {
     play() { want = true; if (timer || cueing) return; if (song) start(); else cue(); },
-    pause() { want = false; if (!timer) return; clearInterval(timer); timer = 0; const t = ctx.currentTime; to(vol.gain, 0, .15); while (k && from + song.list[k - 1].t > t) k--; live.forEach((s) => s.stop(t + .8)); live = []; },
+    pause() { want = false; if (!timer) return; const t = still(.15, .8); while (k && from + song.list[k - 1].t > t) k--; },
+    pick(id) { // 그 곡이 되풀이돼요. 비워 두면 지금 곡부터 목록 차례로. 지금 흐르는 곡을 고르면 끊지 않고 이어요
+      only = id; if (!id) return; const n = spot(id); if (n === i && (cueing || (timer && ctx.currentTime < from + song.len - 5))) return;
+      i = n; if (timer) still(.05, .3); if (song) cue(300); else tell(id);
+    },
     hush(v) { quiet = v; to(veil.frequency, v ? 1500 : 18000, .25); if (timer) to(vol.gain, loud(), v ? .25 : .5); },
     dip(s) { const t = ctx.currentTime; under.gain.cancelScheduledValues(t); to(under.gain, .12, .1, t); to(under.gain, 1, .8, t + s); },
     tones(low, n) { let c = song?.map[0]; const t = ctx.currentTime - from + .08; for (const x of song?.map || []) { if (x.t > t) break; c = x; } const set = c?.set || [0, 4, 7]; const row = []; for (let m = low; row.length < n; m++) if (set.includes(m % 12)) row.push(m); return row; },
-    title: () => SONGS[i].title, tonic: () => SONGS[i].tonic,
+    tonic: () => SONGS[i].tonic,
   };
 }

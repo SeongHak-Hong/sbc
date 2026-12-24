@@ -1,15 +1,16 @@
-import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
 import { GIFTS, HELLO, ISLAND, TUESDAY, VERSE } from '../../../content/prayer';
 import { deviceStore } from '../../../lib/prayers';
 import { jumpPage, lockPage } from '../pageHold';
 import { PET_FACE } from './assets';
-import { Paws, SoundIcon, TagFace } from './IslandBits';
+import { Beat, NoteIcon, Paws, TagFace } from './IslandBits';
 import IslandList, { State } from './IslandList';
 import Papers from './IslandPapers';
 import { BRIDGE, GOAL, isThanks, labelOf, PET_NAMES, PETS, planksOf } from './rules';
-import { buzz, hush, inIsland, play, setSound, soundOn } from './sound';
+import { SONGS } from './songs';
+import { buzz, hush, inIsland, pickSong, play, setSound, songNow, soundOn, watchSong } from './sound';
 import ui from '../PrayerUI.module.css';
 import s from './Island.module.css';
 
@@ -31,6 +32,10 @@ const isEvening = () => {
 const myPet = () => {
     const name = deviceStore.getPet();
     return PETS.includes(name) ? name : 'lamb';
+};
+const mySong = () => {
+    const id = deviceStore.getSong();
+    return SONGS.some((song) => song.id === id) ? id : null;
 };
 
 // 기도한 뒤에 하는 말. 다리가 이어진 것은 '함께 기도했다'는 뜻까지만이다 (기도가 응답됐다고 말하지 않는다)
@@ -73,14 +78,15 @@ const PrayerIsland = ({
     const [stage3d, setStage3d] = useState('loading'); // 'loading' | 'ready' | 'failed'
     const [slow, setSlow] = useState(false);
     const [shape, setShape] = useState({ wide: false, low: false });
-    const [open, setOpen] = useState(null); // 'letter' | 'done' | 'bell' | 'pets'
+    const [open, setOpen] = useState(null); // 'letter' | 'done' | 'bell' | 'pets' | 'songs'
     const [scene, setScene] = useState(false); // 섬 앞에 가 있는 동안 (첫 화면 글 · 이름표 · 위쪽 도구를 치운다)
     const [letterId, setLetterId] = useState(null);
     const [done, setDone] = useState(BLANK);
     const [rang, setRang] = useState(() => deviceStore.bellToday());
     const [pet, setPet] = useState(myPet);
     const [sound, setSoundOn] = useState(soundOn);
-    const [heard, setHeard] = useState(soundOn); // 찬양을 한 번이라도 켰으면 첫 화면에서도 끄고 켤 수 있게
+    const [song, setSong] = useState(mySong); // 고른 찬양 (null 이면 모두 이어 듣기)
+    const flowing = useSyncExternalStore(watchSong, songNow); // 지금 흐르는 찬양
     const [evening] = useState(isEvening);
 
     const rootRef = useRef(null);
@@ -312,18 +318,26 @@ const PrayerIsland = ({
         });
     };
 
+    // 창을 닫고, 창을 열었던 단추로 초점을 돌려준다 (창이 열린 동안 가려 두는 단추라 먼저 다시 보이게 한다)
+    const putAway = () => {
+        flushSync(() => {
+            setOpen(null);
+            setScene(false);
+        });
+        if (openerRef.current?.isConnected) openerRef.current.focus({ preventScroll: true });
+    };
     const close = async () => {
         if (busy.current || !open) return;
         const was = open;
         turn.current += 1;
         const my = turn.current;
-        setOpen(null);
-        setScene(false);
         const stage = on3d();
-        if (!stage || was === 'pets') {
-            if (openerRef.current?.isConnected) openerRef.current.focus({ preventScroll: true });
+        if (!stage || was === 'pets' || was === 'songs') {
+            putAway();
             return;
         }
+        setOpen(null);
+        setScene(false);
         if (was === 'bell' || !letterId) stage.toTop();
         else stage.goIsle(letterId);
         await stage.closeIsle();
@@ -550,13 +564,32 @@ const PrayerIsland = ({
         deviceStore.setPet(name);
         stageRef.current?.setPet(name);
         play.step();
-        wait(reduced ? 0 : 260).then(() => setOpen((now) => (now === 'pets' ? null : now)));
+        turn.current += 1;
+        const my = turn.current;
+        wait(reduced ? 0 : 260).then(() => {
+            if (turn.current === my) putAway();
+        });
     };
-    const toggleSound = () => {
-        setSoundOn(!sound);
-        setHeard(true);
-        setSound(!sound).then((title) => title && onToast(ISLAND.song(title)));
+    // 찬양: 누르면 바로 흐르고, 곡을 고르거나 끄는 창이 함께 열린다
+    const listen = (id) => {
+        setSong(id);
+        deviceStore.setSong(id);
+        pickSong(id);
+        const title = setSound(true);
+        setSoundOn(Boolean(title));
+        if (!title) onToast(ISLAND.songError);
         play.step();
+    };
+    const openSongs = (opener) => {
+        if (busy.current || open) return;
+        openerRef.current = opener || null;
+        setOpen('songs');
+        if (!sound) listen(song);
+    };
+    const quiet = () => {
+        setSoundOn(false);
+        setSound(false);
+        close();
     };
     const toggleView = () => {
         if (listMode) {
@@ -639,6 +672,7 @@ const PrayerIsland = ({
                             <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={goWalk}>섬으로 걸어가기</button>
                             <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
                         </div>
+                        {status === 'ready' && total > 0 && <p className={s.heroCount}>{ISLAND.count(total)}</p>}
                     </div>
                     <div className={s.heroEnd}>
                         {news && (
@@ -647,11 +681,13 @@ const PrayerIsland = ({
                         {!news && status === 'error' && (
                             <button type="button" className={`${ui.btn} ${s.glass}`} onClick={onRetry}>기도 제목 다시 불러오기</button>
                         )}
-                        {!news && !heard && status === 'ready' && total > 0 && <p className={s.pill}>기도 {total}번이 모였어요</p>}
-                        {heard && (
-                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={toggleSound}>{sound ? '찬양 끄기' : '찬양 듣기'}</button>
-                        )}
-                        <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                        <div className={s.heroPair}>
+                            <button type="button" className={`${ui.btn} ${s.glass} ${s.listen}`} aria-haspopup="dialog" onClick={(e) => openSongs(e.currentTarget)}>
+                                {sound ? <Beat /> : <NoteIcon />}
+                                {sound ? '찬양 고르기' : '찬양 듣기'}
+                            </button>
+                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                        </div>
                     </div>
                 </section>
 
@@ -695,8 +731,8 @@ const PrayerIsland = ({
                         <Paws count={prayed.size} />
                     </button>
                 )}
-                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-pressed={sound} aria-label={sound ? '찬양과 소리 끄기' : '찬양과 소리 켜기'} onClick={toggleSound}>
-                    <SoundIcon on={sound} />
+                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-haspopup="dialog" aria-label={sound ? '찬양 고르기와 끄기' : '찬양 듣기'} onClick={(e) => openSongs(e.currentTarget)}>
+                    {sound ? <Beat /> : <NoteIcon />}
                 </button>
                 {!failed && (
                     <button type="button" className={s.chip} onClick={toggleView}>{listMode ? '섬으로' : '목록'}</button>
@@ -722,6 +758,8 @@ const PrayerIsland = ({
                 goOn={!done.solo && (bellDue || Boolean(nextId))}
                 bellTitle={prayed.size >= GOAL ? `오늘 ${NUMBERS[prayed.size] || `${prayed.size}개`} 섬을 걸었어요` : '오늘 떠 있는 섬을 모두 걸었어요'}
                 pet={pet}
+                song={song}
+                flowing={sound ? flowing : null}
                 onClose={close}
                 onPray={pray}
                 onJoy={rejoice}
@@ -729,6 +767,8 @@ const PrayerIsland = ({
                 onGift={giveGift}
                 onNext={next}
                 onPet={choosePet}
+                onSong={listen}
+                onQuiet={quiet}
             />
         </div>
     );

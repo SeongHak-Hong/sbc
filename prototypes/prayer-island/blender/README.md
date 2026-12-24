@@ -10,7 +10,7 @@
 | [Pretty Park](https://tinytreats.itch.io/pretty-park) | Isa Lousberg | CC0 | 분수, 가로등, 덤불, 의자, 나무 |
 
 CC0라서 출처를 적지 않아도 되지만, 만든 분은 이름을 적어 주면 고맙다고 해요.
-나머지(섬, 다른 집 두 채, 장미 문과 종, 시냇물, 꽃밭, 다리, 등불, 선물 셋)는 `kit.py`와 `build.py`로 직접 만들었어요.
+나머지(섬, 다른 집 두 채, 장미 문과 종, 시냇물, 꽃밭, 다리, 등불, 선물 셋)와 오르골 그림은 `kit.py`, `build.py`, `songs.py`로 직접 만들었어요.
 동물 여섯은 미드저니 그림을 보고 `soft.py`로 한 마리씩 빚었어요. 기본 캐릭터 모음은 쓰지 않았어요.
 
 ## 다시 만들기
@@ -34,6 +34,10 @@ foreach ($n in "lamb", "bear", "rabbit", "cat", "dog", "fox") {
 & "D:/Blender/blender.exe" -b --factory-startup --python "$B/portrait.py" -- $W $W
 node "$B/pets.mjs" $W "$M/pets"
 
+# 찬양 고르는 창의 오르골 그림 다섯 장 (한 장 약 10초). 시안에는 이 창이 없어서 홈페이지 폴더에만 넣어요
+& "D:/Blender/blender.exe" -b --factory-startup --python "$B/songs.py" -- $W
+node "$B/songs.mjs" $W "src/components/prayer/island/models/songs"
+
 # 구름: 개발 서버에서 blender/clouds.html 을 열고 그림 열한 장을 $W/clouds 에 받은 뒤
 node "$B/tex.mjs" "$W/clouds" $M
 ```
@@ -48,6 +52,7 @@ node "$B/tex.mjs" "$W/clouds" $M
 - `parts.py`: 여섯 친구가 함께 쓰는 손질 도구 (다리, 옷자락, 끈, 뜨개 무늬 …).
 - `friends.py`: 친구 이름표(`MADE`)와 내보내기.
 - `pet.py`: 친구 한 마리만 구워요. 모양과 색을 다듬을 때 써요.
+- `songs.py`: 찬양 고르는 창의 오르골 그림. 통과 태엽은 같고 위에 올린 것만 곡마다 달라요 (성경과 촛불, 꽃나무와 파랑새, 하트를 안은 어린양, 십자가 아래 내려놓은 보따리). 화면에는 그림만 쓰고 모델은 넣지 않아요.
 - 꽃밭은 `build.py`의 `flower_bed`(흙과 돌 테두리)와 `bed_bloom`(꽃 한 송이)이에요. 꽃 자리 스물여섯 곳은 `BED`로 함께 내보내고, 몇 송이가 피어 있을지는 화면에서 정해요.
 - `clouds.js`, `clouds.html`: 구름 굽기. 크고 작은 덩이를 쌓아 부피를 만들고 햇빛이 스며드는 정도를 계산해요. 색은 넣지 않고 빛의 세기만 담아서, 낮과 저녁을 그림 한 벌로 써요.
 - `tex.mjs`: 구운 구름을 화면용 세 장으로 묶어요. `horizon.webp`(지평선에 솟은 먼 구름), `puffs.webp`(섬을 받치는 구름), `sea.webp`(구름바다). `grain.webp`는 풀밭과 물결에 쓰는 무늬라 따로 굽지 않아요.

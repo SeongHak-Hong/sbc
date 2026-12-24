@@ -112,6 +112,7 @@ const STORE = {
     cheered: 'sbc-prayer-cheered', // { id: 0~2 } 보낸 마음 한마디
     joyed: 'sbc-prayer-joyed', // { id: true } 함께 기뻐한 기도
     pet: 'sbc-prayer-pet', // 섬길을 함께 걷는 내 동물
+    song: 'sbc-prayer-song', // 고른 찬양 (없으면 모두 이어 듣기)
     bell: 'sbc-prayer-bell', // 'YYYY-MM-DD' 다섯 섬을 걷고 종을 울린 날 (하루 한 번)
     waiting: 'sbc-prayer-waiting', // [id] 중보기도팀이 읽고 있는 내 공개 기도 (섬이 떠오르면 한 번 알려 주려고)
 };
@@ -174,6 +175,9 @@ export const deviceStore = {
 
     getPet: () => read(STORE.pet, null),
     setPet: (name) => write(STORE.pet, name),
+
+    getSong: () => read(STORE.song, null),
+    setSong: (id) => write(STORE.song, id),
 
     bellToday: () => read(STORE.bell, null) === dayKey(),
     markBell: () => write(STORE.bell, dayKey()),

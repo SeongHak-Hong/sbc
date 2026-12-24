@@ -2,7 +2,7 @@ import React from 'react';
 import { BRIDGE, GOAL, isPending, isThanks, metaOf, planksOf } from './rules';
 import s from './Island.module.css';
 
-// 섬 화면 여러 곳에서 함께 쓰는 작은 조각: 발자국 · 소리 · 닫기 그림, 다리 칸 막대, 이름표 속.
+// 섬 화면 여러 곳에서 함께 쓰는 작은 조각: 발자국 · 찬양 · 닫기 그림, 다리 칸 막대, 이름표 속.
 
 export const PawIcon = () => (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -14,12 +14,16 @@ export const PawIcon = () => (
     </svg>
 );
 
-export const SoundIcon = ({ on }) => (
+export const NoteIcon = () => (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false">
-        <path d="M4 9.5v5h3.2L12 18.5v-13L7.2 9.5z" />
-        <path d={on ? 'M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.8 7.8 0 0 1 0 11' : 'M16 9.8l4.4 4.4M20.4 9.8L16 14.2'} />
+        <path d="M9 17.6V6.6l10-2.2v11" />
+        <circle cx="6.5" cy="17.6" r="2.5" />
+        <circle cx="16.5" cy="15.4" r="2.5" />
     </svg>
 );
+
+// 찬양이 흐르는 동안 오르내리는 작은 막대
+export const Beat = () => <span className={s.beat} aria-hidden="true"><i /><i /><i /></span>;
 
 export const XIcon = () => (
     <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true" focusable="false">

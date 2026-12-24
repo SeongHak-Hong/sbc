@@ -14,7 +14,12 @@ export const ISLAND = {
     emptyText: '첫 기도 제목을 부탁해 주시면 중보기도팀이 읽고 섬을 띄워요.',
     bed: '끝난 기도가 꽃으로 남은 꽃밭이에요. 기도 하나에 한 송이씩 피어요.',
     bedEmpty: '기도가 끝나면 꽃이 한 송이씩 피는 꽃밭이에요.',
-    song: (title) => `찬송가 ‘${title.replaceAll(' ', '\u00A0')}’ 곡조가 흘러요.`,
+    count: (n) => `지금까지 기도 ${n}번이 모였어요.`,
+    songs: '어떤 찬양을 들을까요?',
+    songAll: '모두 이어 듣기',
+    songTurn: '한 곡씩 차례로 흘러요',
+    songNow: (title) => `지금은 ‘${title.replaceAll(' ', '\u00A0')}’`,
+    songError: '이 기기에서는 찬양이 나오지 않아요. 페이지를 새로 열고 다시 눌러 주세요.',
 };
 
 export const TUESDAY = ['매주 화요일 오전 10시 30분, 소예배실에서', '중보기도팀이 이 제목들을 놓고 함께 기도해요.'];

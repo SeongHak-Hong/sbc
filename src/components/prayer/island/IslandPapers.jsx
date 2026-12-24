@@ -1,16 +1,17 @@
 import React, { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { GIFTS, VERSE } from '../../../content/prayer';
+import { GIFTS, ISLAND, VERSE } from '../../../content/prayer';
 import { formatDay } from '../../../lib/prayers';
 import { trapTab } from '../pageHold';
 import { PeopleIcon } from '../PrayerArt';
-import { GIFT_ART, PET_ART } from './assets';
-import { XIcon } from './IslandBits';
+import { GIFT_ART, PET_ART, SONG_ART } from './assets';
+import { Beat, XIcon } from './IslandBits';
 import { isThanks, PET_NAMES, whoOf } from './rules';
+import { SONGS } from './songs';
 import ui from '../PrayerUI.module.css';
 import s from './Island.module.css';
 
-// 섬에서 펼치는 종이 네 장: 편지(기도 제목) · 다리가 놓인 뒤 · 종 · 내 동물 고르기.
+// 섬에서 펼치는 종이 다섯 장: 편지(기도 제목) · 다리가 놓인 뒤 · 종 · 내 동물 고르기 · 찬양 고르기.
 // 읽는 동안 놀이는 멈추고 글만 보인다. 높이를 미리 재서 카메라를 비켜 두려고, 닫혀 있을 때도 화면 밖에 그려 둔다.
 // 휴대폰은 아래에서, 넓은 화면의 편지와 종은 오른쪽에서 나온다 (shape 는 stage.js 가 화면 비율로 정해 준다).
 const Close = ({ label, onClose }) => (
@@ -77,12 +78,25 @@ const Gifts = ({ gave, onGift }) => {
     );
 };
 
+// 찬양 한 줄. 고른 줄에만 바탕색과, 소리가 나고 있다는 막대가 붙는다
+const Song = ({ art, title, note, on, live, onClick }) => (
+    <button type="button" className={s.song} aria-pressed={on} onClick={onClick}>
+        <img src={SONG_ART[art]} width="56" height="56" alt="" loading="lazy" />
+        <span className={s.songText}>
+            <span className={s.songTitle}>{title}</span>
+            {note && <span className={s.songNote}>{note}</span>}
+        </span>
+        {on && live && <Beat />}
+    </button>
+);
+
 const Papers = ({
-    ref, open, shape, flat, evening, item, prayed, joyed, gave, done, goOn, bellTitle, pet,
-    onClose, onPray, onJoy, onGifts, onGift, onNext, onPet,
+    ref, open, shape, flat, evening, item, prayed, joyed, gave, done, goOn, bellTitle, pet, song, flowing,
+    onClose, onPray, onJoy, onGifts, onGift, onNext, onPet, onSong, onQuiet,
 }) => {
     const box = useRef(null);
     const bellEnd = flat ? '목록으로 돌아가기' : '마을로 돌아가기';
+    const nowTitle = SONGS.find(({ id }) => id === flowing)?.title;
 
     // 펼친 종이의 제목으로 초점을 옮긴다 (화면 낭독기가 제목부터 읽는다)
     useEffect(() => {
@@ -175,6 +189,26 @@ const Papers = ({
                                 <span>{label}</span>
                             </button>
                         ))}
+                    </div>
+                </>
+            ))}
+
+            {/* 누르면 바로 바뀌어 들린다. 여러 곡을 눌러 보며 고르게, 창은 닫지 않고 둔다 */}
+            {paper('songs', s.songs, (
+                <>
+                    <div className={s.paperTop}>
+                        <h2 id="prayer-paper-songs" className={s.doneTitle} tabIndex={-1}>{ISLAND.songs}</h2>
+                        <Close label="닫기" onClose={onClose} />
+                    </div>
+                    <div className={s.songList}>
+                        <Song art="all" title={ISLAND.songAll} note={!song && nowTitle ? ISLAND.songNow(nowTitle) : ISLAND.songTurn} on={!song} live={Boolean(nowTitle)} onClick={() => onSong(null)} />
+                        {SONGS.map(({ id, title }) => (
+                            <Song key={id} art={id} title={title} on={id === song} live={id === flowing} onClick={() => onSong(id)} />
+                        ))}
+                    </div>
+                    <div className={s.doneActions}>
+                        <button type="button" className={`${ui.btn} ${s.soft}`} onClick={onQuiet}>찬양 끄기</button>
+                        <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={onClose}>이대로 들을게요</button>
                     </div>
                 </>
             ))}

@@ -79,7 +79,8 @@ export function drift(scene, GEO, INFO) {
         const list = (pool[k] ||= []); const n = (used[k] = (used[k] || 0) + 1); const m = list[n - 1] || (list.push(make(k)), list[n - 1]); m.scale.setScalar(s); m.rotation.set(0, yaw * flip, 0); m.position.set(x, y, z); m.updateMatrix(); on.push({ m, y, z, ph: x * 1.7 + z * .9 });
         (INFO[`mini_${k}`].lamps || []).forEach((l) => { const v = new V3(l[0], l[1], l[2]).applyMatrix4(m.matrix); lamps.push([v.x, v.y, v.z, l[3] * s * 1.7]); });
       };
-      (L.wide ? HOME.wide : HOME.tall).forEach((d) => put(d, d[1], d[2], d[3]));
+      const long = L.W / L.H; const hide = { crumbs: L.wide && long < 1.42, mail: L.low && long < 1.9, bloom: L.low && long < 1.9 }; // 첫 화면의 글이 그 자리까지 내려오는 화면(태블릿 가로, 눕힌 작은 휴대폰)에서는 띄우지 않아요
+      (L.wide ? HOME.wide : HOME.tall).forEach((d) => { if (!hide[d[0]]) put(d, d[1], d[2], d[3]); });
       const edge = L.side + 1.84; const room = Math.max(.9, L.W / 2 - edge);
       node.forEach((n) => (L.wide ? WIDE : TALL)[n.i % 8].forEach((d) => put(d, n.s * (L.wide ? edge + room * d[1] : d[1]), d[2], n.pos.z + d[3], n.s)));
       Object.entries(pool).forEach(([k, list]) => list.forEach((m, i) => { if (i >= (used[k] || 0)) m.visible = false; })); return lamps;

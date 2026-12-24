@@ -196,6 +196,12 @@ button.today:focus-visible {
     outline-offset: 3px;
 }
 
+/* 목록 칸이 바깥 테두리를 자르므로 안쪽에 그린다 */
+.song:focus-visible {
+    outline: 3px solid var(--color-accent-sky);
+    outline-offset: -3px;
+}
+
 .tagTitle {
     display: block;
     font-size: var(--island-t-tag);
@@ -388,6 +394,14 @@ button.today:focus-visible {
     color: var(--island-ink);
 }
 
+/* 누르는 것이 아니라서 상자 없이 글로 */
+.heroCount {
+    margin: 0.875rem 0 0;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--island-text);
+}
+
 .heroEnd {
     position: absolute;
     left: var(--gutter);
@@ -400,35 +414,53 @@ button.today:focus-visible {
     gap: 0.5rem;
 }
 
-/* 휴대폰에서 단추가 셋이면: 새 소식은 윗줄에 혼자, 나머지 둘은 아랫줄에 나란히 */
-@media (max-width: 480px) {
-    .heroEnd:has(> :nth-child(3))::before {
-        content: '';
-        order: 1;
-        flex-basis: 100%;
-    }
-
-    .heroEnd:has(> :nth-child(3)) > .news {
-        margin-bottom: -0.5rem; /* 줄을 나누는 빈칸의 간격만큼 */
-    }
-
-    .heroEnd > :not(.news) {
-        order: 2;
-    }
+/* 찬양 듣기 · 내 기도: 늘 나란히. 좁은 화면에서 새 소식이 오면 둘이 함께 아랫줄로 내려간다 */
+.heroPair {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
 }
 
-.pill {
-    display: flex;
-    align-items: center;
-    min-height: 52px;
-    margin: 0;
-    padding: 0 1.25rem;
-    border-radius: var(--radius-pill);
-    background-color: var(--island-glass);
-    box-sizing: border-box;
-    font-size: var(--t-body);
-    line-height: 1.4;
-    color: var(--color-slate-700);
+.root .listen {
+    gap: 0.5rem;
+    padding-left: 1.25rem;
+}
+
+/* 찬양이 흐르는 동안 오르내리는 작은 막대 */
+.beat {
+    display: inline-flex;
+    flex: none;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 3px;
+    width: 20px;
+    height: 18px;
+}
+
+.beat i {
+    width: 4px;
+    height: 100%;
+    border-radius: 2px;
+    background-color: var(--island-coral-ink);
+    transform-origin: 50% 100%;
+    animation: beat 0.9s ease-in-out infinite alternate;
+}
+
+.beat i:nth-child(2) {
+    animation-duration: 1.15s;
+    animation-delay: -0.6s;
+}
+
+.beat i:nth-child(3) {
+    animation-duration: 1.03s;
+    animation-delay: -0.9s;
+}
+
+@keyframes beat {
+    from { transform: scaleY(0.35); }
+    to { transform: scaleY(1); }
 }
 
 .root .news {
@@ -520,6 +552,7 @@ button.today:focus-visible {
 }
 
 .root[data-time='eve'] .heroLead,
+.root[data-time='eve'] .heroCount,
 .root[data-time='eve'] .tuesday,
 .root[data-time='eve'] .verse p,
 .root[data-time='eve'] .verse cite,
@@ -1117,11 +1150,80 @@ button.today:focus-visible {
     font-weight: 500;
 }
 
-.pets .paper {
+.pets .paper,
+.songs .paper {
     max-height: calc(100vh - 3rem);
     max-height: calc(100svh - 3rem);
+}
+
+/* 찬양 고르기: 화면이 짧으면 곡 목록만 안에서 움직이고, 제목과 끄기 단추는 늘 보인다 */
+.songList {
+    display: grid;
+    flex: 0 1 auto;
+    gap: 0.5rem;
+    min-height: 4rem;
+    margin-top: 0.75rem;
+    border-radius: 20px;
     overflow-y: auto;
     overscroll-behavior: contain;
+}
+
+.song {
+    composes: reset;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: 100%;
+    min-height: 68px;
+    padding: 0.375rem 1rem 0.375rem 0.625rem;
+    border-radius: 20px;
+    background-color: var(--island-tile);
+    box-sizing: border-box;
+    text-align: left;
+    transition: background-color 0.2s ease, transform 0.16s ease-out;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.song:active {
+    transform: scale(0.98);
+}
+
+.song[aria-pressed='true'] {
+    background-color: var(--island-tile-on);
+}
+
+.song img {
+    display: block;
+    flex: none;
+    width: 56px;
+    height: 56px;
+}
+
+.songText {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.songTitle,
+.songNote {
+    display: block;
+}
+
+.songTitle {
+    font-size: var(--island-t-text);
+    line-height: 1.35;
+}
+
+.song[aria-pressed='true'] .songTitle {
+    font-weight: 500;
+}
+
+.songNote {
+    margin-top: 0.0625rem;
+    font-size: var(--t-body);
+    line-height: 1.4;
+    color: var(--island-text);
 }
 
 /* ---------- 넓은 화면 ---------- */
@@ -1151,7 +1253,7 @@ button.today:focus-visible {
     }
 }
 
-/* 가로로 긴 화면: 글은 왼쪽, 섬은 오른쪽. 편지와 종은 오른쪽에서, 결과와 동물 고르기는 아래에서 */
+/* 가로로 긴 화면: 글은 왼쪽, 섬은 오른쪽. 편지 · 종 · 찬양 고르기는 오른쪽에서, 결과와 동물 고르기는 아래에서 */
 .root[data-wide='1'] .heroText {
     position: absolute;
     top: 50%;
@@ -1187,7 +1289,8 @@ button.today:focus-visible {
 }
 
 .papers[data-wide='1'] .letter,
-.papers[data-wide='1'] .bell {
+.papers[data-wide='1'] .bell,
+.papers[data-wide='1'] .songs {
     top: 0;
     left: auto;
     width: auto;
@@ -1198,16 +1301,22 @@ button.today:focus-visible {
 }
 
 .papers[data-wide='1'] .letter[data-open],
-.papers[data-wide='1'] .bell[data-open] {
+.papers[data-wide='1'] .bell[data-open],
+.papers[data-wide='1'] .songs[data-open] {
     transform: none;
 }
 
 .papers[data-wide='1'] .letter .paper,
-.papers[data-wide='1'] .bell .paper {
+.papers[data-wide='1'] .bell .paper,
+.papers[data-wide='1'] .songs .paper {
     width: 29rem;
     max-height: 76vh;
     border-radius: 32px;
     pointer-events: auto;
+}
+
+.papers[data-wide='1'] .songs .paper {
+    max-height: calc(100vh - 3rem);
 }
 
 .papers[data-wide='1'] .done .paper {
@@ -1324,6 +1433,33 @@ button.today:focus-visible {
     height: 52px;
 }
 
+.papers[data-low='1'] .songList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    margin-top: 0.25rem;
+}
+
+.papers[data-low='1'] .song {
+    min-height: 56px;
+    padding: 0.25rem 0.875rem;
+    border-radius: 16px;
+}
+
+.papers[data-low='1'] .song:first-child {
+    grid-column: 1 / -1;
+}
+
+.papers[data-low='1'] .song img {
+    display: none;
+}
+
+/* 눕힌 작은 휴대폰: 고른 곡은 분홍 칸으로만 알리고, 곡 이름에 자리를 내준다 */
+@media (max-width: 719px) {
+    .papers[data-low='1'] .song:not(:first-child) .beat {
+        display: none;
+    }
+}
+
 @media (hover: hover) and (pointer: fine) {
     .card:hover {
         transform: translateY(-2px);
@@ -1336,7 +1472,6 @@ button.today:focus-visible {
 
 @media (prefers-reduced-transparency: reduce) {
     .root .glass,
-    .pill,
     .today,
     .chip,
     .state {
@@ -1369,15 +1504,30 @@ button.today:focus-visible {
     .tagBtn,
     .card,
     .gift,
-    .petBtn {
+    .petBtn,
+    .song {
         transition: none;
     }
 
     .card:hover,
     .card:active,
     .gift:active,
-    .petBtn:active {
+    .petBtn:active,
+    .song:active {
         transform: none;
+    }
+
+    .beat i {
+        animation: none;
+        transform: scaleY(0.6);
+    }
+
+    .beat i:nth-child(2) {
+        transform: none;
+    }
+
+    .beat i:nth-child(3) {
+        transform: scaleY(0.45);
     }
 
     .tagBtn:active {
