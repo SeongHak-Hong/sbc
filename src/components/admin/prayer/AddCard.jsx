@@ -29,7 +29,7 @@ const written = (form) => [form.text, form.asker, form.name, form.title].some((v
 
 const VIS_OPTIONS = [
     { id: 'team', title: '중보기도팀만', text: '홈페이지에는 올리지 않고 순서지에만 넣어요.' },
-    { id: 'public', title: '교회 식구들과 함께', text: '순서지에 넣고 홈페이지 기도 정원에도 심어요. 누구나 볼 수 있어요.' },
+    { id: 'public', title: '교회 식구들과 함께', text: '순서지에 넣고 홈페이지 기도 섬에도 띄워요. 누구나 볼 수 있어요.' },
 ];
 
 const Agree = ({ inputRef, checked, missing, onChange, title, text }) => (
@@ -66,7 +66,7 @@ const AddCard = ({ today, draft, startTyping = false, busy = false, onSave, onDr
     const clean = form.text.trim();
     const title = form.title ?? (clean.length >= 2 ? makeTitle(clean) : '');
     const days = PERIODS.find((option) => option.id === form.period).days;
-    // 저장하면 바로 정원에 심기니, 확인 카드에서 보던 자동 검사(낱말 목록)를 적는 동안 보여 준다
+    // 저장하면 바로 섬이 떠오르니, 확인 카드에서 보던 자동 검사(낱말 목록)를 적는 동안 보여 준다
     const flags = wordFlags(form.text);
 
     useEffect(() => {
@@ -248,7 +248,7 @@ const AddCard = ({ today, draft, startTyping = false, busy = false, onSave, onDr
             </fieldset>
 
             <div className={s.field}>
-                <label className={s.label} htmlFor={id('title')}>{isPublic ? '순서지와 정원에 보일 짧은 제목' : '순서지에 보일 짧은 제목'}</label>
+                <label className={s.label} htmlFor={id('title')}>{isPublic ? '순서지와 섬 이름표에 보일 짧은 제목' : '순서지에 보일 짧은 제목'}</label>
                 <input
                     id={id('title')}
                     className={s.input}

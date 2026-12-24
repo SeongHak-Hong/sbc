@@ -2,12 +2,13 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CHURCH_TEL } from '../../content/prayer';
 import { formatDay, formatKey, isExpired, keyDigits, keyLink, KEY_LENGTH } from '../../lib/prayers';
+import { metaOf } from './island/rules';
 import ui from './PrayerUI.module.css';
 
 // 내 기도 · 다른 기기로 보내기 · 내 기도 불러오기 (시트 안).
 // 내 기도 열쇠(숫자 8자리) 하나로 PC·휴대폰 어디서든 고치고, 지우고, 감사 편지를 보낸다. 로그인·연락처 없음.
 
-// held: 공개로 부탁했지만 지금은 중보기도팀만 보는 기도 (정원에 올릴지는 팀이 정한다)
+// held: 공개로 부탁했지만 지금은 중보기도팀만 보는 기도 (기도 섬에 올릴지는 팀이 정한다)
 const statusText = (p) => {
     const held = p.vis === 'team' && p.asked === 'public';
     if (p.status === 'pending') {
@@ -18,7 +19,7 @@ const statusText = (p) => {
     if (isExpired(p)) return '기도 기간이 끝났어요';
     const until = `${formatDay(p.until)}까지`;
     if (p.vis === 'team') return `중보기도팀만 기도해요 · ${until}`;
-    return `물 ${p.count || 0}번 · ${until}${p.editPending ? ' · 고친 글 확인 중' : ''}`;
+    return `${metaOf(p)} · ${until}${p.editPending ? ' · 고친 글 확인 중' : ''}`;
 };
 
 export const PrayerMine = ({ titleId, list, keyValue, loading, highlight = [], onOpen, onKeySend, onKeyLoad, onUnlink }) => {

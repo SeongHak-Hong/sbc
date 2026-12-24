@@ -20,7 +20,7 @@ import PostDetailPage from './pages/PostDetailPage';
 import MediaPage from './pages/MediaPage';
 import ScrollToTop from './components/ScrollToTop';
 
-// 중보기도 '기도 정원'(/prayer): 서버 함수(/api/prayer)를 만들기 전까지 개발 화면(npm run dev)에서만 연다.
+// 중보기도 '기도 섬'(/prayer): 서버 함수(/api/prayer)를 만들기 전까지 개발 화면(npm run dev)에서만 연다.
 // 배포용 빌드에서는 이 줄이 null이 되어 페이지 코드가 아예 들어가지 않는다
 const PrayerPage = import.meta.env.DEV ? lazy(() => import('./pages/PrayerPage')) : null;
 
@@ -37,7 +37,7 @@ import AdminSchedule from './pages/admin/AdminSchedule';
 import AdminMembersNews from './pages/admin/AdminMembersNews';
 import AdminMemberBusiness from './pages/admin/AdminMemberBusiness';
 import AdminFeedback from './pages/admin/AdminFeedback';
-// 관리자 라운지 > 중보기도(중보기도팀 화면): 기도 정원과 함께 서버 함수 준비가 끝나기 전까지 개발 화면에서만 연다
+// 관리자 라운지 > 중보기도(중보기도팀 화면): 기도 섬과 함께 서버 함수 준비가 끝나기 전까지 개발 화면에서만 연다
 const AdminPrayer = import.meta.env.DEV ? lazy(() => import('./pages/admin/AdminPrayer')) : null;
 
 import Lenis from 'lenis';

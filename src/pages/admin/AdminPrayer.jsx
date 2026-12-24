@@ -3,14 +3,13 @@ import { createPortal } from 'react-dom';
 import { Link, useOutletContext } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { auth } from '../../firebase';
-import { Plant, PrayerArtDefs } from '../../components/prayer/PrayerArt';
 import TeamSheet from '../../components/admin/prayer/TeamSheet';
 import AddCard from '../../components/admin/prayer/AddCard';
 import ReviewCard from '../../components/admin/prayer/ReviewCard';
 import DetailCard from '../../components/admin/prayer/DetailCard';
 import MeetingPaper from '../../components/admin/prayer/MeetingPaper';
-import { Icon } from '../../components/admin/prayer/TeamParts';
-import { formatDay, stageOf, toneOf } from '../../lib/prayers';
+import { Icon, StateMark } from '../../components/admin/prayer/TeamParts';
+import { formatDay } from '../../lib/prayers';
 import {
     MEETING, canMark, dayWithWeekday, endsSoon, isHeld, isLive, isMeetingDay, meetingLists, metaOf, needsReview, nextMeeting,
     orderQueue, prayedLine, recordMeeting, reviewKind, reviewQueue, teamApi, who,
@@ -41,32 +40,32 @@ const CALL = {
     rekey: (p) => teamApi.rekey(p.id),
 };
 // 끝나면 아래에 잠깐 보이는 말 (p: 누르기 전 기도, next: 바뀐 뒤 기도)
-// 많이 힘든 마음이 담긴 글로 바꾸면 서버가 정원에서 내린다 (prayerCore.js holdIfCrisis)
-const leftGarden = (p, next) => p.vis === 'public' && next?.vis === 'team';
+// 많이 힘든 마음이 담긴 글로 바꾸면 서버가 섬을 내린다 (prayerCore.js holdIfCrisis)
+const leftIsle = (p, next) => p.vis === 'public' && next?.vis === 'team';
 const DONE = {
-    approve: (p) => (p.vis === 'team' ? '순서지에 넣었어요. 화요 기도회에서 함께 기도해요.' : '정원에 심었어요. 이제 교회 식구들이 물을 줄 수 있어요.'),
-    only: () => '중보기도팀만 기도하도록 두었어요. 정원에는 보이지 않아요.',
-    show: () => '정원에 올렸어요. 이제 교회 식구들이 함께 기도할 수 있어요.',
+    approve: (p) => (p.vis === 'team' ? '순서지에 넣었어요. 화요 기도회에서 함께 기도해요.' : '섬을 띄웠어요. 이제 교회 식구들이 함께 기도할 수 있어요.'),
+    only: () => '중보기도팀만 기도하도록 두었어요. 기도 섬에는 보이지 않아요.',
+    show: () => '기도 섬에 올렸어요. 이제 교회 식구들이 함께 기도할 수 있어요.',
     remove: () => '기도를 지웠어요.',
-    'apply-edit': (p, next) => (leftGarden(p, next) ? '고친 글로 바꿨어요. 정원에서 내려가 중보기도팀만 봐요.' : '고친 글로 바꿨어요.'),
+    'apply-edit': (p, next) => (leftIsle(p, next) ? '고친 글로 바꿨어요. 기도 섬에서 내려가 중보기도팀만 봐요.' : '고친 글로 바꿨어요.'),
     'drop-edit': () => '지금 글을 그대로 두었어요.',
-    'apply-note': (p, next) => (leftGarden(p, next) ? '감사 한 줄을 남겼어요. 정원에서 내려가 중보기도팀만 봐요.' : '감사 한 줄이 정원에 보여요.'),
+    'apply-note': (p, next) => (leftIsle(p, next) ? '감사 한 줄을 남겼어요. 기도 섬에서 내려가 중보기도팀만 봐요.' : '감사 한 줄이 기도 섬에 보여요.'),
     'drop-note': () => '기본 인사만 보이게 두었어요.',
-    close: (p) => (p.vis === 'team' ? '마무리했어요. 순서지에서 내려갔어요.' : '마무리했어요. 정원에서 내려갔어요.'),
+    close: (p) => (p.vis === 'team' ? '마무리했어요. 순서지에서 내려갔어요.' : '마무리했어요. 기도 섬에서 내려갔어요.'),
     edit: (p) => {
         if (p.status === 'pending') return '글을 고쳤어요.';
         const done = p.by === 'team' ? '고쳤어요.' : '대신 고쳤어요.';
-        return p.vis === 'team' ? done : `${done} 정원에도 바로 바뀌어요.`;
+        return p.vis === 'team' ? done : `${done} 기도 섬에도 바로 바뀌어요.`;
     },
     answer: (p, next) => {
-        if (leftGarden(p, next)) return '감사 편지를 남겼어요. 정원에서 내려가 중보기도팀만 봐요.';
-        return `감사 편지를 남겼어요. 순서지의 ‘감사해요’로 옮겼어요.${next?.vis === 'public' ? ' 정원에도 보여요.' : ''}`;
+        if (leftIsle(p, next)) return '감사 편지를 남겼어요. 기도 섬에서 내려가 중보기도팀만 봐요.';
+        return `감사 편지를 남겼어요. 순서지의 ‘감사해요’로 옮겼어요.${next?.vis === 'public' ? ' 기도 섬에도 보여요.' : ''}`;
     },
     extend: (p, next) => `2주 늘렸어요. ${formatDay(next.until)}까지 함께 기도해요.`,
 };
 // '기도 제목 추가하기'로 적은 기도를 저장한 뒤. 많이 힘든 마음이 담긴 글은 공개를 골라도 서버가 팀만 보기로 받아 둔다
 const addedLine = (p) => {
-    if (p.vis === 'public') return '순서지에 넣고 정원에도 심었어요.';
+    if (p.vis === 'public') return '순서지에 넣고 섬도 띄웠어요.';
     return isHeld(p) ? '중보기도팀만 보도록 순서지에 넣었어요. 담당 목사님께 먼저 알려 주세요.' : '순서지에 넣었어요. 화요 기도회에서 함께 기도해요.';
 };
 // '모든 기도'에서 연 자세히 창은 이 일을 마치면 닫는다 (고치기 · 2주 더 · 새 열쇠는 창 안에서 이어진다)
@@ -289,11 +288,11 @@ const AdminPrayer = () => {
             const byId = new Map(result.prayers.map((p) => [p.id, p]));
             setPrayers((list) => list.map((x) => byId.get(x.id) || x));
             setChecked(new Set());
-            const garden = result.prayers.some((p) => p.vis === 'public');
+            const floating = result.prayers.some((p) => p.vis === 'public');
             const when = record === today ? '오늘' : formatDay(record);
             // 고를 기도가 남아 있으면 저장 막대도 남는다
             say(
-                `함께 기도한 ${picked.length}개를 남겼어요.${garden ? ` 정원 화분에도 ${when} 함께 기도했다고 보여요.` : ''}`,
+                `함께 기도한 ${picked.length}개를 남겼어요.${floating ? ` 기도 섬의 편지에도 ${when} 함께 기도했다고 보여요.` : ''}`,
                 markable.length > picked.length ? 'lifted' : 'bottom',
             );
         } catch (error) {
@@ -304,13 +303,13 @@ const AdminPrayer = () => {
     };
 
     /* ── 머리말 ── */
-    const gardenCount = prayers.filter((p) => p.vis === 'public' && isLive(p, today)).length;
+    const isleCount = prayers.filter((p) => p.vis === 'public' && isLive(p, today)).length;
     const teamCount = prayers.filter((p) => p.vis === 'team' && isLive(p, today)).length;
     const head = (
         <header className={s.head}>
             <h1 className={s.h1}>중보기도</h1>
             <p className={s.headLine}>
-                정원에 있는 기도 {gardenCount}개 · 중보기도팀만 {teamCount}개 · {meetingDay
+                기도 섬에 있는 기도 {isleCount}개 · 중보기도팀만 {teamCount}개 · {meetingDay
                     ? `오늘 ${MEETING.time} 화요 기도회`
                     : `다음 화요 기도회 ${formatDay(upcoming)} ${MEETING.time}`}
             </p>
@@ -322,15 +321,15 @@ const AdminPrayer = () => {
     const onlyNew = queue.every((p) => p.status === 'pending' && p.vis === 'public');
     const banner = queue.length > 0 && (
         <div className={`${s.banner} ${crisis ? s.bannerWarm : ''}`}>
-            <Plant stage={0} tone={1} className={s.art} />
+            <StateMark icon="mail" />
             <div>
                 <p className={s.bannerTitle}>
-                    {onlyNew ? `정원에 심기 전에 확인할 기도가 ${queue.length}개 있어요` : `확인할 기도가 ${queue.length}개 있어요`}
+                    {onlyNew ? `섬을 띄우기 전에 확인할 기도가 ${queue.length}개 있어요` : `확인할 기도가 ${queue.length}개 있어요`}
                 </p>
                 <p className={s.bannerSub}>
                     {crisis
                         ? '많이 힘든 마음이 담긴 글이 있어요. 먼저 봐 주세요.'
-                        : queue.some((p) => p.status === 'pending') ? '하나씩 읽고 정원에 심어 주세요.' : '하나씩 읽고 정해 주세요.'}
+                        : queue.some((p) => p.status === 'pending') ? '하나씩 읽고 섬을 띄워 주세요.' : '하나씩 읽고 정해 주세요.'}
                 </p>
             </div>
             <button type="button" className={`${s.btn} ${s.primary}`} onClick={() => openSheet({ type: 'review' })}>
@@ -366,7 +365,7 @@ const AdminPrayer = () => {
         const on = checked.has(p.id);
         const warm = p.crisis && fresh.has(p.id);
         const bits = [who(p)];
-        if (p.vis === 'public' && p.status === 'open') bits.push(`물 ${p.count}번`);
+        if (p.vis === 'public' && p.status === 'open') bits.push(`이웃 기도 ${p.count}번`);
         if (p.teamPrayedAt && !saved) bits.push(`${formatDay(p.teamPrayedAt)}에 함께 기도했어요`);
         if (!saved && !can) bits.push('다음 화요 기도회에서 함께 기도해요');
         if (endsSoon(p, upcoming)) bits.push(`${formatDay(p.until)}에 기간이 끝나요`);
@@ -487,7 +486,7 @@ const AdminPrayer = () => {
                                         className={`${s.row} ${p.status === 'pending' && p.crisis ? s.rowWarm : ''}`}
                                         onClick={() => openSheet({ type: 'detail', id: p.id, snap: p })}
                                     >
-                                        <Plant stage={stageOf(p)} tone={toneOf(p.id)} className={s.art} />
+                                        <StateMark prayer={p} today={today} />
                                         <span>
                                             <span className={s.rowTitle}>{p.title}</span>
                                             <span className={s.rowMeta}>{metaOf(p, today)}</span>
@@ -560,7 +559,6 @@ const AdminPrayer = () => {
 
     return (
         <div className={`${s.page} ${showBar ? s.withBar : ''}`}>
-            <PrayerArtDefs />
             <div className={s.content}>
                 {head}
                 {view === 'all' ? allView() : (

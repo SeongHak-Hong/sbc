@@ -2,15 +2,15 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import useMediaQuery from '../../hooks/useMediaQuery';
+import { lockPage, trapTab } from './pageHold';
 import { CloseIcon } from './PrayerArt';
 import ui from './PrayerUI.module.css';
 
-// 기도 정원의 팝업 한 개. 기도 보기 · 부탁하기 · 내 기도 · 열쇠 화면이 이 안에서 바뀐다 (viewKey).
+// 기도 섬의 팝업 한 개. 내가 부탁한 기도 · 부탁하기 · 내 기도 · 열쇠 화면이 이 안에서 바뀐다 (viewKey).
 // 휴대폰: 아래에서 올라오는 시트 (열기 360ms · 닫기 240ms). 데스크톱: 화면 가운데 카드.
 // 움직임 줄이기: 미끄러지지 않고 나타나기만 한다.
 // 열려 있는 동안: 뒤 화면 스크롤을 멈추고(Lenis 포함), Tab은 시트 안에서만 돌고, Esc로 닫는다.
 const EASE = [0.16, 1, 0.3, 1];
-const FOCUSABLE = 'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]):not([tabindex="-1"]), [tabindex]:not([tabindex="-1"])';
 
 const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children }) => {
     const reduce = useReducedMotion();
@@ -19,16 +19,7 @@ const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children })
     const scrollerRef = useRef(null);
 
     // 뒤 화면 멈추기
-    useEffect(() => {
-        if (!open) return undefined;
-        const prev = document.body.style.overflow;
-        document.body.style.overflow = 'hidden';
-        window.lenis?.stop();
-        return () => {
-            document.body.style.overflow = prev;
-            window.lenis?.start();
-        };
-    }, [open]);
+    useEffect(() => (open ? lockPage() : undefined), [open]);
 
     // Esc로 닫기 (딤을 눌러 초점이 바깥에 있어도)
     useEffect(() => {
@@ -52,22 +43,6 @@ const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children })
         const sheet = sheetRef.current;
         if (sheet && !sheet.contains(document.activeElement)) sheet.focus({ preventScroll: true });
     }, [open, viewKey]);
-
-    const trapTab = (e) => {
-        if (e.key !== 'Tab' || !sheetRef.current) return;
-        const nodes = [...sheetRef.current.querySelectorAll(FOCUSABLE)].filter((el) => el.getClientRects().length > 0);
-        if (!nodes.length) return;
-        const first = nodes[0];
-        const last = nodes[nodes.length - 1];
-        const active = document.activeElement;
-        if (e.shiftKey && (active === first || active === sheetRef.current)) {
-            e.preventDefault();
-            last.focus();
-        } else if (!e.shiftKey && active === last) {
-            e.preventDefault();
-            first.focus();
-        }
-    };
 
     let motionProps;
     if (reduce) {
@@ -93,7 +68,7 @@ const PrayerSheet = ({ open, labelledBy, viewKey, onClose, onExited, children })
     return createPortal(
         <AnimatePresence onExitComplete={onExited}>
             {open && (
-                <motion.div key="prayer-sheet" className={ui.layer} onKeyDown={trapTab}>
+                <motion.div key="prayer-sheet" className={ui.layer} onKeyDown={(e) => trapTab(e, sheetRef.current)}>
                     <motion.div
                         className={ui.dim}
                         initial={{ opacity: 0 }}

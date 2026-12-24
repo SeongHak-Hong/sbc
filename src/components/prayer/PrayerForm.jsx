@@ -1,16 +1,14 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { useReducedMotion } from 'framer-motion';
 import { CHURCH_TEL, CRISIS, CRISIS_TEL, DEFAULT_PERIOD, LIMITS, PERIODS } from '../../content/prayer';
 import { KEEP_DAYS } from '../../lib/prayerCore';
-import { toneOf } from '../../lib/prayers';
-import { CheckIcon, Plant } from './PrayerArt';
+import risingIsle from './island/models/isle-rising.webp';
+import { CheckIcon } from './PrayerArt';
 import ui from './PrayerUI.module.css';
 
 // 기도 부탁하기 · 기도 고치기 · 보낸 뒤 화면 (시트 안).
 // 고르는 칸은 진짜 radio · checkbox (키보드 화살표·화면 낭독기 그대로), 모양만 알약·카드로 그린다.
 // 연락처는 받지 않는다. 이름은 '이름 보이기'를 고른 분이 적은 글자만 보인다.
 // 동의는 둘: 홈페이지에 올리는 데(공개를 고른 경우) · 민감한 내용 처리에(늘, 다른 동의와 따로). 서버도 같은 것을 확인한다.
-const EASE = 'cubic-bezier(0.16, 1, 0.3, 1)';
 
 const VIS_OPTIONS = [
     { id: 'public', title: '교회 식구들과 함께', text: '이 페이지에 올라가요. 홈페이지는 누구나 볼 수 있어요.' },
@@ -236,7 +234,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
 };
 
 // 고치기: 글과 이름만 고친다 (공개 범위·기간은 그대로, 기간은 '2주 더 부탁하기'로)
-// 이름 칸은 부탁할 때 고른 공개 범위(asked)를 따른다: 팀만 보기로 받아 둔 기도도 정원에 오르면 그 이름이 보인다
+// 이름 칸은 부탁할 때 고른 공개 범위(asked)를 따른다: 팀만 보기로 받아 둔 기도도 기도 섬에 오르면 그 이름이 보인다
 export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
     const isPublic = item.vis !== 'team';
     const named = (item.asked ?? item.vis) !== 'team';
@@ -256,7 +254,7 @@ export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
             <h2 id={titleId} className={`${ui.title} ${ui.titlePad}`}>기도 고치기</h2>
             <p className={ui.lead}>
                 {isPublic && item.status !== 'pending'
-                    ? '고친 글은 중보기도팀이 한 번 더 읽어 본 뒤 정원에 보여요.'
+                    ? '고친 글은 중보기도팀이 한 번 더 읽어 본 뒤 기도 섬에 보여요.'
                     : '고친 글은 중보기도팀에게 바로 전해져요.'}
             </p>
             <TextField label="기도 제목" value={text} onChange={setText} />
@@ -271,36 +269,24 @@ export const PrayerEditForm = ({ item, titleId, busy, onSubmit, onCancel }) => {
     );
 };
 
-// 보낸 뒤: 씨앗이 흙에 톡 떨어진다
+// 보낸 뒤: 중보기도팀이 읽고 나면 섬이 떠오른다
 export const PrayerDone = ({ item, titleId, onClose, onKeySend }) => {
-    const reduce = useReducedMotion();
-    const plantRef = useRef(null);
     const team = item.vis === 'team';
     // 공개로 부탁했지만 많이 힘든 마음이 담겨 중보기도팀만 먼저 보기로 받아 둔 기도
     const held = team && item.asked === 'public';
     // 많이 힘든 마음이 담긴 글 (서버가 보낸 뒤 한 번 알려 준다: 낱말 목록이나 OpenAI 검사. 팀에게만 부탁한 글도)
     const crisis = held || Boolean(item.crisis);
 
-    useEffect(() => {
-        if (reduce) return;
-        plantRef.current?.querySelector('[data-growth]')?.animate(
-            [{ transform: 'translateY(-34px)', opacity: 0 }, { transform: 'translateY(0px)', opacity: 1 }],
-            { duration: 440, delay: 120, easing: EASE, fill: 'backwards' },
-        );
-    }, [reduce]);
-
     return (
         <>
-            <div className={ui.art}>
-                <Plant ref={plantRef} stage={0} tone={toneOf(item.id)} className={ui.plantBig} />
-            </div>
+            {!team && <img className={ui.art} src={risingIsle} width="1200" height="520" alt="" />}
             <div className={ui.body}>
-                <h2 id={titleId} className={ui.title}>{team ? '중보기도팀에게 전했어요' : '씨앗을 심었어요'}</h2>
+                <h2 id={titleId} className={`${ui.title} ${team ? ui.titlePad : ''}`}>{team ? '중보기도팀에게 전했어요' : '기도 부탁을 받았어요'}</h2>
                 <p className={ui.text}>
-                    {held && '중보기도팀이 먼저 읽고 화요일 중보기도회에서 함께 기도할게요. 정원에 올릴지는 중보기도팀이 살펴본 뒤 정해요.'}
+                    {held && '중보기도팀이 먼저 읽고 화요일 중보기도회에서 함께 기도할게요. 기도 섬에 올릴지는 중보기도팀이 살펴본 뒤 정해요.'}
                     {!held && (team
                         ? '홈페이지에는 올라가지 않아요. 중보기도팀이 읽고, 화요일 중보기도회에서 함께 기도할게요.'
-                        : '중보기도팀이 읽어 보고 하루 안에 정원에 심어요. 화요일 중보기도회에서도 함께 기도할게요.')}
+                        : '중보기도팀이 읽은 뒤 섬을 띄워요. 보통 하루 안에 떠올라요. 화요일 중보기도회에서도 함께 기도할게요.')}
                 </p>
                 {crisis && <CrisisBox className={ui.crisisDone} />}
                 <div className={ui.actions}>

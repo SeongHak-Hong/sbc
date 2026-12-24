@@ -1,5 +1,5 @@
 /* 관리자 라운지 > 중보기도 (중보기도팀 화면). 시안: prototypes/prayer-team-options C안 '화요 기도회 순서지'
-   관리자 화면 색(--admin-*)을 쓰고, 기도 정원 화분 그림만 빌려 온다.
+   관리자 화면 색(--admin-*)만 쓴다.
    전역 p · h1~h3 · button 규칙(index.css)을 덮도록 글자 크기 · 색 · 여백을 모두 적는다 (p 는 네 방향 여백 모두).
    어르신도 쓰시는 화면이라 본문 17~18px, 작은 글도 15px 아래로 내리지 않고, 누르는 칸은 48px 이상.
    움직임: 누름 0.97배 160ms · 카드 넘김 160ms 나가고 240ms 들어옴 · 아래 시트 320ms(닫힘 220ms) · 가운데 창 200ms · 알림 220ms.
@@ -769,9 +769,26 @@
     box-shadow: inset 0 0 0 1px var(--admin-line);
 }
 
-.art {
+/* 줄 앞의 작은 그림 (TeamParts.jsx StateMark) */
+.stateIcon {
+    display: grid;
+    place-items: center;
     width: 44px;
-    height: 48px;
+    height: 44px;
+    border-radius: 14px;
+    background-color: var(--admin-chip);
+    color: var(--admin-ink-2);
+}
+
+.stateIcon .ic {
+    font-size: 24px;
+}
+
+/* 확인할 것 · 새로 온 편지는 메뉴의 알림 색으로 */
+.stateIcon[data-kind='mail'],
+.stateIcon[data-kind='edit_note'] {
+    background-color: var(--admin-mark);
+    color: var(--admin-ink);
 }
 
 .bannerTitle {

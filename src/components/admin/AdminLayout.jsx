@@ -8,7 +8,7 @@ import styles from './AdminLayout.module.css';
 // 다음세대 소식은 이제 나눔터(교회소식)에서 관리한다는 말풍선. 닫으면 이 브라우저에서는 다시 뜨지 않는다
 const TIP_KEY = 'sbc-admin-tip-nextgen-news';
 
-// 중보기도(중보기도팀 화면): 기도 정원처럼 서버 함수 준비가 끝나기 전까지 개발 화면(npm run dev)에서만 보인다.
+// 중보기도(중보기도팀 화면): 기도 섬처럼 서버 함수 준비가 끝나기 전까지 개발 화면(npm run dev)에서만 보인다.
 // 여는 순서는 docs/prayer-setup.md (App.jsx 의 /manager-lounge/prayer 주소와 함께 연다)
 const SHOW_PRAYER = import.meta.env.DEV;
 const PRAYER_PATH = '/manager-lounge/prayer';

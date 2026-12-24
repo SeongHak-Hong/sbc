@@ -10,14 +10,14 @@ import s from './PrayerTeam.module.css';
 // 열쇠를 잃어버린 분이 전화로 부탁하면: 대신 고치기 · 새 열쇠 드리기. 그 밖에 마무리하기 · 지우기.
 // 현장에서 받아 팀이 적은 기도(by 'team')는 열쇠가 없어 감사 편지와 기간도 팀이 맡는다: 감사 편지 남기기 · 2주 더 기도하기.
 // (홈페이지로 부탁하신 분이 전화로 부탁할 때도 쓴다)
-// 정원에 올리기 · 내리기: 부탁하신 분이 홈페이지 공개에 동의한 기도만 올릴 수 있다 (서로 되돌리는 단추).
+// 기도 섬에 올리기 · 내리기: 부탁하신 분이 홈페이지 공개에 동의한 기도만 올릴 수 있다 (서로 되돌리는 단추).
 // onAct(동작, 기도, 더 보낼 것) 은 서버 결과를 돌려준다 (실패하면 null).
 const TITLE_MAX = 30;
 
-// 글 고치기: '모든 기도'의 대신 고치기(전화로 부탁받았을 때) · 확인 카드의 글 고치기(정원에 심기 전에, ReviewCard).
+// 글 고치기: '모든 기도'의 대신 고치기(전화로 부탁받았을 때) · 확인 카드의 글 고치기(섬을 띄우기 전에, ReviewCard).
 // note: 맨 위 안내 · withTitle: 짧은 제목 칸도 (확인 카드에는 제목 칸이 따로 있어 뺀다)
 const editNote = (p) => `${p.by === 'team' ? '적어 둔 기도를 고쳐요.' : '전화로 부탁받았을 때 대신 고쳐 드려요.'}${
-    p.vis === 'public' ? ' 고친 글은 정원에도 바로 바뀌어요.' : ''}`;
+    p.vis === 'public' ? ' 고친 글은 기도 섬에도 바로 바뀌어요.' : ''}`;
 export const EditForm = ({ prayer: p, busy, onSave, onCancel, note = editNote(p), withTitle = true }) => {
     const byTeam = p.by === 'team';
     const [text, setText] = useState(p.text);
@@ -88,12 +88,12 @@ const AnswerForm = ({ prayer: p, busy, onSave, onCancel }) => {
     const [note, setNote] = useState('');
     const noteId = useId();
     const helpId = useId();
-    const garden = p.vis === 'public';
+    const shown = p.vis === 'public';
     return (
         <form className={s.panelBox} onSubmit={(e) => { e.preventDefault(); onSave(note.trim()); }}>
             <p className={s.panelText}>
                 부탁하신 분이 감사 소식을 알려 오셨을 때 남겨요. 순서지의 ‘감사해요’로 옮겨 함께 감사 기도를 드려요.
-                {garden && ' 정원에도 감사의 꽃으로 보여요.'}
+                {shown && ' 기도 섬에도 감사 편지로 보여요.'}
             </p>
             <div className={s.field}>
                 <label className={s.label} htmlFor={noteId}>감사 한 줄 (비워 두어도 돼요)</label>
@@ -107,7 +107,7 @@ const AnswerForm = ({ prayer: p, busy, onSave, onCancel }) => {
                     onChange={(e) => setNote(e.target.value)}
                 />
                 <p className={s.help} id={helpId}>
-                    <span>{garden ? '정원에도 보이는 글이에요. 올려도 되는지 여쭤봐 주세요.' : `비워 두면 ‘${DEFAULT_THANKS}’로 남겨요.`}</span>
+                    <span>{shown ? '기도 섬에도 보이는 글이에요. 올려도 되는지 여쭤봐 주세요.' : `비워 두면 ‘${DEFAULT_THANKS}’로 남겨요.`}</span>
                     <span className={s.count}>{note.length}/{LIMITS.note}</span>
                 </p>
             </div>
@@ -126,15 +126,15 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
     const held = isHeld(p);
     const byTeam = p.by === 'team';
     const noKey = byTeam && !p.keyed; // 현장에서 받아 아직 열쇠를 드린 적이 없는 기도
-    const shownName = `${p.name || (byTeam ? '이름 없이' : '쓰지 않았어요')}${held && p.name ? ' (정원에 올리면 보여요)' : ''}`;
+    const shownName = `${p.name || (byTeam ? '이름 없이' : '쓰지 않았어요')}${held && p.name ? ' (기도 섬에 올리면 보여요)' : ''}`;
 
     const facts = [
         byTeam ? ['부탁하신 분', p.asker ? `${p.asker} (중보기도팀만 봐요)` : '이름을 적지 않았어요'] : null,
         p.asked === 'public' ? [byTeam ? '보일 이름' : '이름', shownName] : null,
-        ['보이는 곳', held ? '지금은 중보기도팀만 (부탁하신 분은 홈페이지 공개에 동의했어요)' : p.vis === 'team' ? '중보기도팀만' : '홈페이지 기도 정원'],
+        ['보이는 곳', held ? '지금은 중보기도팀만 (부탁하신 분은 홈페이지 공개에 동의했어요)' : p.vis === 'team' ? '중보기도팀만' : '홈페이지 기도 섬'],
         p.status === 'open' ? ['기간', `${formatDay(p.until)}까지${live ? '' : ' (끝났어요)'}`] : null,
         p.vis === 'public'
-            ? ['함께한 마음', `물 ${p.count}번 · 마음 한마디 ${cheerTotal(p)}번${p.joy ? ` · 함께 기뻐함 ${p.joy}번` : ''}`]
+            ? ['함께한 마음', `이웃 기도 ${p.count}번 · 마음 한마디 ${cheerTotal(p)}번${p.joy ? ` · 함께 기뻐함 ${p.joy}번` : ''}`]
             : null,
         ['화요 기도회', p.teamPrayedAt ? prayedLine(p.teamPrayedAt, today) : '아직 함께 기도하기 전이에요'],
         ['부탁한 날', `${formatDay(p.createdAt)}${byTeam ? ' (중보기도팀이 대신 적었어요)' : ''}`],
@@ -143,14 +143,14 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
     let kindLine;
     if (p.status === 'answered') kindLine = <><Icon name="local_florist" />감사 편지가 왔어요 · {formatDay(p.answeredAt)}</>;
     else if (p.status === 'closed') kindLine = <><Icon name="inventory_2" />마무리했어요 · {formatDay(p.closedAt)}</>;
-    else if (p.vis === 'team') kindLine = <><Icon name="potted_plant" />중보기도팀만 기도하는 기도</>;
-    else kindLine = <><Icon name="potted_plant" />{live ? '정원에서 기도 중' : '기간이 끝난 기도'}</>;
+    else if (p.vis === 'team') kindLine = <><Icon name="group" />중보기도팀만 기도하는 기도</>;
+    else kindLine = <><Icon name={live ? 'cottage' : 'event_available'} />{live ? '기도 섬에서 기도 중' : '기간이 끝난 기도'}</>;
 
-    // 자동 검사가 표시한 글이 정원에 있거나 올릴 수 있을 때 다시 알린다 (확인할 때 이미 읽은 글이어도)
+    // 자동 검사가 표시한 글이 기도 섬에 있거나 올릴 수 있을 때 다시 알린다 (확인할 때 이미 읽은 글이어도)
     let checkTip = null;
-    if (p.vis === 'public' && p.status === 'open') checkTip = '‘대신 고치기’로 고치거나 ‘정원에서 내리기’를 고를 수 있어요.';
-    else if (p.vis === 'public' && p.status === 'answered') checkTip = '‘정원에서 내리기’를 고를 수 있어요.';
-    else if (canShow(p)) checkTip = p.status === 'open' ? '정원에 올리기 전에 ‘대신 고치기’로 고쳐 주세요.' : '';
+    if (p.vis === 'public' && p.status === 'open') checkTip = '‘대신 고치기’로 고치거나 ‘기도 섬에서 내리기’를 고를 수 있어요.';
+    else if (p.vis === 'public' && p.status === 'answered') checkTip = '‘기도 섬에서 내리기’를 고를 수 있어요.';
+    else if (canShow(p)) checkTip = p.status === 'open' ? '기도 섬에 올리기 전에 ‘대신 고치기’로 고쳐 주세요.' : '';
 
     const save = async (fields) => {
         const done = await onAct('edit', p, fields);
@@ -237,12 +237,12 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
                         )}
                         {canShow(p) && (
                             <button type="button" className={s.btn} disabled={busy} onClick={() => onAct('show', p)}>
-                                <Icon name="potted_plant" />정원에 올리기
+                                <Icon name="cottage" />기도 섬에 올리기
                             </button>
                         )}
                         {p.vis === 'public' && (p.status === 'open' || p.status === 'answered') && (
                             <button type="button" className={s.btn} disabled={busy} onClick={() => onAct('only', p)}>
-                                정원에서 내리기
+                                기도 섬에서 내리기
                             </button>
                         )}
                         {p.status === 'open' && (
