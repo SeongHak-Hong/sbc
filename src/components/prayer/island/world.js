@@ -4,6 +4,7 @@
 // three.js 가 딸려 와서 무거워요. 중보기도 페이지에서 import() 로만 불러요.
 import * as THREE from 'three';
 import { SCENE_URL } from './assets.js';
+import { heroFrame } from './frame.js';
 import { loadFriend, loadModel, makePet, pose } from './pets.js';
 import { BRIDGE, PATH_MAX, PETS, lookOf } from './rules.js';
 import { drift, plant, school, stream } from './scenery.js';
@@ -345,15 +346,15 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
   const size = { w: 390, h: 844 }; const cam = { x: 0, y: 0, z: 0, W: 8, tilt: 20, yaw: 0, sx: 0, sy: 0 }; let fly = null; let mode = 'walk'; let scrollZ = 0; let scrollK = 0;
   function walkCam(o = {}) {
     // scrollK: 첫 화면(0) → 섬길(1). scrollZ: 섬길에서 본 자리
-    const k = inOut(clamp(scrollK)); const wide = L.wide; const roomy = ss(1.2, 1.6, size.w / size.h); // 가로로 덜 긴 화면(태블릿)에서는 섬을 조금 줄여 글과 겹치지 않게
-    const hero = wide ? { x: 0, y: .9, z: .2, W: L.W * lerp(1.06, .84, roomy), tilt: 17, yaw: 0, sx: lerp(.21, .17, roomy), sy: heroSy } : { x: 0, y: .9, z: .2, W: 8.35, tilt: 17.5, yaw: 0, sx: 0, sy: heroSy };
+    const k = inOut(clamp(scrollK)); const wide = L.wide; const { land, shift } = heroFrame(size.w, size.h, topY);
+    const hero = { x: 0, y: .9, z: .2, W: land, tilt: wide ? 17 : 17.5, yaw: 0, sx: shift, sy: heroSy };
     const trail = { x: 0, y: .2, z: scrollZ, W: L.W, tilt: wide ? 40 : 41, yaw: 0, sx: 0, sy: wide ? .03 : .04 };
     for (const q in trail) o[q] = lerp(hero[q], trail[q], k); o.z = lerp(hero.z, trail.z, clamp(scrollK)); return o;
   }
   // 첫 화면에서 섬을 얼마나 내려 놓을지: 장미 문 십자가 끝이 글 아래 알맞은 자리에 오게 맞춰요 (sy 는 화면을 그대로 밀기만 해서 한 번에 구해져요)
   let heroSy = .1; function aimHero(top) {
     const keep = { ...cam }; const k0 = scrollK; scrollK = 0; heroSy = 0; Object.assign(cam, walkCam({})); applyCam(); const y = project(0, 3.02, HOME.bell[2]).y; scrollK = k0; Object.assign(cam, keep);
-    heroSy = (top + (L.wide ? clamp(size.h * .13, 40, 130) : clamp(size.h * .125, 44, 108)) - y) / size.h;
+    heroSy = (heroFrame(size.w, size.h, top).cross - y) / size.h;
   }
   // 종이(편지·결과)가 가리지 않는 자리에 지붕부터 다리 끝까지 꼭 맞게 담아요. free: 위·아래에서 가려지는 높이(px)
   const free = { letter: { top: 20, bot: 300 }, bridge: { top: 20, bot: 340 }, bell: { top: 60, bot: 310 } };

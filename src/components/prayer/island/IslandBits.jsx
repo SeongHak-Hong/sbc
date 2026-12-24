@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ISLAND } from '../../../content/prayer';
+import { STILL } from './assets';
 import { BRIDGE, GOAL, isPending, isThanks, metaOf, planksOf } from './rules';
 import s from './Island.module.css';
 
-// 섬 화면 여러 곳에서 함께 쓰는 작은 조각: 발자국 · 찬양 · 닫기 그림, 다리 칸 막대, 이름표 속.
+// 섬 화면 여러 곳에서 함께 쓰는 작은 조각: 발자국 · 찬양 · 닫기 그림, 다리 칸 막대, 이름표 속, 3D 를 받는 동안의 그림.
 
 export const PawIcon = () => (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false">
@@ -47,15 +49,34 @@ export const Bar = ({ planks }) => (
     </span>
 );
 
-// 이름표 속: 제목 + 놓인 칸 막대 (다리가 이어졌거나 감사 편지가 온 섬은 짧은 말). 오늘 기도한 섬에는 발자국
-export const TagFace = ({ item }) => {
+// 이름표 속: 제목 + 놓인 칸 막대 (다리가 이어졌거나 감사 편지가 온 섬은 짧은 말). 오늘 기도한 섬에는 발자국.
+// hint: 처음 온 분께, 누르면 편지가 열린다는 말 (화면 낭독기는 이미 단추라고 읽어 준다)
+export const TagFace = ({ item, hint }) => {
     const bar = !isThanks(item) && !isPending(item) && planksOf(item) < BRIDGE;
     return (
         <>
             {item.mine && <span className={s.tagMine}>내 기도</span>}
             <span className={s.tagTitle}>{item.title}</span>
             {bar ? <Bar planks={planksOf(item)} /> : <span className={s.tagMeta} data-joy={isThanks(item) ? '' : undefined}>{metaOf(item)}</span>}
+            {hint && <span className={s.tagHint} data-hint="">{ISLAND.tagHint}</span>}
             <span className={s.tagPaw}><PawIcon /></span>
         </>
+    );
+};
+
+// 3D 를 받는 동안 그 자리에 먼저 놓는 섬 그림. box 는 frame.js 의 stillBox 가 3D 카메라와 같은 셈으로 정해서, 3D 가 그 위로 떠도 섬이 움직이지 않는다.
+// 기도 섬은 날마다 달라서 그림에 없다 (하늘 마을과 길까지만)
+export const Still = ({ box, evening }) => {
+    const [seen, setSeen] = useState(false);
+    return (
+        <img
+            className={s.still}
+            data-on={seen ? '' : undefined}
+            src={STILL[box.wide ? 'wide' : 'tall'][evening ? 'eve' : 'day']}
+            style={{ left: box.left, top: box.top, width: box.width }}
+            alt=""
+            fetchPriority="high"
+            onLoad={() => setSeen(true)}
+        />
     );
 };

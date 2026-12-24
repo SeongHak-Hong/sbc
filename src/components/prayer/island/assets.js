@@ -31,6 +31,10 @@ import menuIsle from './models/menu/isle.webp';
 import menuList from './models/menu/list.webp';
 import menuMine from './models/menu/mine.webp';
 import menuSong from './models/menu/song.webp';
+import stillTallDay from './models/still-tall-day.webp';
+import stillTallEve from './models/still-tall-eve.webp';
+import stillWideDay from './models/still-wide-day.webp';
+import stillWideEve from './models/still-wide-eve.webp';
 import songAll from './models/songs/all.webp';
 import songFriend from './models/songs/friend.webp';
 import songHour from './models/songs/hour.webp';
@@ -38,6 +42,7 @@ import songLove from './models/songs/love.webp';
 import songWorld from './models/songs/world.webp';
 
 export const SCENE_URL = { island, grain, horizon, puffs, sea };
+export const STILL = { tall: { day: stillTallDay, eve: stillTallEve }, wide: { day: stillWideDay, eve: stillWideEve } };
 export const PET_GLB = { bear: bearGlb, cat: catGlb, dog: dogGlb, fox: foxGlb, lamb: lambGlb, rabbit: rabbitGlb };
 export const PET_ART = { bear, cat, dog, fox, lamb, rabbit };
 export const PET_FACE = { bear: bearFace, cat: catFace, dog: dogFace, fox: foxFace, lamb: lambFace, rabbit: rabbitFace };

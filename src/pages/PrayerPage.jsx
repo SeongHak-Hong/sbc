@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { useLocation } from 'react-router-dom';
 import Footer from '../components/Footer';
 import PrayerIsland from '../components/prayer/island/PrayerIsland';
-import { PATH_MAX, pathOf, walkOrder } from '../components/prayer/island/rules';
+import { isThanks, PATH_MAX, pathOf, walkOrder } from '../components/prayer/island/rules';
 import { useBackStep } from '../components/prayer/backStep';
 import { dropAllDrafts, dropDraft } from '../components/prayer/drafts';
 import PrayerSheet from '../components/prayer/PrayerSheet';
@@ -52,6 +52,7 @@ const PrayerPage = () => {
     const [highlight, setHighlight] = useState([]);
     const [toast, setToast] = useState({ text: '', shown: false, top: false }); // top: 시트가 열려 있을 때 뜬 알림
     const [hoped, setHoped] = useState(() => deviceStore.waiting()); // 섬이 떠오르기를 기다리는 내 기도
+    const [prayedWith, setPrayedWith] = useState(() => deviceStore.prayedWith()); // 이 기기에서 함께 기도한 섬 (감사 편지가 오면 알려 주려고)
 
     const openRef = useRef(false);
     const returnRef = useRef(null);
@@ -109,6 +110,11 @@ const PrayerPage = () => {
         setHoped(ids);
     }, []);
 
+    const keepPrayedWith = useCallback((ids) => {
+        deviceStore.setPrayedWith(ids);
+        setPrayedWith(ids);
+    }, []);
+
     const loadMine = useCallback(async (digits) => {
         if (!digits) return [];
         setMine((m) => ({ ...m, status: m.items.length ? 'ready' : 'loading' }));
@@ -141,11 +147,16 @@ const PrayerPage = () => {
             const { prayers = [], flowers = 0 } = await prayerApi.list();
             const mineItems = await Promise.race([own, new Promise((ok) => { setTimeout(() => ok([]), MINE_WAIT); })]);
             const order = walkOrder(prayers, new Set(deviceStore.prayedToday()));
-            setBoard({ status: 'ready', items: prayers, order, path: pathOf(order, new Set(mineItems.map((p) => p.id))), flowers });
+            // 함께 기도한 섬 가운데 이미 내려간 것은 잊고, 감사 편지가 온 섬은 길에 꼭 띄운다
+            const shown = new Map(prayers.map((p) => [p.id, p]));
+            const together = deviceStore.prayedWith().filter((id) => shown.has(id));
+            keepPrayedWith(together);
+            const letters = new Set(together.filter((id) => isThanks(shown.get(id)) && !deviceStore.joyed()[id]));
+            setBoard({ status: 'ready', items: prayers, order, path: pathOf(order, new Set(mineItems.map((p) => p.id)), letters), flowers });
         } catch {
             setBoard({ ...EMPTY, status: 'error' });
         }
-    }, [loadMine]);
+    }, [loadMine, keepPrayedWith]);
 
     useEffect(() => {
         if (startedRef.current) return;
@@ -196,6 +207,16 @@ const PrayerPage = () => {
     );
     const sawRisen = (id) => {
         if (hoped.includes(id)) setWaiting(hoped.filter((one) => one !== id));
+    };
+
+    // 함께 기도한 섬에 감사 편지가 왔으면, 읽을 때까지 첫 화면에서 알려 준다 (함께 기뻐했으면 이미 읽은 편지)
+    const thanked = useMemo(
+        () => prayedWith.filter((id) => !mineById.has(id) && !joyed[id] && board.items.some((p) => p.id === id && isThanks(p))),
+        [prayedWith, mineById, joyed, board.items],
+    );
+    const readThanks = (id) => {
+        const ids = deviceStore.prayedWith();
+        if (ids.includes(id)) keepPrayedWith(ids.filter((one) => one !== id));
     };
 
     const mineList = useMemo(
@@ -249,6 +270,8 @@ const PrayerPage = () => {
         try {
             const { count } = await prayerApi.pray(id);
             patchBoard(id, { count });
+            const together = deviceStore.prayedWith();
+            if (!together.includes(id)) keepPrayedWith([...together, id]);
             return { ok: true, count };
         } catch (e) {
             deviceStore.unmarkPrayed(id);
@@ -549,6 +572,7 @@ const PrayerPage = () => {
                 waiting={waiting}
                 flowers={board.flowers}
                 risen={risen}
+                thanked={thanked}
                 prayed={prayed}
                 cheered={cheered}
                 joyed={joyed}
@@ -562,6 +586,7 @@ const PrayerPage = () => {
                 onMine={openMine}
                 onRetry={load}
                 onRisen={sawRisen}
+                onRead={readThanks}
                 onBloomed={addFlower}
                 onToast={showToast}
             />

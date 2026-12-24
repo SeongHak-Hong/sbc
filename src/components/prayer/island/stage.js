@@ -52,7 +52,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
 
   /* ── 이름표를 매 프레임 섬 지붕 위에 붙여요. 멀거나 위쪽 도구에 닿으면 통째로 숨겨요 (흐릿하게 걸쳐 남지 않게) ── */
   let list = []; const meTag = tags.querySelector('[data-me]'); const helloTag = tags.querySelector('[data-hello]'); let hello = null; let helloT = 0;
-  function syncTags() { list = [...tags.querySelectorAll('[data-isle]')].map((el) => { const b = el.firstElementChild; return { el, id: el.dataset.isle, w: b.offsetWidth, h: b.offsetHeight, on: null }; }); }
+  function syncTags() { list = [...tags.querySelectorAll('[data-isle]')].map((el) => { const b = el.firstElementChild; return { el, id: el.dataset.isle, w: b.offsetWidth, h: b.offsetHeight, hint: Boolean(b.querySelector('[data-hint]')), on: null }; }); }
   const mouse = matchMedia('(hover: hover) and (pointer: fine)'); // 마우스 화면에서는 위쪽 도구가 늘 제자리에 있다 (Island.module.css .hud)
   function pin() {
     if (world.mode !== 'walk' && root.dataset.scene === '1') return; const { node, project, me, L } = world;
@@ -61,6 +61,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
     const top = (root.dataset.head === '0' && !mouse.matches ? 60 : 116) - view.lift; const away = far();
     list.forEach((t) => {
       const n = node.find((q) => q.id === t.id); if (!n) return; const q = project(n.top.x, n.top.y + .12, n.top.z); const half = t.w / 2; const x = Math.min(edge(q.y - t.h) - half - 10, Math.max(half + 10, q.x));
+      const room = q.y - t.h - top; if (t.hint || L.low) q.y += Math.min(46, Math.max(0, 17 - room)); // 누르는 법을 적은 첫 이름표는 키가 크고, 눕힌 휴대폰은 화면이 낮아요. 위쪽 도구에 닿으면 지붕 위로 조금 내려앉아요
       const on = -q.d < away && q.y - t.h - top > 16 && q.y < view.h + t.h + 20; if (on !== t.on) { t.on = on; t.el.toggleAttribute('data-on', on); } if (q.y < -200 || q.y > view.h + 300) return;
       t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0)`; t.el.style.setProperty('--tail', `${Math.max(-half + 22, Math.min(half - 22, q.x - x)).toFixed(0)}px`);
     });
@@ -98,7 +99,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   const run = async (scene) => { playing += 1; try { return await scene(); } finally { playing -= 1; flush(); } };
 
   /* ── 보일 때만 그리기 ── */
-  let active = true; let inView = true; const wake = () => { if (active && inView) world.start(); else world.stop(); };
+  let active = true; let inView = true; const wake = () => { if (active && inView && view.w) world.start(); else world.stop(); }; // 목록을 먼저 열어 둔 채로 받았으면, 섬길이 보여서 크기를 잰 뒤부터
   const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; wake(); }); seen.observe(host);
   const grown = new ResizeObserver(() => { if (view.w && host.clientWidth) { setTurn(); fitPath(); onScroll(); } }); grown.observe(closing); grown.observe(heroText);
   let gone = false; const off = world.onFrame(pin); layout(); wake(); document.fonts?.ready.then(() => { if (!gone) layout(true); });

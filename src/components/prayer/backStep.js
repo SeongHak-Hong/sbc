@@ -13,17 +13,35 @@ let clearing = 0; // 쌓은 칸을 거두는 중
 const piled = () => window.history.state?.[MARK] || 0;
 const wanted = () => opened.reduce((sum, one) => sum + one.steps, 0);
 
+// 브라우저는 방문 기록을 옮길 때 그 칸을 떠나던 자리로 화면을 되돌린다. 목록과 섬길, 섬에서 섬으로 옮겨 다닌 자리는 페이지가 스스로 맞추므로,
+// 칸을 쌓아 둔 동안에는 되돌리지 않게 한다. 창이 모두 닫히면 원래대로 둔다 (다른 페이지에 갔다 돌아올 때는 브라우저가 맞춘다)
+let usual = null;
+const holdScroll = () => {
+    if (usual === null) usual = window.history.scrollRestoration;
+    window.history.scrollRestoration = 'manual';
+};
+const freeScroll = () => {
+    if (usual === null || wanted() || piled()) return;
+    window.history.scrollRestoration = usual;
+    usual = null;
+};
+
 // 쌓은 칸 수를 열려 있는 걸음 수에 맞춘다 (여러 창이 한꺼번에 바뀌어도 마지막 모습으로 한 번만)
 const settle = () => {
     clearTimeout(timer);
     timer = setTimeout(() => {
         if (clearing) return; // 다 거두고 나서 onPop 이 다시 맞춘다
         const want = wanted();
-        for (let n = piled() + 1; n <= want; n += 1) window.history.pushState({ ...window.history.state, [MARK]: n }, '');
+        if (want || piled()) holdScroll();
+        for (let n = piled() + 1; n <= want; n += 1) {
+            window.history.pushState({ ...window.history.state, [MARK]: n }, '');
+            holdScroll(); // 새로 쌓은 칸에도
+        }
         if (piled() > want) {
             clearing = setTimeout(() => { clearing = 0; }, 1000); // 브라우저가 알려 주지 않아도 멈춰 있지 않게
             window.history.go(want - piled());
         }
+        setTimeout(freeScroll, 500); // 브라우저가 자리를 다 맞춘 뒤에
     }, 0);
 };
 

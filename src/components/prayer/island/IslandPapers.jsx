@@ -18,6 +18,11 @@ const Close = ({ label, onClose }) => (
     <button type="button" className={s.close} aria-label={label} onClick={onClose}><XIcon /></button>
 );
 
+// 문장마다 통째로 줄이 바뀌는 글
+const Lines = ({ text }) => (
+    <p className={s.doneText}>{text.map((line) => <Fragment key={line}><span>{line}</span> </Fragment>)}</p>
+);
+
 const Letter = ({ item, prayed, joyed, gave, onPray, onJoy, onGifts, onClose, titleId }) => {
     const thanks = isThanks(item);
     const did = thanks ? joyed : prayed;
@@ -155,7 +160,7 @@ const Papers = ({
             {paper('done', s.done, (
                 <>
                     <h2 id="prayer-paper-done" className={s.doneTitle} tabIndex={-1}>{done.title}</h2>
-                    <p className={s.doneText}>{done.lines.map((line) => <Fragment key={line}><span>{line}</span> </Fragment>)}</p>
+                    <Lines text={done.lines} />
                     {done.gifts && <Gifts gave={gave} onGift={onGift} />}
                     <div className={s.doneActions} data-solo={goOn ? undefined : ''}>
                         <button type="button" className={`${ui.btn} ${s.soft}`} onClick={onClose}>둘러보기</button>
@@ -179,9 +184,10 @@ const Papers = ({
             {paper('pets', s.pets, (
                 <>
                     <div className={s.paperTop}>
-                        <h2 id="prayer-paper-pets" className={s.doneTitle} tabIndex={-1}>오늘은 누구로 걸을까요?</h2>
+                        <h2 id="prayer-paper-pets" className={s.doneTitle} tabIndex={-1}>{ISLAND.pets}</h2>
                         <Close label="닫기" onClose={onClose} />
                     </div>
+                    <Lines text={ISLAND.paws} />
                     <div className={s.petGrid}>
                         {Object.entries(PET_NAMES).map(([name, label]) => (
                             <button key={name} type="button" className={s.petBtn} aria-pressed={name === pet} onClick={() => onPet(name)}>

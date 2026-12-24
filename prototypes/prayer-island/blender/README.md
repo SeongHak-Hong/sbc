@@ -45,6 +45,9 @@ node "$B/menu.mjs" $W "src/components/prayer/island/models/menu"
 
 # 구름: 개발 서버에서 blender/clouds.html 을 열고 그림 열한 장을 $W/clouds 에 받은 뒤
 node "$B/tex.mjs" "$W/clouds" $M
+
+# 3D 를 받는 동안 먼저 보여 주는 첫 화면 그림 네 장 (약 20초). 개발 서버를 켜 두고 찍어요. 홈페이지 폴더에만 넣어요
+node "$B/still.mjs" "src/components/prayer/island/models"
 ```
 
 ## 파일
@@ -64,6 +67,7 @@ node "$B/tex.mjs" "$W/clouds" $M
 - `clouds.js`, `clouds.html`: 구름 굽기. 크고 작은 덩이를 쌓아 부피를 만들고 햇빛이 스며드는 정도를 계산해요. 색은 넣지 않고 빛의 세기만 담아서, 낮과 저녁을 그림 한 벌로 써요.
 - `tex.mjs`: 구운 구름을 화면용 세 장으로 묶어요. `horizon.webp`(지평선에 솟은 먼 구름), `puffs.webp`(섬을 받치는 구름), `sea.webp`(구름바다). `grain.webp`는 풀밭과 물결에 쓰는 무늬라 따로 굽지 않아요.
 - `pack.mjs`: GLB를 휴대폰에서 빨리 받게 줄여요 (약 5.0MB → 2.1MB, 모양은 그대로).
+- `still.mjs`: 3D가 뜨기 전에 그 자리에 놓는 그림(`still-tall`, `still-wide`의 낮과 저녁). 실제 화면을 그대로 찍어서 3D가 그 위로 떠도 섬이 움직이지 않아요. 섬 모델이나 첫 화면의 섬 자리(`frame.js`)를 바꾸면 다시 찍어요.
 - 지붕·문 색은 모델이 아니라 화면(`world.js`)에서 섬마다 바꿔요.
 - 기도 부탁을 보낸 뒤에 보이는 그림(`isle-rising.webp`)은 실제 화면에서 섬이 구름 위로 떠오르는 순간(`__stage.rise`)을 찍은 거예요. 집이나 나무를 바꾸면 다시 찍어요.
 

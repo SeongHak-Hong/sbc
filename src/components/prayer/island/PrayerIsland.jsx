@@ -6,7 +6,8 @@ import { deviceStore } from '../../../lib/prayers';
 import { useBackStep } from '../backStep';
 import { jumpPage, lockPage } from '../pageHold';
 import { MENU_ART, PET_FACE } from './assets';
-import { Beat, NoteIcon, Paws, TagFace } from './IslandBits';
+import { stillBox } from './frame';
+import { Beat, NoteIcon, Paws, Still, TagFace } from './IslandBits';
 import IslandList, { State } from './IslandList';
 import Papers from './IslandPapers';
 import { BRIDGE, GOAL, isThanks, labelOf, PET_NAMES, PETS, planksOf } from './rules';
@@ -57,6 +58,7 @@ const PrayerIsland = ({
     waiting, // 중보기도팀이 읽고 있는 내 기도 (목록 맨 위에 '확인 중'으로)
     flowers, // 꽃밭의 꽃 = 끝난 기도 수
     risen, // 새로 떠오른 내 섬의 id
+    thanked, // 함께 기도한 섬 가운데 감사 편지가 왔는데 아직 읽지 않은 것의 id
     prayed, // 오늘 기도한 섬
     cheered,
     joyed,
@@ -70,6 +72,7 @@ const PrayerIsland = ({
     onMine,
     onRetry,
     onRisen,
+    onRead,
     onBloomed,
     onToast,
 }) => {
@@ -79,6 +82,8 @@ const PrayerIsland = ({
     const [want3d, setWant3d] = useState(!saver);
     const [stage3d, setStage3d] = useState('loading'); // 'loading' | 'ready' | 'failed'
     const [slow, setSlow] = useState(false);
+    const [soon, setSoon] = useState(false); // 섬이 뜨기 전에 '섬으로 걸어가기'를 눌렀는지
+    const [still, setStill] = useState(null); // 3D 를 받는 동안 보여 줄 그림의 자리
     const [shape, setShape] = useState({ wide: false, low: false });
     const [tiles, setTiles] = useState(false); // 위쪽 도구를 세로 그림 단추로 세울 자리가 있는지 (넓고 낮지 않은 화면)
     const [open, setOpen] = useState(null); // 'letter' | 'done' | 'bell' | 'pets' | 'songs'
@@ -91,6 +96,7 @@ const PrayerIsland = ({
     const [song, setSong] = useState(mySong); // 고른 찬양 (null 이면 모두 이어 듣기)
     const flowing = useSyncExternalStore(watchSong, songNow); // 지금 흐르는 찬양
     const [evening] = useState(isEvening);
+    const [untold, setUntold] = useState(() => !deviceStore.beenHere()); // 처음 온 기기: 편지를 한 번 열 때까지 첫 섬에 누르는 법을 적어 둔다
 
     const rootRef = useRef(null);
     const hostRef = useRef(null);
@@ -108,8 +114,8 @@ const PrayerIsland = ({
     const busy = useRef(false); // 장면이 펼쳐지는 중
     const leaving = useRef(false); // 장면이 펼쳐지는 사이에 뒤로 가기를 눌렀는지 (장면이 끝나면 창을 열지 않고 닫는다)
     const turn = useRef(0); // 기다리는 사이에 다른 일이 시작됐는지
-    const walkSoon = useRef(false); // 섬이 뜨기 전에 '섬으로 걸어가기'를 눌렀는지
     const savedY = useRef(0);
+    const landing = useRef(null); // 목록을 열 때 맨 위 대신 보여 줄 카드
     const helloN = useRef(0);
 
     const failed = stage3d === 'failed';
@@ -127,6 +133,8 @@ const PrayerIsland = ({
     })), [walk]);
     const letter = byId.get(letterId) || null;
     const total = useMemo(() => listed.reduce((sum, p) => sum + planksOf(p), 0), [listed]);
+    const rest = useMemo(() => listed.filter((p) => !path.includes(p.id)), [listed, path]); // 길에 다 뜨지 못한 기도 제목
+    const hintId = untold ? walk.find((p) => !p.mine)?.id : null;
 
     /* ── 다음에 걸을 섬: 오늘 아직 들르지 않은 섬. 다섯 섬을 걸었거나 모두 걸었으면 종이 먼저 울린다 (하루 한 번) ── */
     const row = listMode ? listed.map((p) => p.id) : walk.map((p) => p.id);
@@ -141,7 +149,7 @@ const PrayerIsland = ({
     // 기다렸다가 이어지는 일(장면 · 서버의 답)은 그때의 값을 봐야 한다
     const live = useRef(null);
     useLayoutEffect(() => {
-        live.current = { isles, pet, evening, flowers, reduced };
+        live.current = { isles, pet, evening, flowers, reduced, ready, idle: !locked && !paused && !listMode };
     });
 
     /* ── 3D 띄우기 ── */
@@ -220,7 +228,7 @@ const PrayerIsland = ({
     }, [stage3d, isles]);
     useEffect(() => {
         if (stage3d === 'ready') stageRef.current?.syncTags();
-    }, [stage3d, walk, prayed]);
+    }, [stage3d, walk, prayed, hintId]);
     useEffect(() => {
         if (stage3d === 'ready') stageRef.current?.setBed(flowers);
     }, [stage3d, flowers]);
@@ -237,12 +245,15 @@ const PrayerIsland = ({
         hush(paused || open === 'letter');
     }, [paused, open]);
 
+    // 기다리는 사이에 '섬으로 걸어가기'를 눌렀으면, 섬이 뜬 뒤 걸어간다. 그사이 다른 것을 열었거나 스스로 내려갔으면 두고 본다
     useEffect(() => {
-        if (!ready || !walkSoon.current) return undefined;
-        walkSoon.current = false;
-        const timer = setTimeout(() => stageRef.current?.goIsle(null, true), 700); // 하늘 마을이 한 번 보이고 나서
+        if (!ready || !soon) return undefined;
+        const timer = setTimeout(() => {
+            setSoon(false);
+            if (live.current.idle && window.scrollY < 60) stageRef.current?.goIsle(null, true);
+        }, 900); // 하늘 마을이 한 번 보이고 나서
         return () => clearTimeout(timer);
-    }, [ready]);
+    }, [ready, soon]);
 
     /* ── 화면 모양과 자리 (3D 가 뜨기 전에도 첫 화면 글이 제자리에 있게) ── */
     useLayoutEffect(() => {
@@ -254,10 +265,20 @@ const PrayerIsland = ({
             // 그림 단추 넷이 위아래로 들어갈 높이. 목록에서는 카드 옆에 설 자리까지 (글씨를 크게 쓰면 단추도 커져서 rem 으로 잰다)
             const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
             setTiles(wide && h >= Math.max(560, 28 * rem) && (!listMode || w >= 60 * rem));
+            // 3D 와 같은 셈으로 그림을 놓는다 (stage.js 의 layout 처럼 휴대폰은 첫 화면 단추 아래, 넓은 화면은 머리말 아래부터)
+            if (live.current.ready || listMode) return;
+            setStill(stillBox(w, h, wide ? 4 * rem : heroGoRef.current.getBoundingClientRect().bottom - heroRef.current.getBoundingClientRect().top));
         };
         measure();
+        let gone = false;
+        document.fonts?.ready.then(() => {
+            if (!gone) measure(); // 글꼴이 오면 단추 자리가 달라진다
+        });
         window.addEventListener('resize', measure);
-        return () => window.removeEventListener('resize', measure);
+        return () => {
+            gone = true;
+            window.removeEventListener('resize', measure);
+        };
     }, [listMode]);
 
     // 머리말(Header)이 숨으면 위쪽 도구가 그 자리로 올라간다. 머리말과 같은 규칙: 내리면 숨고, 올리면 나온다
@@ -289,12 +310,20 @@ const PrayerIsland = ({
 
     useEffect(() => (locked ? lockPage() : undefined), [locked]);
 
-    // 목록과 섬길을 오갈 때: 목록은 맨 위부터, 섬길은 걷던 자리로
+    // 목록과 섬길을 오갈 때: 목록은 맨 위부터(길 끝에서 왔으면 길에 없던 첫 카드부터), 섬길은 걷던 자리로
     const wasList = useRef(listMode);
     useLayoutEffect(() => {
         if (wasList.current === listMode) return;
         wasList.current = listMode;
-        jumpPage(listMode ? 0 : savedY.current);
+        const card = listMode && landing.current ? rootRef.current.querySelector(`[data-prayer-id="${landing.current}"]`) : null;
+        landing.current = null;
+        if (!card) {
+            jumpPage(listMode ? 0 : savedY.current);
+            return;
+        }
+        const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+        jumpPage(card.getBoundingClientRect().top + window.scrollY - 5.5 * rem); // 머리말 아래로 조금 내려서
+        card.focus({ preventScroll: true });
     }, [listMode]);
 
     /* ── 편지 ── */
@@ -304,7 +333,14 @@ const PrayerIsland = ({
     };
     const showWith = (stage, key, area) => stage.free(papers.current[key], area);
 
-    const openLetter = (id, opener) => {
+    // 편지가 펼쳐지면: 처음 온 분께 붙여 둔 말을 떼고, 기다리던 감사 편지였으면 읽은 것으로 한다
+    const markRead = (id) => {
+        setUntold(false);
+        if (isThanks(byId.get(id))) onRead(id);
+    };
+
+    // walkTo: 첫 화면의 알림에서 왔을 때 (그 섬이 길 저편에 있어서 먼저 그 앞으로 간다)
+    const openLetter = (id, opener, walkTo = false) => {
         const item = byId.get(id);
         if (busy.current || open || scene) return;
         // 내가 부탁한 기도는 고치기 · 감사 편지가 있는 시트로 (확인 중인 기도도)
@@ -319,15 +355,18 @@ const PrayerIsland = ({
         if (!stage) {
             setLetterId(id);
             setOpen('letter');
+            markRead(id);
             return;
         }
         flushSync(() => {
             setLetterId(id);
             setScene(true);
         });
+        markRead(id);
         showWith(stage, 'letter', 'letter');
+        if (walkTo) stage.goIsle(id);
         stage.openIsle(id);
-        wait(reduced ? 0 : 420).then(() => {
+        wait(reduced ? 0 : walkTo ? 640 : 420).then(() => {
             if (turn.current === my) setOpen('letter');
         });
     };
@@ -339,12 +378,13 @@ const PrayerIsland = ({
             setScene(false);
         });
         if (openerRef.current?.isConnected) openerRef.current.focus({ preventScroll: true });
+        else if (openerRef.current && !listMode) heroGoRef.current.firstElementChild.focus({ preventScroll: true }); // 읽고 나면 없어지는 첫 화면의 알림
     };
-    const shut = async (was) => {
+    const shut = async (was, staged = scene) => {
         turn.current += 1;
         const my = turn.current;
         const stage = on3d();
-        if (!stage || was === 'pets' || was === 'songs') {
+        if (!stage || !staged) {
             putAway();
             return;
         }
@@ -359,10 +399,10 @@ const PrayerIsland = ({
         if (!busy.current && (open || scene)) shut(open);
     };
     // 장면이 끝났을 때: 그사이 뒤로 가기를 눌렀으면 다음 창을 열지 않고 섬길로 돌아간다
-    const left = (was) => {
+    const left = (was, stage) => {
         if (!leaving.current) return false;
         leaving.current = false;
-        shut(was);
+        shut(was, Boolean(stage));
         return true;
     };
 
@@ -400,7 +440,7 @@ const PrayerIsland = ({
         await walked;
         const answer = await Promise.race([sent, wait(stage ? REOPEN_WAIT : 0)]);
         busy.current = false;
-        if (turn.current !== my || left('done')) return;
+        if (turn.current !== my || left('done', stage)) return;
         if (answer && !answer.ok) {
             backToLetter(item.id);
             return;
@@ -431,7 +471,7 @@ const PrayerIsland = ({
             await stage.rejoice(item.id);
         }
         busy.current = false;
-        if (turn.current === my && !left('done')) setOpen('done');
+        if (turn.current === my && !left('done', stage)) setOpen('done');
     };
 
     // 오늘 이미 기도한 섬에 선물만 두고 가기
@@ -465,6 +505,7 @@ const PrayerIsland = ({
         const stage = on3d();
         const bell = () => { play.bell(); buzz(30); };
         if (stage) {
+            setScene(true);
             busy.current = true;
             showWith(stage, 'bell', 'bell');
             setOpen(null);
@@ -472,7 +513,7 @@ const PrayerIsland = ({
             await wait(reduced ? 200 : 1300);
             busy.current = false;
         } else bell();
-        if (turn.current === my && !left('bell')) setOpen('bell');
+        if (turn.current === my && !left('bell', stage)) setOpen('bell');
     };
 
     const next = async () => {
@@ -491,7 +532,9 @@ const PrayerIsland = ({
         flushSync(() => {
             setLetterId(nextId);
             setOpen(stage ? null : 'letter');
+            setScene(Boolean(stage));
         });
+        markRead(nextId);
         if (!stage) return;
         showWith(stage, 'letter', 'letter');
         stage.goIsle(nextId);
@@ -628,9 +671,13 @@ const PrayerIsland = ({
             setView('list');
         }
     };
+    const openRest = () => {
+        landing.current = rest[0].id;
+        toggleView();
+    };
     const goWalk = () => {
         if (ready) stageRef.current?.goIsle(null, true);
-        else walkSoon.current = true;
+        else setSoon(true);
     };
 
     /* ── 휴대폰의 뒤로 가기: 펼친 편지나 창을 닫고, 목록에서는 섬길로 돌아간다 (처음부터 목록이 열리는 기기는 그 반대) ── */
@@ -663,6 +710,10 @@ const PrayerIsland = ({
     const petLabel = `오늘 걸은 섬 ${prayed.size}곳. 내 동물은 ${PET_NAMES[pet]}. 누르면 동물을 바꿀 수 있어요.`;
     const gave = cheered[open === 'letter' ? letterId : done.id];
     const news = risen.find((id) => byId.has(id));
+    const mail = news ? null : thanked.find((id) => byId.has(id));
+    // 첫 화면 단추 아래 한 줄: 섬이 뜰 때까지는 기다리는 말, 그 뒤에는 모인 기도 수
+    const waitLine = soon ? ISLAND.soon : ISLAND.loading;
+    const countLine = status === 'ready' && total > 0 ? ISLAND.count(total) : '';
 
     return (
         <div
@@ -733,6 +784,7 @@ const PrayerIsland = ({
             <div className={s.isle}>
                 {/* 화면에 붙어 있는 3D 장면과 이름표. 페이지를 내린 만큼 섬길을 걷고, 푸터가 올라오면 함께 밀려 올라간다 (stage.js) */}
                 <div className={s.track}><div className={s.stage}>
+                    {want3d && !failed && still && <Still key={still.wide ? 'wide' : 'tall'} box={still} evening={evening} />}
                     <div ref={hostRef} className={s.host} onClick={tapScene} />
                     <ol ref={tagsRef} className={s.tags} aria-label="기도 섬">
                         {walk.map((p) => (
@@ -744,19 +796,13 @@ const PrayerIsland = ({
                                     aria-label={labelOf(p, prayed.has(p.id))}
                                     onClick={(e) => openLetter(p.id, e.currentTarget)}
                                 >
-                                    <TagFace item={p} />
+                                    <TagFace item={p} hint={p.id === hintId} />
                                 </button>
                             </li>
                         ))}
                         <li className={s.meTag} data-me="" aria-hidden="true"><span>나</span></li>
                         <li className={`${s.meTag} ${s.hello}`} data-hello="" aria-hidden="true"><span /></li>
                     </ol>
-                    <div className={s.loading} aria-hidden={ready}>
-                        <p role="status">{ready ? '' : ISLAND.loading}</p>
-                        {slow && !ready && (
-                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={toggleView}>목록으로 먼저 보기</button>
-                        )}
-                    </div>
                 </div></div>
 
                 <section ref={heroRef} className={s.hero}>
@@ -767,14 +813,22 @@ const PrayerIsland = ({
                             <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={goWalk}>섬으로 걸어가기</button>
                             {!tiles && <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>}
                         </div>
-                        {status === 'ready' && total > 0 && <p className={s.heroCount}>{ISLAND.count(total)}</p>}
+                        <p className={s.heroCount} role="status">
+                            {ready ? countLine : <>{waitLine}<span className={s.dots} aria-hidden="true"><i /><i /><i /></span></>}
+                        </p>
                     </div>
                     <div className={s.heroEnd}>
                         {news && (
-                            <button type="button" className={`${ui.btn} ${s.news}`} onClick={(e) => rise(news, e.currentTarget)}>내 섬이 떠올랐어요 · 보러 가기</button>
+                            <button type="button" className={`${ui.btn} ${s.news}`} onClick={(e) => rise(news, e.currentTarget)}>{ISLAND.risen}</button>
+                        )}
+                        {mail && (
+                            <button type="button" className={`${ui.btn} ${s.news}`} onClick={(e) => openLetter(mail, e.currentTarget, true)}>{ISLAND.thanked}</button>
                         )}
                         {!news && status === 'error' && (
                             <button type="button" className={`${ui.btn} ${s.glass}`} onClick={onRetry}>기도 제목 다시 불러오기</button>
+                        )}
+                        {slow && !ready && (
+                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={toggleView}>{ISLAND.listFirst}</button>
                         )}
                         <div className={s.heroPair}>
                             <button type="button" className={`${ui.btn} ${s.glass} ${s.listen}`} aria-haspopup="dialog" onClick={(e) => openSongs(e.currentTarget)}>
@@ -807,6 +861,13 @@ const PrayerIsland = ({
                         {/* 떠 있는 섬이 없거나 불러오지 못했을 때: 길이 끝나는 자리에서 알려 준다 */}
                         {!listMode && status !== 'loading' && walk.length === 0 && (
                             <div className={s.trailNote}><State status={status} onRetry={onRetry} /></div>
+                        )}
+                        {/* 길에는 열두 섬까지만 뜬다. 남은 기도 제목은 목록에서, 길에 없던 첫 카드부터 */}
+                        {!listMode && status === 'ready' && rest.length > 0 && (
+                            <div className={s.more}>
+                                <p>{ISLAND.more(rest.length)}</p>
+                                <button type="button" className={`${ui.btn} ${s.glass}`} onClick={openRest}>{ISLAND.moreGo}</button>
+                            </div>
                         )}
                         <p className={s.tuesday}>{TUESDAY.map((line) => <span key={line}>{line} </span>)}</p>
                         <blockquote className={s.verse}>

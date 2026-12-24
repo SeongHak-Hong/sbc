@@ -292,9 +292,12 @@
   --island-glass: rgba(255, 255, 255, 0.92);
   --island-veil: rgba(255, 255, 255, 0.24); /* 목록의 아래 단추 뒤 (흐림과 함께) */
   --island-scrim: rgba(36, 59, 72, 0.32);
-  --island-sky: linear-gradient(#CDE7F8, #EEF6FC 55%, #FFF3EA);
+  --island-sky: linear-gradient(#AAD6F2, #CFE9F9 27%, #E3EFF6 44%, #F4F7FC 56%); /* 3D 하늘과 같은 색 (섬이 뜨기 전) */
+  --island-cloud: #F4F7FC;       /* 3D 구름바다 */
   --island-list: linear-gradient(#DCEFFB, #FCEBE0);
-  --island-sky-eve: linear-gradient(#A9B2E2, #D9CDEB 45%, #F8DAD6);
+  --island-sky-eve: linear-gradient(#8091CF, #AAA9DD 27%, #CABADF 44%, #D8CDE8 62%);
+  --island-cloud-eve: #D8CDE8;
+  --island-list-eve: linear-gradient(#A9B2E2, #D9CDEB 45%, #F8DAD6);
   --island-ink-eve: #23284D;     /* 저녁 하늘 위 글도 어둡게 (대비 4.5:1 이상) */
   --island-t-letter: 1.5rem;     /* 편지 제목 */
   --island-t-done: 1.375rem;     /* 결과 제목 */

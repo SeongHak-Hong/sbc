@@ -68,12 +68,13 @@ export const walkOrder = (prayers, prayed = new Set()) => {
 };
 
 /**
- * 길에 띄울 섬: 앞에서부터 PATH 개. 거기 들지 못한 내 기도는 다섯째 자리에 끼워 넣는다.
+ * 길에 띄울 섬: 앞에서부터 PATH 개. 거기 들지 못한 내 기도와, 함께 기도한 뒤 감사 편지가 온 섬(letters)은 다섯째 자리에 끼워 넣는다.
  * 똑같은 집이 나란히 서지 않도록, 앞 섬과 집이 같으면 뒤에 있는 다른 집 섬과 자리를 바꾼다.
  */
-export const pathOf = (order, mine = new Set()) => {
+export const pathOf = (order, mine = new Set(), letters = new Set()) => {
     const path = order.slice(0, PATH);
-    const left = order.slice(PATH).filter((id) => mine.has(id)).slice(0, PATH_MAX - PATH);
+    const rest = order.slice(PATH);
+    const left = [...rest.filter((id) => mine.has(id)), ...rest.filter((id) => letters.has(id) && !mine.has(id))].slice(0, PATH_MAX - PATH);
     path.splice(4, 0, ...left);
     for (let i = 1; i < path.length; i += 1) {
         const before = houseOf(path[i - 1]);

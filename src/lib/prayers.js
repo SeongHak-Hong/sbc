@@ -1,7 +1,7 @@
 // 중보기도 '기도 섬' (src/pages/PrayerPage.jsx) 의 데이터.
 // - 서버: Cloudflare Pages 함수 /api/prayer/<동작> (functions/api/prayer/[action].js, 서비스 계정으로 Firestore에 쓴다)
 //         규칙은 src/lib/prayerCore.js 한 곳에 있고, 개발 화면의 예시 저장소(prayerSample.js)도 같은 규칙을 쓴다
-// - 이 기기: 내 기도 열쇠 · 오늘 기도한 섬 · 보낸 마음 한마디 · 함께 기뻐한 기도 · 고른 동물 · 종 울린 날 · 섬을 기다리는 내 기도 (localStorage)
+// - 이 기기: 내 기도 열쇠 · 오늘 기도한 섬 · 보낸 마음 한마디 · 함께 기뻐한 기도 · 감사 편지를 기다리는 섬 · 고른 동물과 찬양 · 종 울린 날 · 섬을 기다리는 내 기도 (localStorage)
 // 로그인·연락처·기기 정보는 받지 않는다. 열쇠는 서버가 알아볼 수 없게 바꿔(HMAC) 저장한다.
 //
 // 서버가 돌려주는 기도 하나
@@ -111,6 +111,7 @@ const STORE = {
     prayed: 'sbc-prayer-prayed', // { id: 'YYYY-MM-DD' } 오늘 기도한 섬 (하루 한 번)
     cheered: 'sbc-prayer-cheered', // { id: 0~2 } 보낸 마음 한마디
     joyed: 'sbc-prayer-joyed', // { id: true } 함께 기뻐한 기도
+    with: 'sbc-prayer-with', // [id] 함께 기도한 섬 (감사 편지가 오면 첫 화면에서 알려 주려고). 편지를 읽거나 기도가 끝나면 지운다
     pet: 'sbc-prayer-pet', // 섬길을 함께 걷는 내 동물
     song: 'sbc-prayer-song', // 고른 찬양 (없으면 모두 이어 듣기)
     bell: 'sbc-prayer-bell', // 'YYYY-MM-DD' 다섯 섬을 걷고 종을 울린 날 (하루 한 번)
@@ -133,6 +134,10 @@ const write = (name, value) => {
     } catch {
         // 사생활 보호 모드 등으로 저장하지 못해도 이번 방문 동안은 화면에서 그대로 쓴다
     }
+};
+const readIds = (name) => {
+    const ids = read(name, []);
+    return Array.isArray(ids) ? ids : [];
 };
 // 오래된 것부터 지워 너무 쌓이지 않게
 const remember = (name, id, value) => {
@@ -173,6 +178,12 @@ export const deviceStore = {
     markJoyed: (id) => remember(STORE.joyed, id, true),
     unmarkJoyed: (id) => forget(STORE.joyed, id),
 
+    prayedWith: () => readIds(STORE.with),
+    setPrayedWith: (ids) => write(STORE.with, ids.length ? ids.slice(-MAX_REMEMBERED) : null),
+
+    /** 이 기기에서 기도하거나 마음을 보낸 적이 있는지 */
+    beenHere: () => [STORE.prayed, STORE.cheered, STORE.joyed, STORE.with].some((name) => Object.keys(read(name, {})).length > 0),
+
     getPet: () => read(STORE.pet, null),
     setPet: (name) => write(STORE.pet, name),
 
@@ -182,9 +193,6 @@ export const deviceStore = {
     bellToday: () => read(STORE.bell, null) === dayKey(),
     markBell: () => write(STORE.bell, dayKey()),
 
-    waiting: () => {
-        const ids = read(STORE.waiting, []);
-        return Array.isArray(ids) ? ids : [];
-    },
+    waiting: () => readIds(STORE.waiting),
     setWaiting: (ids) => write(STORE.waiting, ids.length ? [...new Set(ids)].slice(-20) : null),
 };

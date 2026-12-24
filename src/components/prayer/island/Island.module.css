@@ -82,34 +82,33 @@
     opacity: 1;
 }
 
-.loading {
+/* 3D 를 받는 동안 그 자리에 놓는 그림. 자리와 크기는 frame.js 가 3D 와 같은 셈으로 정한다. 가장자리는 뒤의 하늘색으로 풀리고,
+   3D 는 이 그림 위로 나타난다 (다 나타난 뒤에 치워서 중간에 비치지 않는다) */
+.still {
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 26svh;
-    display: grid;
-    justify-items: center;
-    gap: 0.875rem;
-    padding: 0 var(--gutter);
-    text-align: center;
+    max-width: none;
+    height: auto;
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-image: linear-gradient(transparent, #000 5%, #000 90%, transparent);
+    mask-image: linear-gradient(transparent, #000 5%, #000 90%, transparent);
     transition: opacity 0.4s ease;
 }
 
-.loading p {
-    margin: 0;
-    font-size: var(--t-row);
-    line-height: 1.6;
-    color: var(--color-slate-700);
+.root[data-wide='1'] .still {
+    -webkit-mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent), linear-gradient(to right, transparent, #000 9%, #000 93%, transparent);
+    mask-image: linear-gradient(transparent, #000 6%, #000 88%, transparent), linear-gradient(to right, transparent, #000 9%, #000 93%, transparent);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
 }
 
-.root[data-ready='1'] .loading {
-    opacity: 0;
-    pointer-events: none;
+.still[data-on] {
+    opacity: 1;
 }
 
-.root[data-wide='1'] .loading {
-    left: 50%;
-    bottom: 38vh;
+.root[data-ready='1'] .still {
+    visibility: hidden;
+    transition: visibility 0s 0.8s;
 }
 
 /* ---------- 섬 이름표 ---------- */
@@ -221,6 +220,15 @@ button.today:focus-visible {
 
 .tagMeta[data-joy] {
     color: var(--island-note-meta);
+}
+
+/* 처음 온 분께: 첫 섬에만, 편지를 한 번 열 때까지 */
+.tagHint {
+    display: block;
+    margin-top: 0.5rem;
+    font-size: var(--t-body);
+    line-height: 1.4;
+    color: var(--island-coral-ink);
 }
 
 .tagMine {
@@ -344,6 +352,7 @@ button.today:focus-visible {
 }
 
 .hero {
+    z-index: 2; /* 마무리 글의 구름 빛(.closing::before)이 첫 화면 단추를 덮지 않게 */
     height: 100vh;
     height: 100svh;
 }
@@ -395,12 +404,42 @@ button.today:focus-visible {
     color: var(--island-ink);
 }
 
-/* 누르는 것이 아니라서 상자 없이 글로 */
+/* 누르는 것이 아니라서 상자 없이 글로. 섬이 뜰 때까지는 기다리는 말, 그 뒤에는 모인 기도 수 (글이 바뀌어도 위의 단추가 움직이지 않게 한 줄을 늘 비워 둔다) */
 .heroCount {
+    min-height: 1.5em;
     margin: 0.875rem 0 0;
     font-size: var(--t-body);
     line-height: 1.5;
     color: var(--island-text);
+}
+
+/* 섬을 받는 동안 차례로 짙어지는 점 셋 */
+.dots {
+    display: inline-flex;
+    gap: 4px;
+    margin-left: 0.375rem;
+    vertical-align: 0.2em;
+}
+
+.dots i {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background-color: currentColor;
+    animation: waiting 1.4s ease-in-out infinite;
+}
+
+.dots i:nth-child(2) {
+    animation-delay: 0.2s;
+}
+
+.dots i:nth-child(3) {
+    animation-delay: 0.4s;
+}
+
+@keyframes waiting {
+    0%, 60%, 100% { opacity: 0.25; }
+    30% { opacity: 1; }
 }
 
 .heroEnd {
@@ -465,8 +504,11 @@ button.today:focus-visible {
 }
 
 .root .news {
+    padding-top: 0.625rem;
+    padding-bottom: 0.625rem; /* 좁은 화면에서는 두 줄이 된다 */
     background-color: var(--island-coral-ink);
     color: var(--color-white);
+    text-wrap: balance;
 }
 
 /* ---------- 섬길 (길이는 stage.js 가 섬 수에 맞춰 적는다) ---------- */
@@ -508,6 +550,37 @@ button.today:focus-visible {
 /* ---------- 마무리 ---------- */
 .closing {
     padding: 0 var(--gutter) calc(3.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* 섬이 뜨기 전에 먼저 내려 읽을 때: 뒤의 섬 그림을 구름 빛으로 덮어 글이 읽히게 한다 */
+.closing::before {
+    content: '';
+    position: absolute;
+    inset: -8rem 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, var(--island-cloud) 8rem);
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.root[data-time='eve'] .closing::before {
+    background: linear-gradient(transparent, var(--island-cloud-eve) 8rem);
+}
+
+.root[data-view='isle'][data-ready='0'][data-ask='1'] .closing::before {
+    opacity: 1;
+}
+
+/* 길에 다 뜨지 못한 기도 제목 */
+.more {
+    margin: 0 0 2.5rem;
+}
+
+.more p {
+    margin: 0 0 0.875rem;
+    font-size: var(--island-t-verse);
+    line-height: 1.5;
+    color: var(--island-ink);
 }
 
 .closingInner {
@@ -557,7 +630,6 @@ button.today:focus-visible {
 .root[data-time='eve'] .tuesday,
 .root[data-time='eve'] .verse p,
 .root[data-time='eve'] .verse cite,
-.root[data-time='eve'] .loading p,
 .root[data-time='eve'] .listLead {
     color: var(--island-ink-eve);
 }
@@ -872,7 +944,7 @@ button.today:active {
 }
 
 .root[data-view='list'][data-time='eve'] .isle {
-    background: var(--island-sky-eve);
+    background: var(--island-list-eve);
 }
 
 .root[data-view='list'] .closing {
@@ -1450,6 +1522,19 @@ button.today:active {
     display: none;
 }
 
+/* 눕힌 휴대폰: 첫 이름표가 위쪽 도구에 닿지 않게, 누르는 법을 다리 칸 곁에 한 줄로 적는다 */
+.root[data-wide='1'][data-menu='row'] .tagHint {
+    position: absolute;
+    right: 0.875rem;
+    bottom: 0.4375rem;
+    margin: 0;
+    white-space: nowrap;
+}
+
+.root[data-wide='1'][data-menu='row'] .tagBtn:has(.tagHint) {
+    min-width: calc(10rem + 142px); /* 다리 열두 칸(130px)과 누르는 법, 그 사이 */
+}
+
 .root[data-wide='1'] .tagBtn {
     max-width: 15rem;
 }
@@ -1710,7 +1795,8 @@ button.today:active {
         transform: none;
     }
 
-    .tile img[data-on] {
+    .tile img[data-on],
+    .dots i {
         animation: none;
     }
 
