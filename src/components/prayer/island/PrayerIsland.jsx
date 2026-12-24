@@ -1,0 +1,722 @@
+import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
+import { useReducedMotion } from 'framer-motion';
+import { GIFTS, HELLO, ISLAND, TUESDAY, VERSE } from '../../../content/prayer';
+import { deviceStore } from '../../../lib/prayers';
+import { jumpPage, lockPage } from '../pageHold';
+import { PET_FACE } from './assets';
+import { Paws, SoundIcon, TagFace } from './IslandBits';
+import IslandList, { State } from './IslandList';
+import Papers from './IslandPapers';
+import { BRIDGE, GOAL, isThanks, labelOf, PET_NAMES, PETS, planksOf } from './rules';
+import { buzz, play, setSound, soundOn } from './sound';
+import ui from '../PrayerUI.module.css';
+import s from './Island.module.css';
+
+// 기도 섬: 첫 화면(하늘 마을) → 내리면 섬길을 걸어요 → 마무리 글. 시안 prototypes/prayer-island (2026-12-24 결정).
+// 기도 제목 하나가 섬 하나. 섬을 누르면 편지가 열리고, '기도했어요'를 누르면 그 섬으로 가는 다리가 한 칸 놓인다.
+// 3D(three.js, 섬과 동물 모델)는 이 페이지에 들어왔을 때만 받는다. 받지 못하거나 쓸 수 없는 기기에서는 목록이 열린다.
+// 무엇을 저장하고 되돌리는지는 PrayerPage 가 맡고, 여기서는 보여 주고 걷는 일만 한다.
+const wait = (ms) => new Promise((ok) => { setTimeout(ok, ms); });
+const NUMBERS = ['', '한', '두', '세', '네', '다섯', '여섯', '일곱', '여덟', '아홉', '열', '열한', '열두'];
+const BLANK = { id: null, title: '', lines: [], gifts: false, solo: false };
+const REOPEN_WAIT = 1200; // 다리를 놓는 장면이 끝난 뒤 서버의 답을 기다려 주는 시간
+
+const isEvening = () => {
+    const asked = import.meta.env.DEV && new URLSearchParams(window.location.search).get('time'); // 개발 화면: ?time=eve
+    if (asked) return asked === 'eve';
+    const hour = new Date().getHours();
+    return hour >= 18 || hour < 6;
+};
+const myPet = () => {
+    const name = deviceStore.getPet();
+    return PETS.includes(name) ? name : 'lamb';
+};
+
+// 기도한 뒤에 하는 말. 다리가 이어진 것은 '함께 기도했다'는 뜻까지만이다 (기도가 응답됐다고 말하지 않는다)
+const afterPray = (item, gifts) => {
+    const n = planksOf(item);
+    if (n > BRIDGE) return { id: item.id, title: '다리 옆에 꽃이 피었어요', lines: [`벌써 기도가 ${n}번 모였어요.`], gifts };
+    if (n === BRIDGE) {
+        return { id: item.id, title: '다리가 집까지 이어졌어요', lines: ['열두 번의 기도가 모였어요.', '응답은 하나님께 맡기고, 계속 함께 기도해요.'], gifts };
+    }
+    return { id: item.id, title: '다리가 한 칸 놓였어요', lines: [`이제 ${n}칸이에요.`, `${BRIDGE - n}칸 더 놓이면 집까지 이어져요.`], gifts };
+};
+
+const PrayerIsland = ({
+    ref,
+    status, // 기도 제목: 'loading' | 'ready' | 'error'
+    listed, // 떠 있는 섬 모두 (목록 차례대로, 내 기도에는 mine)
+    path, // 길에 띄운 섬의 id
+    waiting, // 중보기도팀이 읽고 있는 내 기도 (목록 맨 위에 '확인 중'으로)
+    flowers, // 꽃밭의 꽃 = 끝난 기도 수
+    risen, // 새로 떠오른 내 섬의 id
+    prayed, // 오늘 기도한 섬
+    cheered,
+    joyed,
+    paused, // 시트가 덮고 있는 동안에는 3D 를 쉰다
+    onPray,
+    onCheer,
+    onJoy,
+    onOwn,
+    onAsk,
+    onMine,
+    onRetry,
+    onRisen,
+    onBloomed,
+    onToast,
+}) => {
+    const reduced = Boolean(useReducedMotion());
+    const [saver] = useState(() => Boolean(navigator.connection?.saveData)); // 데이터를 아끼는 기기: 목록부터
+    const [view, setView] = useState(saver ? 'list' : 'isle');
+    const [want3d, setWant3d] = useState(!saver);
+    const [stage3d, setStage3d] = useState('loading'); // 'loading' | 'ready' | 'failed'
+    const [slow, setSlow] = useState(false);
+    const [shape, setShape] = useState({ wide: false, low: false });
+    const [open, setOpen] = useState(null); // 'letter' | 'done' | 'bell' | 'pets'
+    const [scene, setScene] = useState(false); // 섬 앞에 가 있는 동안 (첫 화면 글 · 이름표 · 위쪽 도구를 치운다)
+    const [letterId, setLetterId] = useState(null);
+    const [done, setDone] = useState(BLANK);
+    const [rang, setRang] = useState(() => deviceStore.bellToday());
+    const [pet, setPet] = useState(myPet);
+    const [sound, setSoundOn] = useState(soundOn);
+    const [evening] = useState(isEvening);
+
+    const rootRef = useRef(null);
+    const hostRef = useRef(null);
+    const heroRef = useRef(null);
+    const heroTextRef = useRef(null);
+    const trailRef = useRef(null);
+    const closingRef = useRef(null);
+    const endRef = useRef(null);
+    const tagsRef = useRef(null);
+    const papers = useRef({});
+    const stageRef = useRef(null);
+    const openerRef = useRef(null);
+    const busy = useRef(false); // 장면이 펼쳐지는 중
+    const turn = useRef(0); // 기다리는 사이에 다른 일이 시작됐는지
+    const walkSoon = useRef(false); // 섬이 뜨기 전에 '섬으로 걸어가기'를 눌렀는지
+    const savedY = useRef(0);
+    const helloN = useRef(0);
+
+    const failed = stage3d === 'failed';
+    const listMode = failed || view === 'list';
+    const ready = stage3d === 'ready' && status !== 'loading';
+    const locked = Boolean(open) || scene;
+
+    const byId = useMemo(() => new Map(listed.map((p) => [p.id, p])), [listed]);
+    const walk = useMemo(() => path.map((id) => byId.get(id)).filter(Boolean), [path, byId]);
+    const isles = useMemo(() => walk.map((p) => ({
+        id: p.id,
+        planks: planksOf(p),
+        thanks: isThanks(p),
+        gifts: GIFTS.filter((gift, i) => p.cheers?.[i] > 0).map((gift) => gift.kind),
+    })), [walk]);
+    const letter = byId.get(letterId) || null;
+    const total = useMemo(() => listed.reduce((sum, p) => sum + planksOf(p), 0), [listed]);
+
+    /* ── 다음에 걸을 섬: 오늘 아직 들르지 않은 섬. 다섯 섬을 걸었거나 모두 걸었으면 종이 먼저 울린다 (하루 한 번) ── */
+    const row = listMode ? listed.map((p) => p.id) : walk.map((p) => p.id);
+    const canGo = (id) => {
+        const p = byId.get(id);
+        return !p.mine && id !== letterId && (isThanks(p) ? !joyed[id] : !prayed.has(id));
+    };
+    const from = row.indexOf(letterId);
+    const nextId = [...row.slice(from + 1), ...row.slice(0, Math.max(0, from))].find(canGo) || null;
+    const bellDue = !rang && (prayed.size >= GOAL || (prayed.size > 0 && !nextId));
+
+    // 기다렸다가 이어지는 일(장면 · 서버의 답)은 그때의 값을 봐야 한다
+    const live = useRef(null);
+    useLayoutEffect(() => {
+        live.current = { isles, pet, evening, flowers, reduced };
+    });
+
+    /* ── 3D 띄우기 ── */
+    useEffect(() => {
+        if (!want3d) return undefined;
+        const quit = new AbortController();
+        let mounted = null;
+        let lost = 0;
+        const fail = (reason) => {
+            if (quit.signal.aborted) return;
+            console.warn('기도 섬을 띄우지 못해 목록으로 보여 줘요.', reason);
+            quit.abort();
+            mounted?.destroy();
+            stageRef.current = null;
+            busy.current = false;
+            turn.current += 1;
+            setOpen(null);
+            setScene(false);
+            setStage3d('failed');
+        };
+        const now = live.current;
+        import('./stage.js').then(({ mountStage }) => mountStage({
+            els: {
+                root: rootRef.current,
+                host: hostRef.current,
+                hero: heroRef.current,
+                heroText: heroTextRef.current,
+                trail: trailRef.current,
+                closing: closingRef.current,
+                tags: tagsRef.current,
+            },
+            isles: now.isles,
+            pet: now.pet,
+            eve: now.evening,
+            flowers: now.flowers,
+            reduced: now.reduced,
+            signal: quit.signal,
+            onShape: setShape,
+            // 기기가 3D 자리를 거둬 가면 잠깐 기다려 보고, 돌아오지 않으면 목록으로
+            onLost: (gone) => {
+                clearTimeout(lost);
+                if (gone) lost = setTimeout(() => fail('3D 자리를 잃었어요'), 2500);
+            },
+        })).then((stage) => {
+            if (!stage) return;
+            if (quit.signal.aborted) {
+                stage.destroy();
+                return;
+            }
+            mounted = stage;
+            stageRef.current = stage;
+            if (import.meta.env.DEV) window.__stage = stage;
+            setStage3d('ready');
+        }).catch(fail);
+        return () => {
+            clearTimeout(lost);
+            quit.abort();
+            mounted?.destroy();
+            stageRef.current = null;
+        };
+    }, [want3d]);
+
+    // 섬을 띄우는 데 오래 걸리면 목록으로 먼저 볼 수 있게 한다
+    useEffect(() => {
+        if (!want3d || ready || listMode) return undefined;
+        const timer = setTimeout(() => setSlow(true), 5000);
+        return () => clearTimeout(timer);
+    }, [want3d, ready, listMode]);
+
+    /* ── 기도 제목이 바뀌면 섬과 이름표도 ── */
+    useEffect(() => {
+        if (stage3d === 'ready') stageRef.current?.setIsles(isles);
+    }, [stage3d, isles]);
+    useEffect(() => {
+        if (stage3d === 'ready') stageRef.current?.syncTags();
+    }, [stage3d, walk, prayed]);
+    useEffect(() => {
+        if (stage3d === 'ready') stageRef.current?.setBed(flowers);
+    }, [stage3d, flowers]);
+    useEffect(() => {
+        if (stage3d === 'ready') stageRef.current?.setActive(!listMode && !paused);
+    }, [stage3d, listMode, paused]);
+    useEffect(() => {
+        if (!ready || !walkSoon.current) return undefined;
+        walkSoon.current = false;
+        const timer = setTimeout(() => stageRef.current?.goIsle(null, true), 700); // 하늘 마을이 한 번 보이고 나서
+        return () => clearTimeout(timer);
+    }, [ready]);
+
+    /* ── 화면 모양과 자리 (3D 가 뜨기 전에도 첫 화면 글이 제자리에 있게) ── */
+    useLayoutEffect(() => {
+        const measure = () => {
+            const { clientWidth: w, clientHeight: h } = hostRef.current;
+            if (w && h) rootRef.current.dataset.wide = w / h >= 1.1 ? '1' : '0';
+        };
+        measure();
+        window.addEventListener('resize', measure);
+        return () => window.removeEventListener('resize', measure);
+    }, [listMode]);
+
+    // 머리말(Header)이 숨으면 위쪽 도구가 그 자리로 올라간다. 머리말과 같은 규칙: 내리면 숨고, 올리면 나온다
+    useEffect(() => {
+        const root = rootRef.current;
+        let last = window.scrollY;
+        const onScroll = () => {
+            const y = window.scrollY;
+            if (y <= 0 || y < last) root.dataset.head = '1';
+            else if (y > last && y > 50) root.dataset.head = '0';
+            last = y;
+        };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        return () => window.removeEventListener('scroll', onScroll);
+    }, []);
+
+    // 마무리 글이 아래 단추 자리까지 올라오면 아래 단추를(마무리 글에도 '기도 부탁하기'가 있다), 페이지 끝(푸터)에 닿으면 위쪽 도구를 치운다
+    useEffect(() => {
+        const root = rootRef.current;
+        const ask = new IntersectionObserver(([e]) => { root.dataset.ask = e.isIntersecting || e.boundingClientRect.top < 0 ? '1' : '0'; }, { rootMargin: '0px 0px -88px 0px' });
+        const end = new IntersectionObserver(([e]) => { root.dataset.end = e.boundingClientRect.top < window.innerHeight * 0.55 ? '1' : '0'; }, { rootMargin: '0px 0px -45% 0px' });
+        ask.observe(closingRef.current);
+        end.observe(endRef.current);
+        return () => {
+            ask.disconnect();
+            end.disconnect();
+        };
+    }, []);
+
+    useEffect(() => (locked ? lockPage() : undefined), [locked]);
+
+    // 목록과 섬길을 오갈 때: 목록은 맨 위부터, 섬길은 걷던 자리로
+    const wasList = useRef(listMode);
+    useLayoutEffect(() => {
+        if (wasList.current === listMode) return;
+        wasList.current = listMode;
+        jumpPage(listMode ? 0 : savedY.current);
+    }, [listMode]);
+
+    /* ── 편지 ── */
+    const on3d = (id) => {
+        const stage = listMode ? null : stageRef.current;
+        return stage && (id === undefined || stage.has(id)) ? stage : null;
+    };
+    const showWith = (stage, key, area) => stage.free(papers.current[key], area);
+
+    const openLetter = (id, opener) => {
+        const item = byId.get(id);
+        if (busy.current || open || scene) return;
+        // 내가 부탁한 기도는 고치기 · 감사 편지가 있는 시트로 (확인 중인 기도도)
+        if (!item || item.mine) {
+            onOwn(id, opener);
+            return;
+        }
+        turn.current += 1;
+        const my = turn.current;
+        openerRef.current = opener || null;
+        const stage = on3d(id);
+        if (!stage) {
+            setLetterId(id);
+            setOpen('letter');
+            return;
+        }
+        flushSync(() => {
+            setLetterId(id);
+            setScene(true);
+        });
+        showWith(stage, 'letter', 'letter');
+        stage.openIsle(id);
+        wait(reduced ? 0 : 420).then(() => {
+            if (turn.current === my) setOpen('letter');
+        });
+    };
+
+    const close = async () => {
+        if (busy.current || !open) return;
+        const was = open;
+        turn.current += 1;
+        const my = turn.current;
+        setOpen(null);
+        setScene(false);
+        const stage = on3d();
+        if (!stage || was === 'pets') {
+            if (openerRef.current?.isConnected) openerRef.current.focus({ preventScroll: true });
+            return;
+        }
+        if (was === 'bell' || !letterId) stage.toTop();
+        else stage.goIsle(letterId);
+        await stage.closeIsle();
+        if (turn.current === my && was !== 'bell' && letterId) stage.focusTag(letterId);
+    };
+
+    const backToLetter = (id) => {
+        const stage = on3d(id);
+        if (stage) {
+            showWith(stage, 'letter', 'letter');
+            stage.openIsle(id);
+        }
+        setOpen('letter');
+    };
+
+    /* ── 기도했어요: 다리가 놓이는 장면과 서버에 알리는 일이 함께 간다. 서버가 받지 못하면 칸이 돌아가고 편지로 돌아온다 ── */
+    const pray = async () => {
+        const item = letter;
+        if (!item || busy.current || prayed.has(item.id)) return;
+        busy.current = true;
+        turn.current += 1;
+        const my = turn.current;
+        buzz(10);
+        const gifts = cheered[item.id] == null;
+        flushSync(() => setDone(afterPray({ ...item, count: (item.count || 0) + 1 }, gifts)));
+        const stage = on3d(item.id);
+        let walked = null;
+        if (stage) {
+            showWith(stage, 'done', 'bridge');
+            setOpen(null);
+            walked = stage.layOne(item.id, {
+                land: () => { play.plank(); buzz(16); },
+                step: () => play.step(),
+                light: () => play.light(),
+            });
+        } else play.plank();
+        const sent = onPray(item.id);
+        await walked;
+        const answer = await Promise.race([sent, wait(stage ? REOPEN_WAIT : 0)]);
+        busy.current = false;
+        if (turn.current !== my) return;
+        if (answer && !answer.ok) {
+            backToLetter(item.id);
+            return;
+        }
+        if (answer) setDone(afterPray({ ...item, count: answer.count }, gifts));
+        setOpen('done');
+        if (!answer) {
+            sent.then((late) => {
+                if (!late.ok && turn.current === my) backToLetter(item.id);
+            });
+        }
+    };
+
+    const rejoice = async () => {
+        const item = letter;
+        if (!item || busy.current || joyed[item.id]) return;
+        busy.current = true;
+        turn.current += 1;
+        const my = turn.current;
+        buzz(10);
+        flushSync(() => setDone({ id: item.id, title: '함께 기뻐해 주셔서 고마워요', lines: [`기도가 ${planksOf(item)}번 모인 섬이에요.`], gifts: false }));
+        const stage = on3d(item.id);
+        play.bloom();
+        onJoy(item.id);
+        if (stage) {
+            showWith(stage, 'done', 'bridge');
+            setOpen(null);
+            await stage.rejoice(item.id);
+        }
+        busy.current = false;
+        if (turn.current === my) setOpen('done');
+    };
+
+    // 오늘 이미 기도한 섬에 선물만 두고 가기
+    const openGifts = async () => {
+        if (!letter || busy.current) return;
+        turn.current += 1;
+        const my = turn.current;
+        flushSync(() => setDone({ id: letter.id, title: '오늘 이 섬에서 기도했어요', lines: ['내일 다시 오면 다리를 한 칸 더 놓을 수 있어요.'], gifts: true }));
+        const stage = on3d(letter.id);
+        if (stage) {
+            showWith(stage, 'done', 'bridge');
+            setOpen(null);
+            await stage.visit(letter.id);
+        }
+        if (turn.current === my) setOpen('done');
+    };
+
+    const giveGift = (index) => {
+        if (cheered[done.id] != null) return;
+        on3d(done.id)?.addGift(done.id, GIFTS[index].kind);
+        play.bloom();
+        buzz(10);
+        onCheer(done.id, index);
+    };
+
+    const ring = async () => {
+        deviceStore.markBell();
+        setRang(true);
+        turn.current += 1;
+        const my = turn.current;
+        const stage = on3d();
+        const bell = () => { play.bell(); buzz(30); };
+        if (stage) {
+            busy.current = true;
+            showWith(stage, 'bell', 'bell');
+            setOpen(null);
+            await stage.ring(bell);
+            await wait(reduced ? 200 : 1300);
+            busy.current = false;
+        } else bell();
+        if (turn.current === my) setOpen('bell');
+    };
+
+    const next = async () => {
+        if (busy.current) return;
+        if (bellDue) {
+            ring();
+            return;
+        }
+        if (!nextId) {
+            close();
+            return;
+        }
+        turn.current += 1;
+        const my = turn.current;
+        const stage = on3d(nextId);
+        flushSync(() => {
+            setLetterId(nextId);
+            setOpen(stage ? null : 'letter');
+        });
+        if (!stage) return;
+        showWith(stage, 'letter', 'letter');
+        stage.goIsle(nextId);
+        stage.openIsle(nextId);
+        await wait(reduced ? 0 : 640);
+        if (turn.current === my) setOpen('letter');
+    };
+
+    /* ── 시트에서 이어지는 장면 (PrayerPage 가 시트를 닫은 뒤 부른다) ── */
+    const playScene = async (text, run, id = null) => {
+        const stage = on3d();
+        turn.current += 1;
+        const my = turn.current;
+        busy.current = true;
+        flushSync(() => {
+            setLetterId(id);
+            setScene(true);
+            if (text) setDone({ ...BLANK, ...text, solo: true });
+        });
+        showWith(stage, 'done', 'bridge');
+        await run(stage);
+        busy.current = false;
+        if (turn.current !== my) return;
+        if (text) {
+            setOpen('done');
+            return;
+        }
+        setScene(false);
+        stage.closeIsle();
+    };
+    useImperativeHandle(ref, () => ({
+        /** 내가 감사 편지를 보낸 섬에 꽃잎이 날려요 */
+        thanks(id) {
+            if (busy.current || open || !on3d(id)) return;
+            playScene(null, (stage) => {
+                stage.goIsle(id);
+                play.bloom();
+                return stage.rejoice(id);
+            }, id);
+        },
+        /** 마무리한 섬이 길에서 내려가고, 광장 꽃밭에 꽃이 한 송이 피어요 */
+        async bloom() {
+            if (busy.current || open || !on3d()) {
+                onBloomed();
+                onToast('마무리했어요. 함께한 기도는 꽃밭에 꽃으로 남아요.');
+                return;
+            }
+            await playScene({ title: '꽃밭에 꽃이 한 송이 피었어요', lines: ['마무리한 섬은 길에서 내려가요.', '함께한 기도는 이렇게 꽃으로 남아요.'] }, (stage) => stage.bloom(() => {
+                play.bloom();
+                buzz(10);
+            }));
+            onBloomed();
+        },
+        /** '내 기도'에서 내 섬 보러 가기 (목록에서는 그 카드로) */
+        visit(id) {
+            const stage = on3d(id);
+            if (stage) {
+                stage.goIsle(id, true);
+                return;
+            }
+            const card = rootRef.current.querySelector(`[data-prayer-id="${id}"]`);
+            card?.scrollIntoView({ block: 'center', behavior: 'instant' });
+            card?.focus({ preventScroll: true });
+        },
+    }));
+
+    const rise = (id, opener) => {
+        const item = byId.get(id);
+        if (!item || busy.current || open) return;
+        onRisen(id);
+        if (!on3d(id)) {
+            onOwn(id, opener);
+            return;
+        }
+        const n = item.count || 0;
+        playScene({
+            title: '내 섬이 떠올랐어요',
+            lines: n
+                ? ['중보기도팀이 첫 칸을 놓았어요.', `그 뒤로 이웃들의 기도가 ${n}번 모였어요.`]
+                : ['중보기도팀이 첫 칸을 놓았어요.', '이제 이웃들이 한 칸씩 이어 갈 거예요.'],
+        }, (stage) => stage.rise(id), id);
+    };
+
+    /* ── 위쪽 도구 · 화면 누르기 ── */
+    const openPets = (opener) => {
+        if (busy.current || open) return;
+        openerRef.current = opener || null;
+        setOpen('pets');
+    };
+    const choosePet = (name) => {
+        setPet(name);
+        deviceStore.setPet(name);
+        stageRef.current?.setPet(name);
+        play.step();
+        wait(reduced ? 0 : 260).then(() => setOpen((now) => (now === 'pets' ? null : now)));
+    };
+    const toggleSound = () => {
+        setSound(!sound);
+        setSoundOn(!sound);
+        play.step();
+    };
+    const toggleView = () => {
+        if (listMode) {
+            setWant3d(true);
+            setView('isle');
+        } else {
+            savedY.current = window.scrollY;
+            setView('list');
+        }
+    };
+    const goWalk = () => {
+        if (ready) stageRef.current?.goIsle(null, true);
+        else walkSoon.current = true;
+    };
+    const tapScene = (e) => {
+        const stage = on3d();
+        if (!stage || busy.current || locked || e.target.closest('button')) return;
+        const hit = stage.tap(e.clientX, e.clientY);
+        if (hit.pal) {
+            stage.hello(hit.pal, HELLO[helloN.current % HELLO.length]);
+            helloN.current += 1;
+            play.step();
+            buzz(8);
+        } else if (hit.bed) {
+            play.bloom();
+            buzz(8);
+            onToast(flowers ? ISLAND.bed : ISLAND.bedEmpty);
+        } else if (hit.me) openPets();
+        else if (hit.isle) openLetter(hit.isle);
+    };
+
+    const petLabel = `오늘 걸은 섬 ${prayed.size}곳. 내 동물은 ${PET_NAMES[pet]}. 누르면 동물을 바꿀 수 있어요.`;
+    const gave = cheered[open === 'letter' ? letterId : done.id];
+    const news = risen.find((id) => byId.has(id));
+
+    return (
+        <div
+            ref={rootRef}
+            className={s.root}
+            data-view={listMode ? 'list' : 'isle'}
+            data-time={evening ? 'eve' : 'day'}
+            data-ready={ready ? '1' : '0'}
+            data-scene={scene ? '1' : '0'}
+            data-paper={open ? '1' : '0'}
+        >
+            <div className={s.isle}>
+                {/* 화면에 붙어 있는 3D 장면과 이름표. 페이지를 내린 만큼 섬길을 걷고, 푸터가 올라오면 함께 밀려 올라간다 (stage.js) */}
+                <div className={s.track}><div className={s.stage}>
+                    <div ref={hostRef} className={s.host} onClick={tapScene} />
+                    <ol ref={tagsRef} className={s.tags} aria-label="기도 섬">
+                        {walk.map((p) => (
+                            <li key={p.id} className={s.tag} data-isle={p.id}>
+                                <button
+                                    type="button"
+                                    className={s.tagBtn}
+                                    data-did={prayed.has(p.id) ? '' : undefined}
+                                    aria-label={labelOf(p, prayed.has(p.id))}
+                                    onClick={(e) => openLetter(p.id, e.currentTarget)}
+                                >
+                                    <TagFace item={p} />
+                                </button>
+                            </li>
+                        ))}
+                        <li className={s.meTag} data-me="" aria-hidden="true"><span>나</span></li>
+                        <li className={`${s.meTag} ${s.hello}`} data-hello="" aria-hidden="true"><span /></li>
+                    </ol>
+                    <div className={s.loading} aria-hidden={ready}>
+                        <p role="status">{ready ? '' : ISLAND.loading}</p>
+                        {slow && !ready && (
+                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={toggleView}>목록으로 먼저 보기</button>
+                        )}
+                    </div>
+                </div></div>
+
+                <section ref={heroRef} className={s.hero}>
+                    <div ref={heroTextRef} className={s.heroText}>
+                        <h1 className={s.heroTitle}>{ISLAND.title}</h1>
+                        <p className={s.heroLead}>{ISLAND.lead.map((line) => <span key={line}>{line} </span>)}</p>
+                        <div className={s.heroActions}>
+                            <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={goWalk}>섬으로 걸어가기</button>
+                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
+                        </div>
+                    </div>
+                    <div className={s.heroEnd}>
+                        {news && (
+                            <button type="button" className={`${ui.btn} ${s.news}`} onClick={(e) => rise(news, e.currentTarget)}>내 섬이 떠올랐어요 · 보러 가기</button>
+                        )}
+                        {!news && status === 'error' && (
+                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={onRetry}>기도 제목 다시 불러오기</button>
+                        )}
+                        {!news && status === 'ready' && total > 0 && <p className={s.pill}>기도 {total}번이 모였어요</p>}
+                        <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                    </div>
+                </section>
+
+                <div ref={trailRef} className={s.trail} />
+
+                {listMode && (
+                    <IslandList
+                        status={status}
+                        items={[...waiting, ...listed]}
+                        prayed={prayed}
+                        onOpen={openLetter}
+                        onRetry={onRetry}
+                        onAsk={onAsk}
+                    />
+                )}
+
+                {/* 마무리: 섬길에서는 3D 장면 위에, 목록에서는 카드 아래에 */}
+                <section ref={closingRef} className={s.closing}>
+                    <div className={s.closingInner}>
+                        {/* 떠 있는 섬이 없거나 불러오지 못했을 때: 길이 끝나는 자리에서 알려 준다 */}
+                        {!listMode && status !== 'loading' && walk.length === 0 && (
+                            <div className={s.trailNote}><State status={status} onRetry={onRetry} /></div>
+                        )}
+                        <p className={s.tuesday}>{TUESDAY.map((line) => <span key={line}>{line} </span>)}</p>
+                        <blockquote className={s.verse}>
+                            <p>{VERSE.text}</p>
+                            <cite>{VERSE.cite}</cite>
+                        </blockquote>
+                        <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
+                    </div>
+                </section>
+            </div>
+            <div ref={endRef} aria-hidden="true" />
+
+            <div className={s.hud}>
+                {failed ? (
+                    <span className={s.today}><Paws count={prayed.size} /><span className={s.srOnly}>오늘 걸은 섬 {prayed.size}곳</span></span>
+                ) : (
+                    <button type="button" className={s.today} data-pet="" aria-label={petLabel} onClick={(e) => openPets(e.currentTarget)}>
+                        <img className={s.todayPet} src={PET_FACE[pet]} width="44" height="44" alt="" />
+                        <Paws count={prayed.size} />
+                    </button>
+                )}
+                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-pressed={sound} aria-label={sound ? '소리 끄기' : '소리 켜기'} onClick={toggleSound}>
+                    <SoundIcon on={sound} />
+                </button>
+                {!failed && (
+                    <button type="button" className={s.chip} onClick={toggleView}>{listMode ? '섬으로' : '목록'}</button>
+                )}
+            </div>
+
+            <div className={s.dock}>
+                <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
+            </div>
+
+            <Papers
+                ref={papers}
+                open={open}
+                shape={shape}
+                flat={listMode}
+                evening={evening}
+                item={letter && !letter.mine ? letter : null}
+                prayed={prayed.has(letterId)}
+                joyed={Boolean(joyed[letterId])}
+                gave={gave}
+                done={done}
+                goOn={!done.solo && (bellDue || Boolean(nextId))}
+                bellTitle={prayed.size >= GOAL ? `오늘 ${NUMBERS[prayed.size] || `${prayed.size}개`} 섬을 걸었어요` : '오늘 떠 있는 섬을 모두 걸었어요'}
+                pet={pet}
+                onClose={close}
+                onPray={pray}
+                onJoy={rejoice}
+                onGifts={openGifts}
+                onGift={giveGift}
+                onNext={next}
+                onPet={choosePet}
+            />
+        </div>
+    );
+};
+
+export default PrayerIsland;

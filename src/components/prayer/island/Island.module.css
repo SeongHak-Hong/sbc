@@ -1,0 +1,1373 @@
+/* 중보기도 '기도 섬' (/prayer). 시안 prototypes/prayer-island 의 모양 그대로, 색과 글자는 index.css 토큰(--island-* · --t-*).
+   자리와 상태는 data- 속성으로 받는다. React 가 적는 것: data-view(isle·list) time(day·eve) ready scene paper.
+   stage.js 와 스크롤이 바로 적는 것: data-wide(가로로 긴 화면) at(hero·trail) head(머리말이 보이는지) ask(마무리 단추가 보이는지) end(푸터에 닿았는지).
+   전역 p · h1 · h2 · button 모양이 따라오지 않게, 글자 칸마다 여백과 크기를 네 방향 모두 적는다. */
+
+.root {
+    --head: 4rem; /* 머리말(Header) 높이 */
+    position: relative;
+    color: var(--island-ink);
+    font-size: var(--t-body);
+    line-height: 1.6;
+}
+
+/* 이 파일의 단추 바탕. (PrayerUI 의 것을 composes 로 불러오면 그 파일 전체가 한 벌 더 들어와서 여기 따로 둔다) */
+.reset {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+}
+
+.srOnly {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* ---------- 3D 장면: 화면에 붙어 있고, 글과 단추가 그 위로 지나간다 ---------- */
+.isle {
+    position: relative;
+}
+
+.track {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+}
+
+.stage {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100lvh;
+    overflow: hidden;
+    overflow: clip;
+    background: var(--island-sky);
+}
+
+.root[data-time='eve'] .stage {
+    background: var(--island-sky-eve);
+}
+
+.host {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+}
+
+.host canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.root[data-ready='1'] .host {
+    opacity: 1;
+}
+
+.loading {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 26svh;
+    display: grid;
+    justify-items: center;
+    gap: 0.875rem;
+    padding: 0 var(--gutter);
+    text-align: center;
+    transition: opacity 0.4s ease;
+}
+
+.loading p {
+    margin: 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--color-slate-700);
+}
+
+.root[data-ready='1'] .loading {
+    opacity: 0;
+    pointer-events: none;
+}
+
+.root[data-wide='1'] .loading {
+    left: 50%;
+    bottom: 38vh;
+}
+
+/* ---------- 섬 이름표 ---------- */
+.tags {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.root[data-scene='1'] .tags,
+.root[data-paper='1'] .tags,
+.root[data-ready='0'] .tags {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
+.tag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    opacity: 0;
+    will-change: transform;
+    transition: opacity 0.16s ease;
+}
+
+.root[data-at='trail'] .tag[data-on] {
+    opacity: 1;
+    transition: opacity 0.22s ease;
+}
+
+.tagBtn {
+    composes: reset;
+    position: relative;
+    display: block;
+    width: max-content;
+    max-width: 12.5rem;
+    padding: 0.625rem 0.875rem 0.75rem;
+    border-radius: 18px;
+    background-color: var(--color-white);
+    text-align: left;
+    transform: translate(-50%, -100%);
+    transform-origin: 50% 100%;
+    transition: scale 0.16s ease-out;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+}
+
+/* 숨은 이름표도 키보드와 화면 낭독으로는 갈 수 있다 (초점이 가면 그 섬으로 걸어간다) */
+.root[data-at='trail'] .tag[data-on] .tagBtn {
+    pointer-events: auto;
+}
+
+.tagBtn::after {
+    content: '';
+    position: absolute;
+    left: calc(50% + var(--tail, 0px));
+    bottom: -7px;
+    width: 18px;
+    height: 9px;
+    margin-left: -9px;
+    background-color: var(--color-white);
+    clip-path: path('M0 0 H18 C13 1 11.5 9 9 9 C6.5 9 5 1 0 0 Z');
+}
+
+.tagBtn:active {
+    scale: 0.97;
+}
+
+.tagBtn:focus-visible,
+.card:focus-visible,
+.gift:focus-visible,
+.petBtn:focus-visible,
+.close:focus-visible,
+.chip:focus-visible,
+button.today:focus-visible {
+    outline: 3px solid var(--color-accent-sky);
+    outline-offset: 3px;
+}
+
+.tagTitle {
+    display: block;
+    font-size: var(--island-t-tag);
+    font-weight: 500;
+    line-height: 1.38;
+    color: var(--island-ink);
+}
+
+.tagMeta {
+    display: block;
+    margin-top: 0.1875rem;
+    font-size: var(--t-body);
+    line-height: 1.4;
+    color: var(--island-meta);
+}
+
+.tagMeta[data-joy] {
+    color: var(--island-note-meta);
+}
+
+.tagMine {
+    display: block;
+    margin-bottom: 0.0625rem;
+    font-size: var(--t-body);
+    line-height: 1.4;
+    color: var(--island-coral-ink);
+}
+
+.bar {
+    display: flex;
+    gap: 2px;
+    margin-top: 0.5rem;
+}
+
+.bar i {
+    width: 9px;
+    height: 7px;
+    border-radius: 2px;
+    background-color: var(--island-wood-off);
+}
+
+.bar i[data-on] {
+    background-color: var(--island-wood);
+}
+
+.tagBtn[data-did] {
+    padding-right: 2.5rem;
+}
+
+.tagPaw {
+    display: none;
+    position: absolute;
+    top: 0.6875rem;
+    right: 0.75rem;
+    width: 20px;
+    height: 20px;
+    color: var(--island-coral);
+}
+
+.tagPaw svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.tagBtn[data-did] .tagPaw,
+.card[data-did] .tagPaw {
+    display: block;
+}
+
+.meTag {
+    position: absolute;
+    top: 0;
+    left: 0;
+    margin: 0;
+    transition: opacity 0.16s ease;
+}
+
+/* 휴대폰에서 위쪽 도구에 닿으면 숨는다 */
+.meTag[data-off] {
+    opacity: 0;
+}
+
+.meTag span {
+    display: block;
+    width: max-content;
+    padding: 0.0625rem 0.625rem 0.125rem;
+    border-radius: 12px;
+    background-color: var(--island-coral-ink);
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: 1.6;
+    color: var(--color-white);
+    transform: translate(-50%, -100%);
+}
+
+.hello {
+    opacity: 0;
+    transition: opacity 0.18s ease;
+}
+
+.hello[data-on] {
+    opacity: 1;
+}
+
+.hello span {
+    padding: 0.25rem 0.75rem 0.3125rem;
+    border-radius: 16px;
+    background-color: var(--color-white);
+    color: var(--island-ink);
+}
+
+/* ---------- 첫 화면 ---------- */
+.hero,
+.trail,
+.closing {
+    position: relative;
+    z-index: 1;
+    pointer-events: none; /* 빈 곳을 누르면 뒤의 섬과 동물이 눌리게 */
+    transition: opacity 0.35s ease;
+}
+
+.hero button,
+.hero h1,
+.hero p,
+.trail button,
+.trail p,
+.closing button,
+.closing p {
+    pointer-events: auto;
+}
+
+.root[data-scene='1'] .hero,
+.root[data-scene='1'] .trail,
+.root[data-scene='1'] .closing {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
+.hero {
+    height: 100vh;
+    height: 100svh;
+}
+
+.heroText {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding: calc(var(--head) + 0.75rem) var(--gutter) 0;
+    box-sizing: border-box;
+    text-align: center;
+}
+
+.heroTitle {
+    margin: 0;
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--island-ink);
+}
+
+.heroLead {
+    margin: 0.75rem auto 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--island-text);
+}
+
+.heroLead span,
+.tuesday span {
+    display: block;
+    text-wrap: balance;
+}
+
+.heroActions {
+    display: flex;
+    flex-wrap: wrap; /* 글자를 크게 쓰는 기기에서는 단추가 위아래로 놓인다 */
+    justify-content: center;
+    gap: 0.625rem;
+    margin-top: 1.25rem;
+}
+
+.heroActions button {
+    white-space: nowrap;
+}
+
+.root .glass {
+    background-color: var(--island-glass);
+    color: var(--island-ink);
+}
+
+.heroEnd {
+    position: absolute;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+}
+
+.pill {
+    display: flex;
+    align-items: center;
+    min-height: 52px;
+    margin: 0;
+    padding: 0 1.25rem;
+    border-radius: var(--radius-pill);
+    background-color: var(--island-glass);
+    box-sizing: border-box;
+    font-size: var(--t-body);
+    line-height: 1.4;
+    color: var(--color-slate-700);
+}
+
+.root .news {
+    background-color: var(--island-coral-ink);
+    color: var(--color-white);
+}
+
+/* ---------- 섬길 (길이는 stage.js 가 섬 수에 맞춰 적는다) ---------- */
+.trailNote {
+    max-width: 26rem;
+    margin: 0 auto 2.5rem;
+}
+
+.state {
+    display: grid;
+    justify-items: center;
+    gap: 0.5rem;
+    padding: 1.5rem 1.25rem;
+    border-radius: 28px;
+    background-color: var(--island-glass);
+    text-align: center;
+}
+
+.state button {
+    margin-top: 0.625rem;
+}
+
+.stateTitle {
+    margin: 0;
+    font-size: var(--t-sub);
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--island-ink);
+}
+
+.stateText {
+    margin: 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--island-text);
+    text-wrap: balance;
+}
+
+/* ---------- 마무리 ---------- */
+.closing {
+    padding: 0 var(--gutter) calc(3.75rem + env(safe-area-inset-bottom, 0px));
+}
+
+.closingInner {
+    max-width: 30rem;
+    margin: 0 auto;
+    text-align: center;
+    transition: opacity 0.3s ease;
+}
+
+/* 아래 단추와 겹치지 않게: 마무리 글이 단추 자리를 지나 올라오면 단추가 물러나고 글이 나온다 */
+.root[data-view='isle'][data-ask='0'] .closingInner {
+    opacity: 0;
+}
+
+.tuesday {
+    margin: 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--island-text);
+}
+
+.verse {
+    margin: 2.25rem 0;
+    padding: 0;
+    border: 0;
+}
+
+.verse p {
+    margin: 0;
+    font-size: var(--island-t-verse);
+    line-height: 1.65;
+    color: var(--island-text);
+    text-wrap: balance;
+}
+
+.verse cite {
+    display: block;
+    margin-top: 0.625rem;
+    font-size: var(--t-body);
+    font-style: normal;
+    line-height: 1.6;
+    color: var(--island-meta);
+}
+
+.root[data-time='eve'] .heroLead,
+.root[data-time='eve'] .tuesday,
+.root[data-time='eve'] .verse p,
+.root[data-time='eve'] .verse cite,
+.root[data-time='eve'] .loading p,
+.root[data-time='eve'] .listLead {
+    color: var(--island-ink-eve);
+}
+
+/* ---------- 위쪽 도구: 오늘 걸은 섬 · 소리 · 목록 ---------- */
+.hud {
+    position: fixed;
+    top: calc(var(--head) + 0.25rem);
+    left: var(--gutter);
+    right: var(--gutter);
+    z-index: 900; /* 머리말(999) 아래 */
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.4s var(--ease-smooth), visibility 0s;
+}
+
+.root[data-head='0'] .hud {
+    transform: translateY(-3.5rem);
+}
+
+/* 마우스를 쓰는 화면에서는 늘 제자리에. 머리말 자리로 올라가면, 머리말이 다시 나올 때 마우스가 메뉴 위에 놓여 큰 메뉴가 저절로 열린다 */
+@media (hover: hover) and (pointer: fine) {
+    .root[data-head='0'] .hud {
+        transform: none;
+    }
+}
+
+/* 첫 화면 글이 다 지나간 뒤에 나온다. 편지를 읽거나 푸터에 닿으면 비켜난다 */
+.root[data-view='isle']:not([data-at='trail']) .hud,
+.root[data-view='isle'][data-ready='0'] .hud,
+.root[data-scene='1'] .hud,
+.root[data-paper='1'] .hud,
+.root[data-view='isle'][data-end='1'] .hud {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+}
+
+.hud > * {
+    pointer-events: auto;
+}
+
+/* 목록에서는 맨 위에 붙어 있다가 페이지와 함께 올라간다 (카드의 글을 가리지 않게) */
+.root[data-view='list'] .hud {
+    position: absolute;
+    transform: none;
+}
+
+.today {
+    composes: reset;
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    height: 52px;
+    margin-right: auto;
+    padding: 0 1rem;
+    border-radius: 26px;
+    background-color: var(--island-glass);
+    box-sizing: border-box;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.today[data-pet] {
+    padding-left: 0.25rem;
+}
+
+.todayPet {
+    display: block;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background-color: var(--island-pet);
+    object-fit: cover;
+}
+
+.paws {
+    display: flex;
+    gap: 0.25rem;
+}
+
+.pawStep {
+    display: block;
+    width: 20px;
+    height: 20px;
+    color: var(--island-paw-off);
+    transition: color 0.3s ease;
+}
+
+.pawStep svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.pawStep[data-on] {
+    color: var(--island-coral);
+    animation: pawPop 0.5s var(--ease-smooth);
+}
+
+@keyframes pawPop {
+    0% { transform: scale(0.6); }
+    55% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+.chip {
+    composes: reset;
+    display: grid;
+    place-items: center;
+    min-width: 48px;
+    height: 48px;
+    padding: 0 1rem;
+    border-radius: 24px;
+    background-color: var(--island-glass);
+    box-sizing: border-box;
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: 1.2;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.chipIcon {
+    padding: 0;
+}
+
+.chip svg {
+    display: block;
+    width: 24px;
+    height: 24px;
+}
+
+/* ---------- 아래 단추: 내 기도 · 기도 부탁하기. 섬길을 걷는 동안과 목록에서만 ---------- */
+.dock {
+    position: fixed;
+    left: var(--gutter);
+    right: var(--gutter);
+    bottom: calc(1rem + env(safe-area-inset-bottom, 0px));
+    z-index: 900;
+    display: flex;
+    justify-content: center;
+    gap: 0.5rem;
+    pointer-events: none;
+    transition: opacity 0.3s ease, transform 0.4s var(--ease-smooth), visibility 0s;
+}
+
+.dock > * {
+    pointer-events: auto;
+}
+
+.root[data-view='isle']:not([data-at='trail']) .dock,
+.root[data-view='isle'][data-ready='0'] .dock,
+.root[data-scene='1'] .dock,
+.root[data-paper='1'] .dock,
+.root[data-ask='1'] .dock,
+.root[data-end='1'] .dock {
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
+}
+
+/* ---------- 목록으로 보기 ---------- */
+.root[data-view='list'] .track,
+.root[data-view='list'] .hero,
+.root[data-view='list'] .trail {
+    display: none;
+}
+
+.root[data-view='list'] .isle {
+    background: var(--island-list);
+}
+
+.root[data-view='list'][data-time='eve'] .isle {
+    background: var(--island-sky-eve);
+}
+
+.root[data-view='list'] .closing {
+    padding-top: 1rem;
+}
+
+/* 아래 단추 뒤로 지나가는 카드는 흐려진다 (카드 글자와 단추 글자가 겹쳐 보이지 않게) */
+.root[data-view='list'] .dock::before {
+    content: '';
+    position: absolute;
+    inset: -2rem calc(-1 * var(--gutter)) calc(-1rem - env(safe-area-inset-bottom, 0px));
+    z-index: -1;
+    background-color: var(--island-veil);
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    -webkit-mask-image: linear-gradient(to top, #000 62%, transparent);
+    mask-image: linear-gradient(to top, #000 62%, transparent);
+}
+
+.listInner {
+    max-width: 44rem;
+    margin: 0 auto;
+    padding: calc(var(--head) + 5.25rem) var(--gutter) 3rem;
+    box-sizing: border-box;
+}
+
+.listTitle {
+    margin: 0;
+    font-size: var(--t-display);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: -0.03em;
+    color: var(--island-ink);
+}
+
+.listTitle:focus {
+    outline: none;
+}
+
+.listLead {
+    margin: 0.75rem 0 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--island-text);
+}
+
+.listLead span {
+    display: inline-block;
+}
+
+.cards {
+    display: grid;
+    gap: 0.625rem;
+    margin: 1.75rem 0 0;
+    padding: 0;
+    list-style: none;
+}
+
+.cards li {
+    margin: 0;
+}
+
+.list .state,
+.list .stateText {
+    margin-top: 1.75rem;
+}
+
+.list .state .stateText {
+    margin-top: 0;
+}
+
+.card {
+    composes: reset;
+    position: relative;
+    display: block;
+    width: 100%;
+    padding: 1rem 1.125rem 1.125rem;
+    border-radius: 22px;
+    background-color: var(--color-white);
+    box-sizing: border-box;
+    text-align: left;
+    transition: transform 0.16s ease-out;
+}
+
+.card:active {
+    transform: scale(0.985);
+}
+
+.card .tagTitle {
+    font-size: var(--island-t-text);
+}
+
+.card[data-did] {
+    padding-right: 3rem;
+}
+
+.card .tagPaw {
+    top: 1.125rem;
+    right: 1.125rem;
+    width: 24px;
+    height: 24px;
+}
+
+/* ---------- 종이 (body 에 그린다) ---------- */
+.papers {
+    color: var(--island-ink);
+    font-size: var(--t-body);
+    line-height: 1.6;
+    letter-spacing: -0.02em;
+    word-break: keep-all;
+}
+
+.scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 1000; /* 머리말(999) 위, 시트(2000) 아래 */
+    visibility: hidden;
+    background-color: transparent;
+    transition: background-color 0.24s ease, visibility 0s 0.24s;
+}
+
+.scrim[data-on] {
+    visibility: visible;
+    transition: background-color 0.24s ease, visibility 0s;
+}
+
+.papers[data-flat='1'] .scrim[data-on] {
+    background-color: var(--island-scrim);
+}
+
+.sheet {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1001;
+    visibility: hidden;
+    transform: translateY(105%);
+    transition: transform 0.38s var(--ease-drawer), visibility 0s 0.38s;
+}
+
+.sheet[data-open] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.52s var(--ease-drawer), visibility 0s;
+}
+
+.paper {
+    display: flex;
+    flex-direction: column;
+    max-height: min(max(60vh, 24rem), 100vh - 1.5rem);
+    max-height: min(max(60svh, 24rem), 100svh - 1.5rem); /* 짧은 화면에서도 아래 단추가 잘리지 않게 */
+    padding: 1.25rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom, 0px));
+    border-radius: 28px 28px 0 0;
+    background-color: var(--island-paper);
+    box-sizing: border-box;
+    overflow-y: auto; /* 글자를 아주 크게 쓰는 기기: 종이 안에서 끝까지 내려 볼 수 있게 */
+    overscroll-behavior: contain;
+}
+
+.paperTop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    min-height: 44px;
+    margin-top: -0.375rem;
+}
+
+.who {
+    margin: 0;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--island-meta);
+}
+
+.close {
+    composes: reset;
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.5rem;
+    border-radius: 50%;
+    color: var(--color-slate-700);
+}
+
+.close svg {
+    display: block;
+    width: 22px;
+    height: 22px;
+}
+
+.paperBody {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.letterTitle,
+.doneTitle {
+    margin: 0;
+    font-weight: 500;
+    line-height: 1.4;
+    letter-spacing: -0.025em;
+    color: var(--island-ink);
+}
+
+.letterTitle {
+    font-size: var(--island-t-letter);
+}
+
+.doneTitle {
+    font-size: var(--island-t-done);
+}
+
+.letterTitle:focus,
+.doneTitle:focus {
+    outline: none;
+}
+
+.letterText {
+    margin: 0.75rem 0 0;
+    font-size: var(--island-t-text);
+    line-height: 1.75;
+    color: var(--island-text);
+    white-space: pre-line;
+}
+
+.team {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--island-meta);
+}
+
+.team svg {
+    flex: none;
+    width: 24px;
+    height: 24px;
+}
+
+.note {
+    margin: 0.75rem 0 0;
+    padding: 0.875rem 1rem;
+    border-radius: 16px;
+    background-color: var(--island-note);
+    font-size: var(--island-t-text);
+    line-height: 1.7;
+    color: var(--island-note-ink);
+    white-space: pre-line;
+}
+
+.old {
+    margin: 1rem 0 0;
+    font-size: var(--t-row);
+    line-height: 1.7;
+    color: var(--island-meta);
+}
+
+.paperEnd {
+    display: grid;
+    flex: none;
+    gap: 0.625rem;
+    padding-top: 1rem;
+}
+
+.letterHint {
+    margin: 0;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    text-align: center;
+    color: var(--island-meta);
+}
+
+.papers .wide {
+    width: 100%;
+    min-height: 56px;
+}
+
+.paper button:disabled {
+    background-color: var(--island-off);
+    color: var(--island-meta);
+    cursor: default;
+}
+
+.papers .soft {
+    background-color: var(--island-tile);
+    color: var(--island-ink);
+}
+
+.doneText {
+    margin: 0.25rem 0 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--color-slate-700);
+}
+
+.doneText span {
+    display: inline-block;
+}
+
+.doneActions {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr;
+    gap: 0.625rem;
+    margin-top: 1rem;
+}
+
+.doneActions[data-solo] {
+    grid-template-columns: 1fr;
+}
+
+.doneActions button {
+    padding: 0 0.75rem;
+}
+
+.gifts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+}
+
+.giftAsk {
+    grid-column: 1 / -1;
+    margin: 0;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--island-meta);
+}
+
+.gift,
+.petBtn {
+    composes: reset;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background-color: var(--island-tile);
+    font-size: var(--t-body);
+    line-height: 1.35;
+    text-align: center;
+    transition: transform 0.16s ease-out;
+    -webkit-user-select: none;
+    user-select: none;
+}
+
+.gift {
+    gap: 0.125rem;
+    padding: 0.375rem 0.25rem 0.625rem;
+    border-radius: 18px;
+}
+
+.gift:active,
+.petBtn:active {
+    transform: scale(0.97);
+}
+
+.gift img {
+    display: block;
+    flex: none;
+    width: 60px;
+    height: 60px;
+}
+
+.gift span {
+    max-width: 5em;
+}
+
+.giftDone {
+    margin: 0.875rem 0 0;
+    padding: 0.75rem 1rem;
+    border-radius: 18px;
+    background-color: var(--island-tile);
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--color-slate-700);
+}
+
+.bell .verse {
+    margin: 1rem 0 0.75rem;
+}
+
+.bell .wide {
+    margin-top: 1.125rem;
+}
+
+.petGrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+.petBtn {
+    padding: 0.5rem 0.25rem 0.625rem;
+    border-radius: 20px;
+}
+
+.petBtn img {
+    display: block;
+    width: 84px;
+    height: 84px;
+}
+
+.petBtn[aria-pressed='true'] {
+    background-color: var(--island-tile-on);
+    font-weight: 500;
+}
+
+.pets .paper {
+    max-height: calc(100vh - 3rem);
+    max-height: calc(100svh - 3rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+/* ---------- 넓은 화면 ---------- */
+@media (min-width: 768px) {
+    .hud {
+        top: calc(var(--head) + 0.5rem);
+        left: 2.5rem;
+        right: 2.5rem;
+    }
+
+    .heroLead {
+        font-size: 1.25rem;
+    }
+
+    .sheet {
+        display: grid;
+        justify-items: center;
+    }
+
+    .paper {
+        width: min(34rem, calc(100vw - 3rem));
+        padding: 1.75rem 2rem 2rem;
+    }
+
+    .paperTop {
+        margin-top: -0.5rem;
+    }
+}
+
+/* 가로로 긴 화면: 글은 왼쪽, 섬은 오른쪽. 편지와 종은 오른쪽에서, 결과와 동물 고르기는 아래에서 */
+.root[data-wide='1'] .heroText {
+    position: absolute;
+    top: 50%;
+    max-width: none;
+    margin: 0;
+    padding: 0 2.5rem 0 5vw;
+    text-align: left;
+    transform: translateY(-54%);
+}
+
+.root[data-wide='1'] .heroTitle {
+    font-size: clamp(2.5rem, 4.6vw, 4.25rem);
+}
+
+.root[data-wide='1'] .heroLead {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.root[data-wide='1'] .heroActions {
+    justify-content: flex-start;
+    margin-top: 1.75rem;
+}
+
+.root[data-wide='1'] .heroEnd {
+    left: auto;
+    right: 5vw;
+    bottom: 2.5rem;
+}
+
+.root[data-wide='1'] .tagBtn {
+    max-width: 15rem;
+}
+
+.papers[data-wide='1'] .letter,
+.papers[data-wide='1'] .bell {
+    top: 0;
+    left: auto;
+    width: auto;
+    padding-right: 6vw;
+    align-content: center;
+    transform: translateX(105%);
+    pointer-events: none; /* 종이 위아래 빈 곳을 누르면 닫히게 */
+}
+
+.papers[data-wide='1'] .letter[data-open],
+.papers[data-wide='1'] .bell[data-open] {
+    transform: none;
+}
+
+.papers[data-wide='1'] .letter .paper,
+.papers[data-wide='1'] .bell .paper {
+    width: 29rem;
+    max-height: 76vh;
+    border-radius: 32px;
+    pointer-events: auto;
+}
+
+.papers[data-wide='1'] .done .paper {
+    margin-bottom: 2rem;
+    border-radius: 28px;
+}
+
+/* 주소창 때문에 짧아진 휴대폰: 글을 조금 모아서 하늘 마을이 보일 자리를 남긴다 */
+@media (max-height: 719px) and (max-aspect-ratio: 1/1) {
+    .heroText {
+        padding-top: calc(var(--head) + 0.125rem);
+    }
+
+    .heroLead {
+        margin-top: 0.5rem;
+    }
+
+    .heroActions {
+        margin-top: 1rem;
+    }
+
+    .heroEnd {
+        bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+    }
+}
+
+/* 아주 좁은 화면 (휴대폰 화면을 크게 해 둔 경우): 위쪽 도구와 첫 단추가 한 줄에 들어가게 */
+@media (max-width: 343px) {
+    .hud {
+        gap: 0.375rem;
+    }
+
+    .today {
+        gap: 0.375rem;
+        padding-right: 0.75rem;
+    }
+
+    .paws {
+        gap: 0.125rem;
+    }
+
+    .pawStep {
+        width: 17px;
+        height: 17px;
+    }
+
+    .chip:not(.chipIcon) {
+        padding: 0 0.75rem;
+    }
+
+    .root .heroActions button {
+        padding-right: 1.125rem;
+        padding-left: 1.125rem;
+    }
+}
+
+/* 휴대폰을 가로로 눕혔을 때: 모든 종이를 오른쪽에 */
+@media (max-height: 559px) {
+    .root[data-wide='1'] .heroTitle {
+        font-size: 2.125rem;
+    }
+
+    .root[data-wide='1'] .heroLead {
+        margin-top: 0.5rem;
+        font-size: var(--t-row);
+    }
+
+    .root[data-wide='1'] .heroActions {
+        margin-top: 1rem;
+    }
+
+    .root[data-wide='1'] .heroEnd {
+        bottom: 0.75rem;
+    }
+}
+
+.papers[data-low='1'] .sheet {
+    display: grid;
+    top: 0;
+    left: auto;
+    width: auto;
+    padding-right: calc(0.75rem + env(safe-area-inset-right, 0px));
+    align-content: center;
+    transform: translateX(105%);
+    pointer-events: none;
+}
+
+.papers[data-low='1'] .sheet[data-open] {
+    transform: none;
+}
+
+.papers[data-low='1'] .sheet .paper {
+    width: min(25rem, 47vw);
+    max-height: calc(100vh - 1.5rem);
+    max-height: calc(100svh - 1.5rem);
+    margin: 0;
+    padding: 0.875rem 1.125rem 1.125rem;
+    border-radius: 24px;
+    overflow-y: auto;
+    pointer-events: auto;
+}
+
+.papers[data-low='1'] .letterHint {
+    display: none;
+}
+
+.papers[data-low='1'] .gift img {
+    width: 40px;
+    height: 40px;
+}
+
+.papers[data-low='1'] .petBtn img {
+    width: 52px;
+    height: 52px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .card:hover {
+        transform: translateY(-2px);
+    }
+
+    .card:active {
+        transform: scale(0.985);
+    }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    .root .glass,
+    .pill,
+    .today,
+    .chip,
+    .state {
+        background-color: var(--color-white);
+    }
+
+    .root[data-view='list'] .dock::before {
+        background-color: var(--island-glass);
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+}
+
+/* 움직임 줄이기: 미끄러지지 않고 나타나기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+    .sheet,
+    .sheet[data-open],
+    .papers[data-wide='1'] .sheet,
+    .papers[data-low='1'] .sheet {
+        transform: none;
+        transition: opacity 0.2s ease, visibility 0s;
+    }
+
+    .sheet:not([data-open]) {
+        opacity: 0;
+    }
+
+    .hud,
+    .dock,
+    .tagBtn,
+    .card,
+    .gift,
+    .petBtn {
+        transition: none;
+    }
+
+    .card:hover,
+    .card:active,
+    .gift:active,
+    .petBtn:active {
+        transform: none;
+    }
+
+    .tagBtn:active {
+        scale: none;
+    }
+
+    .pawStep[data-on] {
+        animation: none;
+    }
+}

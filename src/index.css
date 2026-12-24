@@ -270,6 +270,40 @@
   --radius-pill: 28px;
 }
 
+/* 중보기도 '기도 섬' (/prayer): 3D 장면의 나무 · 하늘과 맞춘 색과 편지 글자 크기.
+   편지 종이는 페이지 바깥(body)에 그려져서 페이지 칸이 아니라 여기에 둔다 */
+:root {
+  --island-paper: #FFFEFA;       /* 편지 종이 */
+  --island-ink: #1D1D1F;         /* 제목 */
+  --island-text: #2D4452;        /* 편지 글 · 하늘 위 글 */
+  --island-meta: #5D666B;        /* 보조 글 (흰 바탕 5.9:1) */
+  --island-wood: #D49A62;        /* 놓인 다리 칸 */
+  --island-wood-off: #E3E7EA;    /* 아직 비어 있는 칸 */
+  --island-coral: #EE7B6E;       /* 발자국 */
+  --island-coral-ink: #C4493C;   /* '내 기도' · '나' (흰 바탕 4.9:1) */
+  --island-paw-off: #CFD7DC;     /* 아직 걷지 않은 발자국 */
+  --island-note: #FFF1E2;        /* 감사 편지 글 바탕 */
+  --island-note-ink: #5A3A22;
+  --island-note-meta: #A2542F;   /* '감사 편지가 왔어요' (흰 바탕 5.6:1) */
+  --island-tile: #F1F5F7;        /* 종이 위에서 고르는 칸 */
+  --island-tile-on: #FFE3DD;     /* 고른 동물 */
+  --island-pet: #E6F2FA;         /* 동물 얼굴 뒤 */
+  --island-off: #E9EDF0;         /* 이미 누른 단추 */
+  --island-glass: rgba(255, 255, 255, 0.92);
+  --island-veil: rgba(255, 255, 255, 0.24); /* 목록의 아래 단추 뒤 (흐림과 함께) */
+  --island-scrim: rgba(36, 59, 72, 0.32);
+  --island-sky: linear-gradient(#CDE7F8, #EEF6FC 55%, #FFF3EA);
+  --island-list: linear-gradient(#DCEFFB, #FCEBE0);
+  --island-sky-eve: linear-gradient(#A9B2E2, #D9CDEB 45%, #F8DAD6);
+  --island-ink-eve: #23284D;     /* 저녁 하늘 위 글도 어둡게 (대비 4.5:1 이상) */
+  --island-t-letter: 1.5rem;     /* 편지 제목 */
+  --island-t-done: 1.375rem;     /* 결과 제목 */
+  --island-t-text: 1.1875rem;    /* 편지 글 */
+  --island-t-verse: 1.3125rem;   /* 말씀 */
+  --island-t-tag: 1.0625rem;     /* 섬 이름표 */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
 /* 관리자 라운지: 관리자 화면에 이미 쓰는 회색 단계와 방문 통계 차트 색
    차트 1·2·3 은 dataviz 검사기로 흰 바탕 기준 통과. 3(초록빛)은 3:1 아래라 옆에 글자를 꼭 붙인다 */
 :root {
