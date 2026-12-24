@@ -351,13 +351,17 @@ button.today:focus-visible {
     transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 
+/* 글씨를 아주 크게 쓰는 작은 휴대폰에서는 글이 화면보다 길어진다. 그때는 아래쪽 단추가 글을 덮지 않고 그 아래로 이어진다 */
 .hero {
     z-index: 2; /* 마무리 글의 구름 빛(.closing::before)이 첫 화면 단추를 덮지 않게 */
-    height: 100vh;
-    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    min-height: 100svh;
 }
 
 .heroText {
+    width: 100%;
     max-width: var(--wrap);
     margin: 0 auto;
     padding: calc(var(--head) + 0.75rem) var(--gutter) 0;
@@ -371,6 +375,7 @@ button.today:focus-visible {
     font-weight: 500;
     line-height: 1.25;
     letter-spacing: -0.03em;
+    text-wrap: balance;
     color: var(--island-ink);
 }
 
@@ -443,15 +448,13 @@ button.today:focus-visible {
 }
 
 .heroEnd {
-    position: absolute;
-    left: var(--gutter);
-    right: var(--gutter);
-    bottom: calc(1.25rem + env(safe-area-inset-bottom, 0px));
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
+    margin-top: auto;
+    padding: 1rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 
 /* 찬양 듣기 · 내 기도(부탁한 적이 있는 기기에서만): 늘 나란히. 좁은 화면에서 새 소식이 오면 둘이 함께 아랫줄로 내려간다 */
@@ -680,12 +683,14 @@ button.today:focus-visible {
     transform: none;
 }
 
+/* 글씨를 크게 쓰는 좁은 화면에서는 단추 글자가 잘리지 않게 발자국이 먼저 작아진다 */
 .today {
     composes: reset;
     order: -2;
     display: flex;
     align-items: center;
     gap: 0.625rem;
+    min-width: 0;
     height: 52px;
     margin-right: auto;
     padding: 0 1rem;
@@ -711,6 +716,7 @@ button.today:focus-visible {
 
 .todayPet {
     display: block;
+    flex: none;
     width: 44px;
     height: 44px;
     border-radius: 50%;
@@ -721,10 +727,13 @@ button.today:focus-visible {
 .paws {
     display: flex;
     gap: 0.25rem;
+    min-width: 0;
 }
 
 .pawStep {
     display: block;
+    flex: 0 1 auto;
+    min-width: 0;
     width: 20px;
     height: 20px;
     color: var(--island-paw-off);
@@ -757,9 +766,10 @@ button.today:focus-visible {
     composes: reset;
     display: grid;
     place-items: center;
+    flex: none;
     min-width: 48px;
     height: 48px;
-    padding: 0 1rem;
+    padding: 0 min(1rem, 4vw);
     border-radius: 24px;
     background-color: var(--island-glass);
     box-sizing: border-box;
@@ -916,7 +926,9 @@ button.today:active {
     transition: opacity 0.3s ease, transform 0.4s var(--ease-smooth), visibility 0s;
 }
 
-.dock > * {
+.dock > button {
+    padding: 0 min(26px, 6vw); /* 글씨를 크게 쓰는 좁은 화면에서도 단추 글자가 두 줄로 접히지 않게 */
+    white-space: nowrap;
     pointer-events: auto;
 }
 
@@ -1505,9 +1517,10 @@ button.today:active {
 }
 
 .root[data-wide='1'] .heroEnd {
-    left: auto;
+    position: absolute;
     right: 5vw;
     bottom: 2.5rem;
+    padding: 0;
 }
 
 /* 글씨를 크게 쓰는 낮은 화면: 그림 단추 넷이 아래까지 내려오니 새 소식은 그 왼쪽으로 비켜선다 */
@@ -1590,7 +1603,7 @@ button.today:active {
     }
 
     .heroEnd {
-        bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
+        padding-bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px));
     }
 }
 

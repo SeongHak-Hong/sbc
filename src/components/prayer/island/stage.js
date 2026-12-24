@@ -27,6 +27,8 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   const yAt = (z) => view.hero + (z - view.z0) * view.px;
   const yNow = () => Math.max(0, window.scrollY - view.base);
   const endOf = (el) => el.getBoundingClientRect().bottom + window.scrollY - view.base;
+  // 첫 화면을 다 지나 섬길로 들어서는 자리. 글씨를 크게 써서 첫 화면이 길어졌으면 그만큼 더 내려간 뒤에
+  const setHero = () => { const h = window.innerHeight; const k = view.w / view.h >= 1.1 ? .9 : .92; view.hero = Math.max(h * k, hero.offsetHeight - h * (1 - k)); };
   const setTurn = () => { view.turn = Math.max(view.hero * .5, endOf(heroText) - 4); }; // 위쪽 도구가 바뀌는 자리: 첫 화면 글이 다 지나간 뒤
   const at = (id) => world.node.findIndex((n) => n.id === id);
   const far = () => (world.L.wide ? FAR.wide : FAR.tall);
@@ -46,7 +48,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
     const wide = w / h >= 1.1; root.dataset.wide = wide ? '1' : '0'; view.w = w; view.h = h; view.base = hero.getBoundingClientRect().top + window.scrollY;
     // 섬이 들어갈 자리가 시작되는 높이: 휴대폰은 첫 화면 단추 아래 (나중에 오는 '기도 N번' 글은 세지 않아요. 세면 글이 언제 오느냐에 따라 섬 자리가 달라져요), 넓은 화면은 머리말 아래
     world.resize(w, h, wide ? 4 * rem() : endOf(heroGo));
-    view.hero = window.innerHeight * (wide ? .9 : .92); setTurn(); view.px = (w / world.L.W) * Math.sin(TILT);
+    setHero(); setTurn(); view.px = (w / world.L.W) * Math.sin(TILT);
     fitPath(); syncTags(); onScroll(); onShape?.({ wide, low: world.L.low, w, h });
   }
 
@@ -61,7 +63,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
     const top = (root.dataset.head === '0' && !mouse.matches ? 60 : 116) - view.lift; const away = far();
     list.forEach((t) => {
       const n = node.find((q) => q.id === t.id); if (!n) return; const q = project(n.top.x, n.top.y + .12, n.top.z); const half = t.w / 2; const x = Math.min(edge(q.y - t.h) - half - 10, Math.max(half + 10, q.x));
-      const room = q.y - t.h - top; if (t.hint || L.low) q.y += Math.min(46, Math.max(0, 17 - room)); // 누르는 법을 적은 첫 이름표는 키가 크고, 눕힌 휴대폰은 화면이 낮아요. 위쪽 도구에 닿으면 지붕 위로 조금 내려앉아요
+      const room = q.y - t.h - top; if (t.hint || L.low) q.y += Math.min(Math.max(46, t.h / 2), Math.max(0, 17 - room)); // 누르는 법을 적은 첫 이름표는 키가 크고, 눕힌 휴대폰은 화면이 낮아요. 위쪽 도구에 닿으면 지붕 위로 조금 내려앉아요
       const on = -q.d < away && q.y - t.h - top > 16 && q.y < view.h + t.h + 20; if (on !== t.on) { t.on = on; t.el.toggleAttribute('data-on', on); } if (q.y < -200 || q.y > view.h + 300) return;
       t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0)`; t.el.style.setProperty('--tail', `${Math.max(-half + 22, Math.min(half - 22, q.x - x)).toFixed(0)}px`);
     });
@@ -101,7 +103,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   /* ── 보일 때만 그리기 ── */
   let active = true; let inView = true; const wake = () => { if (active && inView && view.w) world.start(); else world.stop(); }; // 목록을 먼저 열어 둔 채로 받았으면, 섬길이 보여서 크기를 잰 뒤부터
   const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; wake(); }); seen.observe(host);
-  const grown = new ResizeObserver(() => { if (view.w && host.clientWidth) { setTurn(); fitPath(); onScroll(); } }); grown.observe(closing); grown.observe(heroText);
+  const grown = new ResizeObserver(() => { if (view.w && host.clientWidth) { setHero(); setTurn(); fitPath(); onScroll(); } }); [closing, heroText, hero].forEach((el) => grown.observe(el));
   let gone = false; const off = world.onFrame(pin); layout(); wake(); document.fonts?.ready.then(() => { if (!gone) layout(true); });
   const onResize = () => layout(); window.addEventListener('resize', onResize); window.addEventListener('scroll', onScroll, { passive: true }); tags.addEventListener('focusin', onFocus);
 
