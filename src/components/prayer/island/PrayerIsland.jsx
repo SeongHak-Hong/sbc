@@ -248,7 +248,9 @@ const PrayerIsland = ({
             const h = hostRef.current.clientHeight || window.innerHeight; // 목록에서는 장면이 숨어 있어 크기가 없다
             const wide = w / h >= 1.1;
             rootRef.current.dataset.wide = wide ? '1' : '0';
-            setTiles(wide && h >= 560 && (!listMode || w >= 960)); // 목록에서는 카드 옆에 설 자리까지 있어야 한다
+            // 그림 단추 넷이 위아래로 들어갈 높이. 목록에서는 카드 옆에 설 자리까지 (글씨를 크게 쓰면 단추도 커져서 rem 으로 잰다)
+            const rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 16;
+            setTiles(wide && h >= Math.max(560, 28 * rem) && (!listMode || w >= 60 * rem));
         };
         measure();
         window.addEventListener('resize', measure);
@@ -650,7 +652,8 @@ const PrayerIsland = ({
             data-menu={tiles ? 'tile' : 'row'}
         >
             {/* 위쪽 도구. 넓은 화면에서는 첫 화면부터 보여서, 키보드로도 먼저 닿게 맨 앞에 둔다.
-                단추 셋은 화면이 넓으면 세로 그림 단추(tile), 아니면 한 줄(chip). 같은 단추가 모양만 바꿔서 초점이 남는다 */}
+                화면이 넓으면 세로 그림 단추(tile), 아니면 한 줄(chip). 같은 단추가 모양만 바꿔서 초점이 남는다.
+                '기도 부탁'은 세로일 때만 여기에 있고, 한 줄일 때는 첫 화면의 글 아래와 화면 아래에 있다 */}
             <div className={s.hud}>
                 {failed ? (
                     <span className={s.today}><Paws count={prayed.size} /><span className={s.srOnly}>오늘 걸은 섬 {prayed.size}곳</span></span>
@@ -686,6 +689,12 @@ const PrayerIsland = ({
                             {tiles && <img src={MENU_ART.list} width="40" height="40" alt="" hidden={listMode} />}
                             {tiles && <img src={MENU_ART.isle} width="40" height="40" alt="" hidden={!listMode} />}
                             <span>{listMode ? '섬으로' : '목록'}</span>
+                        </button>
+                    )}
+                    {tiles && (
+                        <button type="button" className={s.tile} onClick={(e) => onAsk(e.currentTarget)}>
+                            <img src={MENU_ART.ask} width="40" height="40" alt="" />
+                            <span>기도 부탁</span>
                         </button>
                     )}
                     {(tiles || asked) && (
@@ -732,7 +741,7 @@ const PrayerIsland = ({
                         <p className={s.heroLead}>{ISLAND.lead.map((line) => <span key={line}>{line} </span>)}</p>
                         <div ref={heroGoRef} className={s.heroActions}>
                             <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={goWalk}>섬으로 걸어가기</button>
-                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
+                            {!tiles && <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>}
                         </div>
                         {status === 'ready' && total > 0 && <p className={s.heroCount}>{ISLAND.count(total)}</p>}
                     </div>
@@ -786,10 +795,12 @@ const PrayerIsland = ({
             </div>
             <div ref={endRef} aria-hidden="true" />
 
-            <div className={s.dock}>
-                {!tiles && <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>}
-                <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
-            </div>
+            {!tiles && (
+                <div className={s.dock}>
+                    <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                    <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
+                </div>
+            )}
 
             <Papers
                 ref={papers}

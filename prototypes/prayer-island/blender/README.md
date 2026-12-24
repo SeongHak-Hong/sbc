@@ -38,7 +38,7 @@ node "$B/pets.mjs" $W "$M/pets"
 & "D:/Blender/blender.exe" -b --factory-startup --python "$B/songs.py" -- $W
 node "$B/songs.mjs" $W "src/components/prayer/island/models/songs"
 
-# PC 오른쪽 위의 단추 그림 네 장 (모두 약 15초). 이것도 홈페이지 폴더에만 넣어요
+# PC 오른쪽 위의 단추 그림 다섯 장. 이것도 홈페이지 폴더에만 넣어요
 & "D:/Blender/blender.exe" -b --factory-startup --python "$B/menu.py" -- $W
 node "$B/menu.mjs" $W "src/components/prayer/island/models/menu"
 
@@ -57,7 +57,7 @@ node "$B/tex.mjs" "$W/clouds" $M
 - `friends.py`: 친구 이름표(`MADE`)와 내보내기.
 - `pet.py`: 친구 한 마리만 구워요. 모양과 색을 다듬을 때 써요.
 - `songs.py`: 찬양 고르는 창의 오르골 그림. 통과 태엽은 같고 위에 올린 것만 곡마다 달라요 (성경과 촛불, 꽃나무와 파랑새, 하트를 안은 어린양, 십자가 아래 내려놓은 보따리). 화면에는 그림만 쓰고 모델은 넣지 않아요.
-- `menu.py`: PC 오른쪽 위의 단추 그림. 음표(찬양 듣기), 목록판(목록), 작은 섬(섬으로), 하트를 붙인 편지(내 기도).
+- `menu.py`: PC 오른쪽 위의 단추 그림. 음표(찬양 듣기), 목록판(목록), 작은 섬(섬으로), 모은 두 손(기도 부탁), 하트를 붙인 편지(내 기도).
 - 꽃밭은 `build.py`의 `flower_bed`(흙과 돌 테두리)와 `bed_bloom`(꽃 한 송이)이에요. 꽃 자리 스물여섯 곳은 `BED`로 함께 내보내고, 몇 송이가 피어 있을지는 화면에서 정해요.
 - `clouds.js`, `clouds.html`: 구름 굽기. 크고 작은 덩이를 쌓아 부피를 만들고 햇빛이 스며드는 정도를 계산해요. 색은 넣지 않고 빛의 세기만 담아서, 낮과 저녁을 그림 한 벌로 써요.
 - `tex.mjs`: 구운 구름을 화면용 세 장으로 묶어요. `horizon.webp`(지평선에 솟은 먼 구름), `puffs.webp`(섬을 받치는 구름), `sea.webp`(구름바다). `grain.webp`는 풀밭과 물결에 쓰는 무늬라 따로 굽지 않아요.

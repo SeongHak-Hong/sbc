@@ -9,7 +9,7 @@ const FAR = { wide: 6.8, tall: 8.4 }; // 이름표가 보이고 섬을 누를 �
 const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /**
- * els: { root 페이지, host 캔버스 자리, hero 첫 화면, heroText 첫 화면 글, heroGo 그 안의 단추 줄, trail 섬길 길이, closing 마무리 글, tags 이름표 목록, menu 위쪽 도구의 단추 셋 }
+ * els: { root 페이지, host 캔버스 자리, hero 첫 화면, heroText 첫 화면 글, heroGo 그 안의 단추 줄, trail 섬길 길이, closing 마무리 글, tags 이름표 목록, menu 위쪽 도구의 단추들 }
  * 불러오는 동안 페이지를 떠나면(signal) null 을 돌려주고, 3D 를 쓸 수 없는 기기면 오류를 던져요.
  */
 export async function mountStage({ els, isles, pet, eve, flowers, reduced, signal, onProgress, onLost, onShape }) {

@@ -26,6 +26,7 @@ import rabbitFace from './models/pets/rabbit-face.webp';
 import flower from './models/pets/gift-flower.webp';
 import lamp from './models/pets/gift-lamp.webp';
 import tea from './models/pets/gift-tea.webp';
+import menuAsk from './models/menu/ask.webp';
 import menuIsle from './models/menu/isle.webp';
 import menuList from './models/menu/list.webp';
 import menuMine from './models/menu/mine.webp';
@@ -41,5 +42,5 @@ export const PET_GLB = { bear: bearGlb, cat: catGlb, dog: dogGlb, fox: foxGlb, l
 export const PET_ART = { bear, cat, dog, fox, lamb, rabbit };
 export const PET_FACE = { bear: bearFace, cat: catFace, dog: dogFace, fox: foxFace, lamb: lambFace, rabbit: rabbitFace };
 export const GIFT_ART = { flower, tea, lamp };
-export const MENU_ART = { song: menuSong, list: menuList, isle: menuIsle, mine: menuMine };
+export const MENU_ART = { song: menuSong, list: menuList, isle: menuIsle, ask: menuAsk, mine: menuMine };
 export const SONG_ART = { all: songAll, hour: songHour, world: songWorld, love: songLove, friend: songFriend };
