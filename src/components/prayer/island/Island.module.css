@@ -697,6 +697,23 @@ button.today:active {
     transform: scale(0.97);
 }
 
+/* 내 기도(부탁한 적이 있는 기기에서만): 넓은 화면의 첫 화면에서만. 섬길과 목록에서는 아래 단추에 있다 */
+.chipMine {
+    display: none;
+    white-space: nowrap;
+    transition: opacity 0.3s ease, visibility 0s, transform 0.2s ease;
+}
+
+.root[data-view='isle'][data-wide='1'] .chipMine {
+    display: grid;
+}
+
+.root[data-view='isle'][data-wide='1'][data-at='trail'] .chipMine {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
 /* 찬양 단추: 섬길에서는 음표만. 넓은 화면의 첫 화면과 목록에서는 글자까지 펼친다 */
 .chipIcon {
     grid-template-columns: 48px 0fr;
@@ -1341,8 +1358,8 @@ button.today:active {
     bottom: 2.5rem;
 }
 
-/* 넓은 화면의 찬양 듣기는 오른쪽 위에 있다 (.hud) */
-.root[data-wide='1'] .listen {
+/* 넓은 화면의 찬양 듣기와 내 기도는 오른쪽 위에 있다 (.hud) */
+.root[data-wide='1'] .heroPair {
     display: none;
 }
 
@@ -1575,6 +1592,8 @@ button.today:active {
     .dock,
     .today,
     .chip,
+    .chipMine,
+    .root[data-view='isle'][data-wide='1'][data-at='trail'] .chipMine,
     .chipIcon,
     .chipWord,
     .tagBtn,

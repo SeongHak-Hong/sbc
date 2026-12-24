@@ -652,6 +652,9 @@ const PrayerIsland = ({
                         <Paws count={prayed.size} />
                     </button>
                 )}
+                {asked && (
+                    <button type="button" className={`${s.chip} ${s.chipMine}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                )}
                 <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-haspopup="dialog" aria-label={sound ? '찬양 고르기와 끄기' : '찬양 듣기'} onClick={(e) => openSongs(e.currentTarget)}>
                     {sound ? <Beat /> : <NoteIcon />}
                     <span className={s.chipWord}><span>{sound ? '찬양 고르기' : '찬양 듣기'}</span></span>
