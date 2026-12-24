@@ -63,10 +63,12 @@ const WIDE = [
   [['mail', .50, .20, .45, .68, -.25], ['crumbs', .95, .05, -.85, .74, .6]],
   [['spring', .64, .00, .00, .86, -.2], ['crumb', .16, .30, -1.65, .52, 0]],
 ];
-// 마을 섬 곁: [모양, x, 높이, z, 크기, 돌린 각]. 십자가 뒤 하늘은 비워 둬요
+// 마을 섬 곁: [모양, x, 높이, z, 크기, 돌린 각]. 십자가 뒤 하늘과, 넓은 화면의 오른쪽 위(그림 단추 자리)는 비워 둬요
 const HOME = {
   tall: [['shroom', 3.02, -.12, 5.15, .50, -.3], ['crumbs', -3.02, .02, 4.75, .40, 0], ['crumb', 3.55, .42, 3.30, .34, 1], ['pines', -4.35, 1.75, -6.6, .52, .3], ['bloom', 4.45, 1.55, -5.6, .50, 0], ['crumb', 3.75, 2.55, -7.4, .56, 2]],
-  wide: [['mail', -4.70, .10, 2.95, .66, .3], ['crumbs', -7.15, .05, 2.75, .60, 0], ['swing', 4.72, 1.05, -5.6, .62, -.2], ['crumb', 3.72, -.05, 3.05, .52, 1], ['bloom', -4.55, 1.95, -6.2, .46, .2], ['crumb', -3.70, 2.75, -7.0, .50, 2]],
+  wide: [['mail', -4.70, .10, 2.95, .66, .3], ['crumbs', -7.15, .05, 2.75, .60, 0], ['swing', -4.42, 1.98, -6.6, .50, -.2], ['crumb', 3.72, -.05, 3.05, .52, 1], ['bloom', 4.98, .50, -5.6, .50, .2], ['crumb', -3.70, 2.75, -7.0, .50, 2]],
+  // 눕힌 휴대폰: 그림 단추가 없으니 오른쪽 위에도 띄우고, 왼쪽은 글에 내줘요
+  low: [['mail', -4.70, .10, 2.95, .66, .3], ['crumbs', -7.15, .05, 2.75, .60, 0], ['swing', 4.72, 1.05, -5.6, .62, -.2], ['crumb', 3.72, -.05, 3.05, .52, 1], ['bloom', -4.55, 1.95, -6.2, .46, .2], ['crumb', -3.70, 2.75, -7.0, .50, 2]],
 };
 /** 작은 섬들을 띄워요. set(섬들, 화면 꼴) 로 자리를 잡고, step(t, 보고 있는 자리) 로 물에 뜬 듯 천천히 오르내려요. lamps: 저녁에 켤 불빛 [x, y, z, 크기] */
 export function drift(scene, GEO, INFO) {
@@ -79,8 +81,8 @@ export function drift(scene, GEO, INFO) {
         const list = (pool[k] ||= []); const n = (used[k] = (used[k] || 0) + 1); const m = list[n - 1] || (list.push(make(k)), list[n - 1]); m.scale.setScalar(s); m.rotation.set(0, yaw * flip, 0); m.position.set(x, y, z); m.updateMatrix(); on.push({ m, y, z, ph: x * 1.7 + z * .9 });
         (INFO[`mini_${k}`].lamps || []).forEach((l) => { const v = new V3(l[0], l[1], l[2]).applyMatrix4(m.matrix); lamps.push([v.x, v.y, v.z, l[3] * s * 1.7]); });
       };
-      const long = L.W / L.H; const hide = { crumbs: L.wide && long < 1.42, mail: L.low && long < 1.9, bloom: L.low && long < 1.9 }; // 첫 화면의 글이 그 자리까지 내려오는 화면(태블릿 가로, 눕힌 작은 휴대폰)에서는 띄우지 않아요
-      (L.wide ? HOME.wide : HOME.tall).forEach((d) => { if (!hide[d[0]]) put(d, d[1], d[2], d[3]); });
+      const long = L.W / L.H; const hide = { crumbs: L.wide && long < 1.42, mail: L.wide && long < (L.low ? 1.9 : 1.6), bloom: L.low ? long < 1.9 : L.tight }; // 첫 화면의 글이나 오른쪽 위 그림 단추가 그 자리까지 내려오는 화면(태블릿 가로, 낮은 창, 눕힌 작은 휴대폰)에서는 띄우지 않아요
+      (L.low ? HOME.low : L.wide ? HOME.wide : HOME.tall).forEach((d) => { if (!hide[d[0]]) put(d, d[1], d[2], d[3]); });
       const edge = L.side + 1.84; const room = Math.max(.9, L.W / 2 - edge);
       node.forEach((n) => (L.wide ? WIDE : TALL)[n.i % 8].forEach((d) => put(d, n.s * (L.wide ? edge + room * d[1] : d[1]), d[2], n.pos.z + d[3], n.s)));
       Object.entries(pool).forEach(([k, list]) => list.forEach((m, i) => { if (i >= (used[k] || 0)) m.visible = false; })); return lamps;

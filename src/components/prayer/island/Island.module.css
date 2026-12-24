@@ -1,5 +1,5 @@
 /* 중보기도 '기도 섬' (/prayer). 시안 prototypes/prayer-island 의 모양 그대로, 색과 글자는 index.css 토큰(--island-* · --t-*).
-   자리와 상태는 data- 속성으로 받는다. React 가 적는 것: data-view(isle·list) time(day·eve) ready scene paper.
+   자리와 상태는 data- 속성으로 받는다. React 가 적는 것: data-view(isle·list) time(day·eve) ready scene paper menu(tile: 세로 그림 단추 · row: 한 줄).
    stage.js 와 스크롤이 바로 적는 것: data-wide(가로로 긴 화면) at(hero·trail) head(머리말이 보이는지) ask(마무리 단추가 보이는지) end(푸터에 닿았는지).
    전역 p · h1 · h2 · button 모양이 따라오지 않게, 글자 칸마다 여백과 크기를 네 방향 모두 적는다. */
 
@@ -191,6 +191,7 @@
 .petBtn:focus-visible,
 .close:focus-visible,
 .chip:focus-visible,
+.tile:focus-visible,
 button.today:focus-visible {
     outline: 3px solid var(--color-accent-sky);
     outline-offset: 3px;
@@ -561,7 +562,7 @@ button.today:focus-visible {
     color: var(--island-ink-eve);
 }
 
-/* ---------- 위쪽 도구: 오늘 걸은 섬 · 소리 · 목록 ---------- */
+/* ---------- 위쪽 도구: 오늘 걸은 섬 · 찬양 · 목록 · 내 기도 ---------- */
 .hud {
     position: fixed;
     top: calc(var(--head) + 0.25rem);
@@ -597,7 +598,7 @@ button.today:focus-visible {
     transition: opacity 0.2s ease, transform 0.2s ease, visibility 0s 0.2s;
 }
 
-.hud > * {
+.hud button {
     pointer-events: auto;
 }
 
@@ -609,6 +610,7 @@ button.today:focus-visible {
 
 .today {
     composes: reset;
+    order: -2;
     display: flex;
     align-items: center;
     gap: 0.625rem;
@@ -674,6 +676,11 @@ button.today:focus-visible {
     100% { transform: scale(1); }
 }
 
+/* 한 줄일 때는 단추가 .hud 에 바로 놓인 것처럼 */
+.menu {
+    display: contents;
+}
+
 .chip {
     composes: reset;
     display: grid;
@@ -697,8 +704,9 @@ button.today:active {
     transform: scale(0.97);
 }
 
-/* 내 기도(부탁한 적이 있는 기기에서만): 넓은 화면의 첫 화면에서만. 섬길과 목록에서는 아래 단추에 있다 */
+/* 한 줄일 때의 내 기도(부탁한 적이 있는 기기에서만): 눕힌 휴대폰의 첫 화면에서만. 섬길과 목록에서는 아래 단추에 있다 */
 .chipMine {
+    order: -1; /* 맨 왼쪽: 섬길에서 사라져도 다른 단추가 움직이지 않게 */
     display: none;
     white-space: nowrap;
     transition: opacity 0.3s ease, visibility 0s, transform 0.2s ease;
@@ -714,7 +722,7 @@ button.today:active {
     transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 
-/* 찬양 단추: 섬길에서는 음표만. 넓은 화면의 첫 화면과 목록에서는 글자까지 펼친다 */
+/* 한 줄일 때의 찬양 단추: 섬길에서는 음표만. 눕힌 휴대폰의 첫 화면과 넓은 목록에서는 글자까지 펼친다 */
 .chipIcon {
     grid-template-columns: 48px 0fr;
     column-gap: 0; /* 전역 button 의 gap 이 따라오지 않게 */
@@ -750,7 +758,79 @@ button.today:active {
     height: 24px;
 }
 
-/* ---------- 아래 단추: 내 기도 · 기도 부탁하기. 섬길을 걷는 동안과 목록에서만 ---------- */
+/* 넓고 낮지 않은 화면: 그림 아래 글자를 둔 단추 셋을 오른쪽에 세운다. 첫 화면 · 섬길 · 목록에서 늘 같은 자리, 같은 모양 */
+.root[data-menu='tile'] .hud {
+    align-items: flex-start;
+}
+
+.root[data-menu='tile'] .menu {
+    display: grid;
+    gap: 0.5rem;
+}
+
+.tile {
+    composes: reset;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.1875rem;
+    width: 5rem;
+    height: 5rem;
+    border-radius: 26px;
+    background-color: var(--island-glass);
+    font-size: var(--t-body);
+    font-weight: 500;
+    line-height: 1.2;
+    white-space: nowrap;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: opacity 0.3s ease, visibility 0s, transform 0.2s ease;
+}
+
+.tile img {
+    display: block;
+    width: 2.5rem;
+    height: 2.5rem;
+    object-fit: contain;
+}
+
+.tile img[hidden] {
+    display: none;
+}
+
+/* 찬양이 흐르는 동안 음표가 살랑인다 */
+.tile img[data-on] {
+    transform-origin: 50% 90%;
+    animation: sway 0.9s ease-in-out infinite alternate;
+}
+
+@keyframes sway {
+    from { transform: rotate(-7deg); }
+    to { transform: rotate(7deg); }
+}
+
+.tile:active {
+    transform: scale(0.97);
+}
+
+/* 내 기도: 부탁한 적이 없는 기기에서는 걷기 시작하면 나온다 (맨 아래라 위의 단추는 움직이지 않는다) */
+.root[data-view='isle']:not([data-at='trail']) .tile[data-later] {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
+}
+
+/* 목록에서는 카드 옆이라 글을 가리지 않는다. 내려도 제자리에 머물다가 페이지가 끝나면 함께 올라간다 */
+.root[data-menu='tile'][data-view='list'] .hud {
+    bottom: 0;
+}
+
+.root[data-menu='tile'][data-view='list'] .menu {
+    position: sticky;
+    top: calc(var(--head) + 0.5rem);
+}
+
+/* ---------- 아래 단추: 내 기도(위에 그림 단추가 없을 때) · 기도 부탁하기. 섬길을 걷는 동안과 목록에서만 ---------- */
 .dock {
     position: fixed;
     left: var(--gutter);
@@ -1541,11 +1621,13 @@ button.today:active {
 
 @media (hover: hover) and (pointer: fine) {
     .chip:hover,
+    .tile:hover,
     button.today:hover {
         transform: translateY(-2px);
     }
 
     .chip:active,
+    .tile:active,
     button.today:active {
         transform: scale(0.97);
     }
@@ -1563,6 +1645,7 @@ button.today:active {
     .root .glass,
     .today,
     .chip,
+    .tile,
     .state {
         background-color: var(--color-white);
     }
@@ -1596,6 +1679,8 @@ button.today:active {
     .root[data-view='isle'][data-wide='1'][data-at='trail'] .chipMine,
     .chipIcon,
     .chipWord,
+    .tile,
+    .root[data-view='isle']:not([data-at='trail']) .tile[data-later],
     .tagBtn,
     .card,
     .gift,
@@ -1606,6 +1691,8 @@ button.today:active {
 
     .chip:hover,
     .chip:active,
+    .tile:hover,
+    .tile:active,
     button.today:hover,
     button.today:active,
     .card:hover,
@@ -1614,6 +1701,10 @@ button.today:active {
     .petBtn:active,
     .song:active {
         transform: none;
+    }
+
+    .tile img[data-on] {
+        animation: none;
     }
 
     .beat i {

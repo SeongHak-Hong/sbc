@@ -6,13 +6,14 @@ import { createWorld } from './world.js';
 
 const TILT = (41 * Math.PI) / 180; // 섬길을 내려다보는 각: 페이지를 1px 내리면 섬길을 얼마나 걷는지 셈할 때 써요
 const FAR = { wide: 6.8, tall: 8.4 }; // 이름표가 보이고 섬을 누를 수 있는 거리
+const smooth = (x) => { const t = Math.min(1, Math.max(0, x)); return t * t * (3 - 2 * t); };
 
 /**
- * els: { root 페이지, host 캔버스 자리, hero 첫 화면, heroText 첫 화면 글, heroGo 그 안의 단추 줄, trail 섬길 길이, closing 마무리 글, tags 이름표 목록 }
+ * els: { root 페이지, host 캔버스 자리, hero 첫 화면, heroText 첫 화면 글, heroGo 그 안의 단추 줄, trail 섬길 길이, closing 마무리 글, tags 이름표 목록, menu 위쪽 도구의 단추 셋 }
  * 불러오는 동안 페이지를 떠나면(signal) null 을 돌려주고, 3D 를 쓸 수 없는 기기면 오류를 던져요.
  */
 export async function mountStage({ els, isles, pet, eve, flowers, reduced, signal, onProgress, onLost, onShape }) {
-  const { root, host, hero, heroText, heroGo, trail, closing, tags } = els;
+  const { root, host, hero, heroText, heroGo, trail, closing, tags, menu } = els;
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
   let world = null;
   try { world = await createWorld({ canvas, isles, pet, reduced, signal, onProgress, onLost }); } finally { if (!world) canvas.remove(); }
@@ -54,9 +55,12 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   function syncTags() { list = [...tags.querySelectorAll('[data-isle]')].map((el) => { const b = el.firstElementChild; return { el, id: el.dataset.isle, w: b.offsetWidth, h: b.offsetHeight, on: null }; }); }
   const mouse = matchMedia('(hover: hover) and (pointer: fine)'); // 마우스 화면에서는 위쪽 도구가 늘 제자리에 있다 (Island.module.css .hud)
   function pin() {
-    if (world.mode !== 'walk' && root.dataset.scene === '1') return; const { node, project, me, L } = world; const top = (root.dataset.head === '0' && !mouse.matches ? 60 : 116) - view.lift; const away = far();
+    if (world.mode !== 'walk' && root.dataset.scene === '1') return; const { node, project, me, L } = world;
+    // 오른쪽 위에 세운 그림 단추 곁에서는 이름표가 왼쪽으로 비켜서요 (한 줄일 때는 폭이 0). 단추 아래로 내려오면서 천천히 제자리로 돌아가요
+    const box = menu.getBoundingClientRect(); const side = box.width ? view.w - box.left : 0; const below = box.bottom - view.lift; const edge = (y) => view.w - side * (1 - smooth((y - below) / 170));
+    const top = (root.dataset.head === '0' && !mouse.matches ? 60 : 116) - view.lift; const away = far();
     list.forEach((t) => {
-      const n = node.find((q) => q.id === t.id); if (!n) return; const q = project(n.top.x, n.top.y + .12, n.top.z); const half = t.w / 2; const x = Math.min(view.w - half - 10, Math.max(half + 10, q.x));
+      const n = node.find((q) => q.id === t.id); if (!n) return; const q = project(n.top.x, n.top.y + .12, n.top.z); const half = t.w / 2; const x = Math.min(edge(q.y - t.h) - half - 10, Math.max(half + 10, q.x));
       const on = -q.d < away && q.y - t.h - top > 16 && q.y < view.h + t.h + 20; if (on !== t.on) { t.on = on; t.el.toggleAttribute('data-on', on); } if (q.y < -200 || q.y > view.h + 300) return;
       t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0)`; t.el.style.setProperty('--tail', `${Math.max(-half + 22, Math.min(half - 22, q.x - x)).toFixed(0)}px`);
     });

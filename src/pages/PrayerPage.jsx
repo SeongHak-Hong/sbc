@@ -89,7 +89,7 @@ const PrayerPage = () => {
         returnRef.current = null;
         sceneRef.current = null;
         if (opener?.isConnected) opener.focus({ preventScroll: true });
-        else if (opener) islandRef.current?.focusHero();
+        if (opener && document.activeElement !== opener) islandRef.current?.focusHero(); // 눌렀던 단추가 없어졌거나 숨었을 때
         if (scene) setTimeout(() => islandRef.current?.[scene.kind](scene.id), 0);
     };
 

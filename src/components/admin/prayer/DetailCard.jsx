@@ -191,7 +191,7 @@ const DetailCard = ({ prayer: p, today, busy = false, onAct }) => {
                 <p className={s.key}>{formatKey(mode.key)}</p>
                 <p className={s.hint}>
                     {mode.first
-                        ? '홈페이지 중보기도 화면을 조금 내리면 아래에 ‘내\u00a0기도’\u2060가 나와요. 거기서 ‘불러오기’\u2060를 누르고 이 번호를 적으시면 돼요. 이 창을 닫으면 다시 볼 수 없어요.'
+                        ? '홈페이지 중보기도 화면을 조금 내리면 ‘내\u00a0기도’ 버튼이 나와요. 거기서 ‘불러오기’\u2060를 누르고 이 번호를 적으시면 돼요. 이 창을 닫으면 다시 볼 수 없어요.'
                         : `기도 ${mode.count}개가 새 열쇠로 옮겨 갔어요. 이 창을 닫으면 다시 볼 수 없어요. 예전 열쇠는 이제 쓸 수 없어요.`}
                 </p>
                 <div className={s.actions}>

@@ -6,7 +6,7 @@ from mathutils import Vector, Matrix, Euler
 a = sys.argv[sys.argv.index('--') + 1:]; OUT, ONLY = a[0], a[1:]
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 bpy.ops.wm.read_factory_settings(use_empty=True)
-from kit import Kit, Surf, hexc, mix, smooth
+from kit import Kit, Surf, heart, hexc, mix, smooth
 import garden
 V = Vector; RAD = math.radians; sc = bpy.context.scene
 
@@ -46,22 +46,6 @@ def candle(k, x, y, h):
     k.lathe([(0, .02), (.056, .02), (.056, h - .02), (.050, h - .004), (.040, h), (.020, h - .010), (0, h - .012)], ('#FFFBEF', '#F3E2C8'), loc=(x, y, TOP), seg=36)
     for t, dz, r in ((200, .030, .017), (262, .055, .020), (318, .024, .015)): k.ball((x + math.cos(RAD(t)) * .054, y + math.sin(RAD(t)) * .054, TOP + h - dz), (r, r, r * 2.1), ('#FFFBEF', '#F6E7D0'), seg=14, ring=9)
     k.tube([(x, y, TOP + h - .02), (x + .003, y, TOP + h + .030)], .007, '#6B5548', 8)
-def heart(k, p, w, rot, color):
-    pts = []
-    for i in range(72): t = i / 72 * math.tau; pts.append((16 * math.sin(t) ** 3 / 32 * w, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 32 * w))
-    n = 9      # 가운데로 갈수록 볼록하게 부푼 하트
-    import bmesh
-    t = bmesh.new(); rings = []
-    for s in (-1, 1):
-        for i in range(n):
-            u = i / n; g = math.cos(u * math.pi / 2) ** .62; y = s * math.sin(u * math.pi / 2) * w * .235
-            if s == 1 and i == 0: rings.append(rings[0]); continue
-            b = smooth(u * 1.25); rings.append([t.verts.new((mix((x,) * 3, (math.sin(i / 72 * math.tau) * .43 * w,) * 3, b)[0] * g, y, (mix((z,) * 3, (math.cos(i / 72 * math.tau) * .40 * w,) * 3, b)[0] - .02 * w) * g + .02 * w)) for i, (x, z) in enumerate(pts)])
-        c = t.verts.new((0, s * w * .235, .02 * w)); R = rings[-n:]
-        for A, B in zip(R, R[1:]):
-            for i in range(72): j = (i + 1) % 72; t.faces.new((A[i], A[j], B[j], B[i]))
-        for i in range(72): t.faces.new((R[-1][i], R[-1][(i + 1) % 72], c))
-    bmesh.ops.recalc_face_normals(t, faces=t.faces); k._add(t, k.M(p, rot), color, 'heart')
 def bird(k, p, s, deg):
     k.G = Matrix.Translation(p) @ Euler((0, 0, RAD(deg))).to_matrix().to_4x4() @ Matrix.Scale(s, 4); BLUE, DEEP = ('#9CCBF0', '#5E9FD8'), ('#6FAEE2', '#3F7FBE')
     body = Surf((0, 0, .30), [((0, .04, .26), (.235, .27, .235)), ((0, -.07, .50), (.195, .195, .185))], .16)

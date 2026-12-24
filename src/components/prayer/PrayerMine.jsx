@@ -211,7 +211,7 @@ export const PrayerKeySend = ({ titleId, keyValue, onBack, onToast }) => {
         <div className={ui.body}>
             <BackToMine onBack={onBack} />
             <h2 id={titleId} className={ui.title}>다른 기기로 보내기</h2>
-            <p className={ui.lead}>다른 기기에서 중보기도 화면을 조금 내리면 아래에 ‘내&nbsp;기도’&#8288;가 나와요. 거기서 ‘불러오기’&#8288;를 누르고 이 번호를 적으면 돼요.</p>
+            <p className={ui.lead}>다른 기기에서 중보기도 화면을 조금 내리면 ‘내&nbsp;기도’ 버튼이 나와요. 거기서 ‘불러오기’&#8288;를 누르고 이 번호를 적으면 돼요.</p>
             <div className={ui.keyCopy}>
                 <p className={ui.keyNum}>{shown}</p>
                 <button type="button" className={`${ui.btn} ${ui.btnSecondary}`} onClick={copy}>번호 복사</button>

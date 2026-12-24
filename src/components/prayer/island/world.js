@@ -393,7 +393,7 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
   /* ── 크기 ── */
   let quality = 1; let dpr = 1; let topY = 70;
   function resize(w, h, top = 70) {
-    size.w = w; size.h = h; const a = w / h; const wide = a >= 1.1; L.wide = wide; L.low = wide && h < 560;
+    size.w = w; size.h = h; const a = w / h; const wide = a >= 1.1; L.wide = wide; L.low = wide && h < 560; L.tight = wide && (h < top * 12.8 || a < 1.5); /* 오른쪽 위 그림 단추 아래에 작은 섬이 들어갈 자리가 없는 화면. top(4rem)으로 재서, 글씨를 크게 쓰면 단추가 커지는 만큼 함께 */
     if (wide) { L.H = 9.9; L.W = L.H * a; L.side = clamp(L.W * .5 - 2.6, 3.3, 3.95); L.D = 3.45; L.z0 = 7.9; L.rot = .46; }
     else { L.W = 5.85 * Math.max(1, (a / .46) ** .35); L.H = L.W / a; L.side = .95; L.D = 6.35; L.z0 = 8.5; L.rot = .16; L.A = 1.95; }
     U.uCurve.value = wide ? .021 : .0175; U.uHazeR.value.set(wide ? 9 : 11, wide ? 20 : 26);

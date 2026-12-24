@@ -4,7 +4,7 @@ import { useReducedMotion } from 'framer-motion';
 import { GIFTS, HELLO, ISLAND, TUESDAY, VERSE } from '../../../content/prayer';
 import { deviceStore } from '../../../lib/prayers';
 import { jumpPage, lockPage } from '../pageHold';
-import { PET_FACE } from './assets';
+import { MENU_ART, PET_FACE } from './assets';
 import { Beat, NoteIcon, Paws, TagFace } from './IslandBits';
 import IslandList, { State } from './IslandList';
 import Papers from './IslandPapers';
@@ -79,6 +79,7 @@ const PrayerIsland = ({
     const [stage3d, setStage3d] = useState('loading'); // 'loading' | 'ready' | 'failed'
     const [slow, setSlow] = useState(false);
     const [shape, setShape] = useState({ wide: false, low: false });
+    const [tiles, setTiles] = useState(false); // 위쪽 도구를 세로 그림 단추로 세울 자리가 있는지 (넓고 낮지 않은 화면)
     const [open, setOpen] = useState(null); // 'letter' | 'done' | 'bell' | 'pets' | 'songs'
     const [scene, setScene] = useState(false); // 섬 앞에 가 있는 동안 (첫 화면 글 · 이름표 · 위쪽 도구를 치운다)
     const [letterId, setLetterId] = useState(null);
@@ -99,6 +100,7 @@ const PrayerIsland = ({
     const closingRef = useRef(null);
     const endRef = useRef(null);
     const tagsRef = useRef(null);
+    const menuRef = useRef(null);
     const papers = useRef({});
     const stageRef = useRef(null);
     const openerRef = useRef(null);
@@ -169,6 +171,7 @@ const PrayerIsland = ({
                 trail: trailRef.current,
                 closing: closingRef.current,
                 tags: tagsRef.current,
+                menu: menuRef.current,
             },
             isles: now.isles,
             pet: now.pet,
@@ -241,8 +244,11 @@ const PrayerIsland = ({
     /* ── 화면 모양과 자리 (3D 가 뜨기 전에도 첫 화면 글이 제자리에 있게) ── */
     useLayoutEffect(() => {
         const measure = () => {
-            const { clientWidth: w, clientHeight: h } = hostRef.current;
-            if (w && h) rootRef.current.dataset.wide = w / h >= 1.1 ? '1' : '0';
+            const w = rootRef.current.clientWidth;
+            const h = hostRef.current.clientHeight || window.innerHeight; // 목록에서는 장면이 숨어 있어 크기가 없다
+            const wide = w / h >= 1.1;
+            rootRef.current.dataset.wide = wide ? '1' : '0';
+            setTiles(wide && h >= 560 && (!listMode || w >= 960)); // 목록에서는 카드 옆에 설 자리까지 있어야 한다
         };
         measure();
         window.addEventListener('resize', measure);
@@ -641,8 +647,10 @@ const PrayerIsland = ({
             data-ready={ready ? '1' : '0'}
             data-scene={scene ? '1' : '0'}
             data-paper={open ? '1' : '0'}
+            data-menu={tiles ? 'tile' : 'row'}
         >
-            {/* 위쪽 도구. 넓은 화면에서는 첫 화면부터 보여서, 키보드로도 먼저 닿게 맨 앞에 둔다 */}
+            {/* 위쪽 도구. 넓은 화면에서는 첫 화면부터 보여서, 키보드로도 먼저 닿게 맨 앞에 둔다.
+                단추 셋은 화면이 넓으면 세로 그림 단추(tile), 아니면 한 줄(chip). 같은 단추가 모양만 바꿔서 초점이 남는다 */}
             <div className={s.hud}>
                 {failed ? (
                     <span className={s.today}><Paws count={prayed.size} /><span className={s.srOnly}>오늘 걸은 섬 {prayed.size}곳</span></span>
@@ -652,16 +660,41 @@ const PrayerIsland = ({
                         <Paws count={prayed.size} />
                     </button>
                 )}
-                {asked && (
-                    <button type="button" className={`${s.chip} ${s.chipMine}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
-                )}
-                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-haspopup="dialog" aria-label={sound ? '찬양 고르기와 끄기' : '찬양 듣기'} onClick={(e) => openSongs(e.currentTarget)}>
-                    {sound ? <Beat /> : <NoteIcon />}
-                    <span className={s.chipWord}><span>{sound ? '찬양 고르기' : '찬양 듣기'}</span></span>
-                </button>
-                {!failed && (
-                    <button type="button" className={s.chip} onClick={toggleView}>{listMode ? '섬으로' : '목록'}</button>
-                )}
+                <div ref={menuRef} className={s.menu}>
+                    <button
+                        type="button"
+                        className={tiles ? s.tile : `${s.chip} ${s.chipIcon}`}
+                        aria-haspopup="dialog"
+                        aria-label={sound ? `${tiles ? '곡' : '찬양'} 고르기와 끄기` : '찬양 듣기'}
+                        onClick={(e) => openSongs(e.currentTarget)}
+                    >
+                        {tiles ? (
+                            <>
+                                <img src={MENU_ART.song} width="40" height="40" alt="" data-on={sound ? '' : undefined} />
+                                <span>{sound ? '곡 고르기' : '찬양 듣기'}</span>
+                            </>
+                        ) : (
+                            <>
+                                {sound ? <Beat /> : <NoteIcon />}
+                                <span className={s.chipWord}><span>{sound ? '찬양 고르기' : '찬양 듣기'}</span></span>
+                            </>
+                        )}
+                    </button>
+                    {!failed && (
+                        <button type="button" className={tiles ? s.tile : s.chip} onClick={toggleView}>
+                            {/* 그림 두 장을 함께 받아 두어, 처음 바꿀 때도 빈 칸이 보이지 않게 */}
+                            {tiles && <img src={MENU_ART.list} width="40" height="40" alt="" hidden={listMode} />}
+                            {tiles && <img src={MENU_ART.isle} width="40" height="40" alt="" hidden={!listMode} />}
+                            <span>{listMode ? '섬으로' : '목록'}</span>
+                        </button>
+                    )}
+                    {(tiles || asked) && (
+                        <button type="button" className={tiles ? s.tile : `${s.chip} ${s.chipMine}`} data-later={asked ? undefined : ''} onClick={(e) => onMine(e.currentTarget)}>
+                            {tiles && <img src={MENU_ART.mine} width="40" height="40" alt="" />}
+                            <span>내 기도</span>
+                        </button>
+                    )}
+                </div>
             </div>
 
             <div className={s.isle}>
@@ -754,7 +787,7 @@ const PrayerIsland = ({
             <div ref={endRef} aria-hidden="true" />
 
             <div className={s.dock}>
-                <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                {!tiles && <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>}
                 <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
             </div>
 

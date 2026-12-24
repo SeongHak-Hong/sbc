@@ -151,3 +151,20 @@ class Kit:
         if pivot:
             p = Vector(pivot); me.transform(Matrix.Translation(-p)); ob.location = p
         return ob
+
+def heart(k, p, w, rot, color):
+    """도톰한 하트. p: 가운데, w: 너비"""
+    pts = []
+    for i in range(72): t = i / 72 * math.tau; pts.append((16 * math.sin(t) ** 3 / 32 * w, (13 * math.cos(t) - 5 * math.cos(2 * t) - 2 * math.cos(3 * t) - math.cos(4 * t)) / 32 * w))
+    n = 9      # 가운데로 갈수록 볼록하게 부푼 하트
+    t = bmesh.new(); rings = []
+    for s in (-1, 1):
+        for i in range(n):
+            u = i / n; g = math.cos(u * math.pi / 2) ** .62; y = s * math.sin(u * math.pi / 2) * w * .235
+            if s == 1 and i == 0: rings.append(rings[0]); continue
+            b = smooth(u * 1.25); rings.append([t.verts.new((mix((x,) * 3, (math.sin(i / 72 * math.tau) * .43 * w,) * 3, b)[0] * g, y, (mix((z,) * 3, (math.cos(i / 72 * math.tau) * .40 * w,) * 3, b)[0] - .02 * w) * g + .02 * w)) for i, (x, z) in enumerate(pts)])
+        c = t.verts.new((0, s * w * .235, .02 * w)); R = rings[-n:]
+        for A, B in zip(R, R[1:]):
+            for i in range(72): j = (i + 1) % 72; t.faces.new((A[i], A[j], B[j], B[i]))
+        for i in range(72): t.faces.new((R[-1][i], R[-1][(i + 1) % 72], c))
+    bmesh.ops.recalc_face_normals(t, faces=t.faces); k._add(t, k.M(p, rot), color, 'heart')
