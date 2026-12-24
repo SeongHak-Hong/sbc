@@ -89,6 +89,7 @@ const PrayerPage = () => {
         returnRef.current = null;
         sceneRef.current = null;
         if (opener?.isConnected) opener.focus({ preventScroll: true });
+        else if (opener) islandRef.current?.focusHero();
         if (scene) setTimeout(() => islandRef.current?.[scene.kind](scene.id), 0);
     };
 
@@ -524,6 +525,7 @@ const PrayerPage = () => {
                 prayed={prayed}
                 cheered={cheered}
                 joyed={joyed}
+                asked={Boolean(key)}
                 paused={sheetOpen}
                 onPray={pray}
                 onCheer={cheer}

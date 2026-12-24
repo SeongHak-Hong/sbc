@@ -8,11 +8,11 @@ const TILT = (41 * Math.PI) / 180; // 섬길을 내려다보는 각: 페이지�
 const FAR = { wide: 6.8, tall: 8.4 }; // 이름표가 보이고 섬을 누를 수 있는 거리
 
 /**
- * els: { root 페이지, host 캔버스 자리, hero 첫 화면, heroText 첫 화면 글, trail 섬길 길이, closing 마무리 글, tags 이름표 목록 }
+ * els: { root 페이지, host 캔버스 자리, hero 첫 화면, heroText 첫 화면 글, heroGo 그 안의 단추 줄, trail 섬길 길이, closing 마무리 글, tags 이름표 목록 }
  * 불러오는 동안 페이지를 떠나면(signal) null 을 돌려주고, 3D 를 쓸 수 없는 기기면 오류를 던져요.
  */
 export async function mountStage({ els, isles, pet, eve, flowers, reduced, signal, onProgress, onLost, onShape }) {
-  const { root, host, hero, heroText, trail, closing, tags } = els;
+  const { root, host, hero, heroText, heroGo, trail, closing, tags } = els;
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); host.append(canvas);
   let world = null;
   try { world = await createWorld({ canvas, isles, pet, reduced, signal, onProgress, onLost }); } finally { if (!world) canvas.remove(); }
@@ -25,7 +25,8 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   const zAt = (y) => (y <= view.hero ? view.z0 : view.z0 + (y - view.hero) / view.px);
   const yAt = (z) => view.hero + (z - view.z0) * view.px;
   const yNow = () => Math.max(0, window.scrollY - view.base);
-  const textEnd = () => heroText.getBoundingClientRect().bottom + window.scrollY - view.base;
+  const endOf = (el) => el.getBoundingClientRect().bottom + window.scrollY - view.base;
+  const setTurn = () => { view.turn = Math.max(view.hero * .5, endOf(heroText) - 4); }; // 위쪽 도구가 바뀌는 자리: 첫 화면 글이 다 지나간 뒤
   const at = (id) => world.node.findIndex((n) => n.id === id);
   const far = () => (world.L.wide ? FAR.wide : FAR.tall);
 
@@ -42,9 +43,9 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   function layout(force) {
     const w = host.clientWidth; const h = host.clientHeight; if (!w || !h || (force !== true && w === view.w && h === view.h)) return; // 목록을 보는 동안에는 숨어 있어 크기가 없어요
     const wide = w / h >= 1.1; root.dataset.wide = wide ? '1' : '0'; view.w = w; view.h = h; view.base = hero.getBoundingClientRect().top + window.scrollY;
-    // 섬이 들어갈 자리가 시작되는 높이: 휴대폰은 첫 화면 단추 아래, 넓은 화면은 머리말 아래
-    world.resize(w, h, wide ? 4 * rem() : textEnd());
-    view.hero = window.innerHeight * (wide ? .9 : .92); view.turn = Math.max(view.hero * .5, textEnd() - 4); /* 위쪽 도구는 첫 화면 글이 다 지나간 뒤에 나와요 */ view.px = (w / world.L.W) * Math.sin(TILT);
+    // 섬이 들어갈 자리가 시작되는 높이: 휴대폰은 첫 화면 단추 아래 (나중에 오는 '기도 N번' 글은 세지 않아요. 세면 글이 언제 오느냐에 따라 섬 자리가 달라져요), 넓은 화면은 머리말 아래
+    world.resize(w, h, wide ? 4 * rem() : endOf(heroGo));
+    view.hero = window.innerHeight * (wide ? .9 : .92); setTurn(); view.px = (w / world.L.W) * Math.sin(TILT);
     fitPath(); syncTags(); onScroll(); onShape?.({ wide, low: world.L.low, w, h });
   }
 
@@ -95,7 +96,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
   /* ── 보일 때만 그리기 ── */
   let active = true; let inView = true; const wake = () => { if (active && inView) world.start(); else world.stop(); };
   const seen = new IntersectionObserver(([e]) => { inView = e.isIntersecting; wake(); }); seen.observe(host);
-  const grown = new ResizeObserver(() => { if (view.w && host.clientWidth) { fitPath(); onScroll(); } }); grown.observe(closing);
+  const grown = new ResizeObserver(() => { if (view.w && host.clientWidth) { setTurn(); fitPath(); onScroll(); } }); grown.observe(closing); grown.observe(heroText);
   let gone = false; const off = world.onFrame(pin); layout(); wake(); document.fonts?.ready.then(() => { if (!gone) layout(true); });
   const onResize = () => layout(); window.addEventListener('resize', onResize); window.addEventListener('scroll', onScroll, { passive: true }); tags.addEventListener('focusin', onFocus);
 

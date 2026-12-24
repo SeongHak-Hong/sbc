@@ -414,7 +414,7 @@ button.today:focus-visible {
     gap: 0.5rem;
 }
 
-/* 찬양 듣기 · 내 기도: 늘 나란히. 좁은 화면에서 새 소식이 오면 둘이 함께 아랫줄로 내려간다 */
+/* 찬양 듣기 · 내 기도(부탁한 적이 있는 기기에서만): 늘 나란히. 좁은 화면에서 새 소식이 오면 둘이 함께 아랫줄로 내려간다 */
 .heroPair {
     display: flex;
     flex-wrap: wrap;
@@ -586,9 +586,9 @@ button.today:focus-visible {
     }
 }
 
-/* 첫 화면 글이 다 지나간 뒤에 나온다. 편지를 읽거나 푸터에 닿으면 비켜난다 */
-.root[data-view='isle']:not([data-at='trail']) .hud,
-.root[data-view='isle'][data-ready='0'] .hud,
+/* 휴대폰에서는 첫 화면 글이 다 지나간 뒤에 나온다 (넓은 화면에서는 처음부터 있다). 편지를 읽거나 푸터에 닿으면 비켜난다 */
+.root[data-view='isle']:not([data-wide='1']):not([data-at='trail']) .hud,
+.root[data-view='isle']:not([data-wide='1'])[data-ready='0'] .hud,
 .root[data-scene='1'] .hud,
 .root[data-paper='1'] .hud,
 .root[data-view='isle'][data-end='1'] .hud {
@@ -620,10 +620,19 @@ button.today:focus-visible {
     box-sizing: border-box;
     -webkit-user-select: none;
     user-select: none;
+    transition: opacity 0.3s ease, visibility 0s, transform 0.2s ease;
 }
 
 .today[data-pet] {
     padding-left: 0.25rem;
+}
+
+/* 넓은 화면의 첫 화면: 오늘 걸은 섬은 걷기 시작하면 나온다 */
+.root[data-view='isle'][data-wide='1']:not([data-at='trail']) .today,
+.root[data-view='isle'][data-wide='1'][data-ready='0'] .today {
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.2s ease, visibility 0s 0.2s;
 }
 
 .todayPet {
@@ -680,10 +689,42 @@ button.today:focus-visible {
     line-height: 1.2;
     -webkit-user-select: none;
     user-select: none;
+    transition: transform 0.2s ease;
 }
 
+.chip:active,
+button.today:active {
+    transform: scale(0.97);
+}
+
+/* 찬양 단추: 섬길에서는 음표만. 넓은 화면의 첫 화면과 목록에서는 글자까지 펼친다 */
 .chipIcon {
+    grid-template-columns: 48px 0fr;
+    column-gap: 0; /* 전역 button 의 gap 이 따라오지 않게 */
     padding: 0;
+    transition: transform 0.2s ease, grid-template-columns 0.4s var(--ease-smooth);
+}
+
+.chipWord {
+    justify-self: stretch;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+}
+
+.chipWord span {
+    display: block;
+    padding-right: 1.125rem;
+}
+
+.root[data-view='isle'][data-wide='1']:not([data-at='trail']) .chipIcon {
+    grid-template-columns: 44px 1fr;
+}
+
+.root[data-view='isle'][data-wide='1']:not([data-at='trail']) .chipWord {
+    opacity: 1;
 }
 
 .chip svg {
@@ -1228,10 +1269,19 @@ button.today:focus-visible {
 
 /* ---------- 넓은 화면 ---------- */
 @media (min-width: 768px) {
+    /* 양 끝을 머리말의 로고 · 메뉴와 맞춘다 (Header.module.css 의 양옆 여백과 같은 값) */
     .hud {
         top: calc(var(--head) + 0.5rem);
-        left: 2.5rem;
-        right: 2.5rem;
+        left: 1.5rem;
+        right: 1.5rem;
+    }
+
+    .root[data-view='list'] .chipIcon {
+        grid-template-columns: 44px 1fr;
+    }
+
+    .root[data-view='list'] .chipWord {
+        opacity: 1;
     }
 
     .heroLead {
@@ -1250,6 +1300,13 @@ button.today:focus-visible {
 
     .paperTop {
         margin-top: -0.5rem;
+    }
+}
+
+@media (min-width: 1080px) {
+    .hud {
+        left: 3rem;
+        right: 3rem;
     }
 }
 
@@ -1282,6 +1339,11 @@ button.today:focus-visible {
     left: auto;
     right: 5vw;
     bottom: 2.5rem;
+}
+
+/* 넓은 화면의 찬양 듣기는 오른쪽 위에 있다 (.hud) */
+.root[data-wide='1'] .listen {
+    display: none;
 }
 
 .root[data-wide='1'] .tagBtn {
@@ -1461,6 +1523,16 @@ button.today:focus-visible {
 }
 
 @media (hover: hover) and (pointer: fine) {
+    .chip:hover,
+    button.today:hover {
+        transform: translateY(-2px);
+    }
+
+    .chip:active,
+    button.today:active {
+        transform: scale(0.97);
+    }
+
     .card:hover {
         transform: translateY(-2px);
     }
@@ -1501,6 +1573,10 @@ button.today:focus-visible {
 
     .hud,
     .dock,
+    .today,
+    .chip,
+    .chipIcon,
+    .chipWord,
     .tagBtn,
     .card,
     .gift,
@@ -1509,6 +1585,10 @@ button.today:focus-visible {
         transition: none;
     }
 
+    .chip:hover,
+    .chip:active,
+    button.today:hover,
+    button.today:active,
     .card:hover,
     .card:active,
     .gift:active,

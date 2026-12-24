@@ -59,6 +59,7 @@ const PrayerIsland = ({
     prayed, // 오늘 기도한 섬
     cheered,
     joyed,
+    asked, // 이 기기에서 기도를 부탁한 적이 있는지 (내 기도 열쇠가 있는지)
     paused, // 시트가 덮고 있는 동안에는 3D 를 쉰다
     onPray,
     onCheer,
@@ -93,6 +94,7 @@ const PrayerIsland = ({
     const hostRef = useRef(null);
     const heroRef = useRef(null);
     const heroTextRef = useRef(null);
+    const heroGoRef = useRef(null);
     const trailRef = useRef(null);
     const closingRef = useRef(null);
     const endRef = useRef(null);
@@ -163,6 +165,7 @@ const PrayerIsland = ({
                 host: hostRef.current,
                 hero: heroRef.current,
                 heroText: heroTextRef.current,
+                heroGo: heroGoRef.current,
                 trail: trailRef.current,
                 closing: closingRef.current,
                 tags: tagsRef.current,
@@ -501,6 +504,10 @@ const PrayerIsland = ({
         stage.closeIsle();
     };
     useImperativeHandle(ref, () => ({
+        /** 눌렀던 첫 화면 단추가 없어졌을 때 (이 기기에서 내 기도를 지운 뒤) 초점이 돌아갈 자리 */
+        focusHero() {
+            if (heroRef.current.getBoundingClientRect().bottom > 0) heroGoRef.current.firstElementChild.focus({ preventScroll: true });
+        },
         /** 내가 감사 편지를 보낸 섬에 꽃잎이 날려요 */
         thanks(id) {
             if (busy.current || open || !on3d(id)) return;
@@ -635,6 +642,25 @@ const PrayerIsland = ({
             data-scene={scene ? '1' : '0'}
             data-paper={open ? '1' : '0'}
         >
+            {/* 위쪽 도구. 넓은 화면에서는 첫 화면부터 보여서, 키보드로도 먼저 닿게 맨 앞에 둔다 */}
+            <div className={s.hud}>
+                {failed ? (
+                    <span className={s.today}><Paws count={prayed.size} /><span className={s.srOnly}>오늘 걸은 섬 {prayed.size}곳</span></span>
+                ) : (
+                    <button type="button" className={s.today} data-pet="" aria-label={petLabel} onClick={(e) => openPets(e.currentTarget)}>
+                        <img className={s.todayPet} src={PET_FACE[pet]} width="44" height="44" alt="" />
+                        <Paws count={prayed.size} />
+                    </button>
+                )}
+                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-haspopup="dialog" aria-label={sound ? '찬양 고르기와 끄기' : '찬양 듣기'} onClick={(e) => openSongs(e.currentTarget)}>
+                    {sound ? <Beat /> : <NoteIcon />}
+                    <span className={s.chipWord}><span>{sound ? '찬양 고르기' : '찬양 듣기'}</span></span>
+                </button>
+                {!failed && (
+                    <button type="button" className={s.chip} onClick={toggleView}>{listMode ? '섬으로' : '목록'}</button>
+                )}
+            </div>
+
             <div className={s.isle}>
                 {/* 화면에 붙어 있는 3D 장면과 이름표. 페이지를 내린 만큼 섬길을 걷고, 푸터가 올라오면 함께 밀려 올라간다 (stage.js) */}
                 <div className={s.track}><div className={s.stage}>
@@ -668,7 +694,7 @@ const PrayerIsland = ({
                     <div ref={heroTextRef} className={s.heroText}>
                         <h1 className={s.heroTitle}>{ISLAND.title}</h1>
                         <p className={s.heroLead}>{ISLAND.lead.map((line) => <span key={line}>{line} </span>)}</p>
-                        <div className={s.heroActions}>
+                        <div ref={heroGoRef} className={s.heroActions}>
                             <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={goWalk}>섬으로 걸어가기</button>
                             <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>
                         </div>
@@ -686,7 +712,9 @@ const PrayerIsland = ({
                                 {sound ? <Beat /> : <NoteIcon />}
                                 {sound ? '찬양 고르기' : '찬양 듣기'}
                             </button>
-                            <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                            {asked && (
+                                <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                            )}
                         </div>
                     </div>
                 </section>
@@ -721,23 +749,6 @@ const PrayerIsland = ({
                 </section>
             </div>
             <div ref={endRef} aria-hidden="true" />
-
-            <div className={s.hud}>
-                {failed ? (
-                    <span className={s.today}><Paws count={prayed.size} /><span className={s.srOnly}>오늘 걸은 섬 {prayed.size}곳</span></span>
-                ) : (
-                    <button type="button" className={s.today} data-pet="" aria-label={petLabel} onClick={(e) => openPets(e.currentTarget)}>
-                        <img className={s.todayPet} src={PET_FACE[pet]} width="44" height="44" alt="" />
-                        <Paws count={prayed.size} />
-                    </button>
-                )}
-                <button type="button" className={`${s.chip} ${s.chipIcon}`} aria-haspopup="dialog" aria-label={sound ? '찬양 고르기와 끄기' : '찬양 듣기'} onClick={(e) => openSongs(e.currentTarget)}>
-                    {sound ? <Beat /> : <NoteIcon />}
-                </button>
-                {!failed && (
-                    <button type="button" className={s.chip} onClick={toggleView}>{listMode ? '섬으로' : '목록'}</button>
-                )}
-            </div>
 
             <div className={s.dock}>
                 <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
