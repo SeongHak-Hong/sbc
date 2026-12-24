@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>내 기도 자세히 화면 시안</title>
+<style>
+  @font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Regular.woff') format('woff'); font-weight: 400; font-display: swap; }
+  @font-face { font-family: 'JayeonSans'; src: url('https://cdn.jsdelivr.net/gh/Jihwan-Suh/JayeonSans/fonts/web/woff/JayeonSans-Medium.woff') format('woff'); font-weight: 500; font-display: swap; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #e8e9ec; color: #1d1d1f; font-family: 'JayeonSans', system-ui, sans-serif; font-size: 16px; line-height: 1.6; letter-spacing: -0.02em; word-break: keep-all; }
+  main { max-width: 1720px; margin: 0 auto; padding: 20px 20px 64px; }
+  h1 { margin: 0 0 6px; font-size: 28px; font-weight: 500; line-height: 1.35; }
+  p { margin: 0; color: #3B5462; }
+  .tools { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 14px 0 20px; }
+  .group { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .group > span { font-weight: 500; margin-right: 4px; }
+  button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 22px; background: #fff; font: inherit; letter-spacing: inherit; color: #1d1d1f; cursor: pointer; }
+  button[aria-pressed="true"] { background: #1A1C20; color: #fff; }
+  button:focus-visible { outline: 2px solid #37ABEA; outline-offset: 2px; }
+  .board { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 36px 20px; justify-items: center; }
+  [data-screen="pc"] .board { grid-template-columns: repeat(auto-fit, minmax(min(100%, 700px), 1fr)); }
+  figure { width: 100%; max-width: 390px; margin: 0; }
+  [data-screen="pc"] figure { max-width: 1000px; }
+  figcaption { min-height: 80px; margin-bottom: 10px; }
+  [data-screen="pc"] figcaption { min-height: 0; }
+  figcaption b { display: block; font-size: 19px; font-weight: 500; line-height: 1.45; }
+  figcaption span { display: block; color: #3B5462; }
+  .frame { position: relative; overflow: hidden; border-radius: 32px; background: #CFE7F7; }
+  [data-screen="pc"] .frame { border-radius: 16px; }
+  iframe { position: absolute; top: 0; left: 0; border: 0; transform-origin: 0 0; }
+</style>
+</head>
+<body data-screen="phone">
+<main>
+  <h1>내 기도 자세히 화면 시안</h1>
+  <p>세 가지 안 모두 바탕색이 있는 네모는 누를 수 있는 것에만 썼어요. 화면 안을 직접 눌러 보세요.</p>
+  <div class="tools">
+    <div class="group" role="group" aria-label="화면 크기"><span>크기</span>
+      <button type="button" data-screen="phone" aria-pressed="true">휴대폰</button><button type="button" data-screen="pc" aria-pressed="false">PC</button>
+    </div>
+    <div class="group" role="group" aria-label="기도 상태"><span>상황</span>
+      <button type="button" data-state="open" aria-pressed="true">섬이 떠 있을 때</button><button type="button" data-state="long" aria-pressed="false">글이 길 때</button><button type="button" data-state="pending" aria-pressed="false">확인 중</button><button type="button" data-state="expired" aria-pressed="false">기간이 끝났을 때</button><button type="button" data-state="answered" aria-pressed="false">감사 편지를 보낸 뒤</button><button type="button" data-state="list" aria-pressed="false">내 기도 목록</button>
+    </div>
+  </div>
+  <div class="board">
+    <figure data-opt="now"><figcaption><b>지금</b><span>글상자와 버튼의 모양이 같아서 구분이 어려워요.</span></figcaption><div class="frame"><iframe title="지금 화면"></iframe></div></figure>
+    <figure data-opt="a"><figcaption><b>A. 핵심 버튼 세 개만</b><span>감사 편지, 글 고치기, 2주 더. 마무리하기와 지우기는 ‘이 기도 내리기’ 안에 설명과 함께 있어요.</span></figcaption><div class="frame"><iframe title="A안"></iframe></div></figure>
+    <figure data-opt="b"><figcaption><b>B. 설명이 붙은 버튼 다섯 개</b><span>누르면 어떻게 되는지 한 줄씩 적혀 있어요. 대신 길어서 아래로 내려야 해요.</span></figcaption><div class="frame"><iframe title="B안"></iframe></div></figure>
+    <figure data-opt="c"><figcaption><b>C. 아래에 붙어 있는 버튼</b><span>글이 길어도 버튼이 늘 화면 아래에 있어요. 대신 글이 보이는 자리가 좁아요.</span></figcaption><div class="frame"><iframe title="C안"></iframe></div></figure>
+  </div>
+</main>
+<script>
+  const SIZE = { phone: [390, 780], pc: [1200, 860] };
+  let screen = 'phone';
+  let state = 'open';
+  const figures = [...document.querySelectorAll('figure')];
+  const fit = () => figures.forEach((f) => {
+    const [w, h] = SIZE[screen];
+    const frame = f.querySelector('.frame');
+    const k = Math.min(1, frame.clientWidth / w);
+    frame.style.height = `${Math.round(h * k)}px`;
+    Object.assign(f.querySelector('iframe').style, { width: `${w}px`, height: `${h}px`, transform: `scale(${k})` });
+  });
+  const load = () => figures.forEach((f) => {
+    const list = state === 'list';
+    f.querySelector('iframe').src = `./page.html?opt=${f.dataset.opt}&state=${list ? 'open' : state}${list ? '&view=list' : ''}`;
+  });
+  const mark = (key, value) => document.querySelectorAll(`button[data-${key}]`).forEach((b) => b.setAttribute('aria-pressed', String(b.dataset[key] === value)));
+  document.querySelector('.tools').addEventListener('click', (e) => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.screen) { screen = b.dataset.screen; document.body.dataset.screen = screen; mark('screen', screen); fit(); }
+    if (b.dataset.state) { state = b.dataset.state; mark('state', state); }
+    load();
+  });
+  window.addEventListener('resize', fit);
+  fit();
+  load();
+</script>
+</body>
+</html>
