@@ -457,20 +457,6 @@ button.today:focus-visible {
     padding: 1rem var(--gutter) calc(1.25rem + env(safe-area-inset-bottom, 0px));
 }
 
-/* 찬양 듣기 · 내 기도(부탁한 적이 있는 기기에서만): 늘 나란히. 좁은 화면에서 새 소식이 오면 둘이 함께 아랫줄로 내려간다 */
-.heroPair {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
-}
-
-.root .listen {
-    gap: 0.5rem;
-    padding-left: 1.25rem;
-}
-
 /* 찬양이 흐르는 동안 오르내리는 작은 막대 */
 .beat {
     display: inline-flex;
@@ -1530,8 +1516,8 @@ button.today:active {
     }
 }
 
-/* 가로로 긴 화면의 찬양 듣기와 내 기도는 오른쪽 위에 있다 (.hud) */
-.root[data-wide='1'] .heroPair {
+/* 가로로 긴 화면의 내 기도는 오른쪽 위에 있다 (.hud) */
+.root[data-wide='1'] .heroMine {
     display: none;
 }
 

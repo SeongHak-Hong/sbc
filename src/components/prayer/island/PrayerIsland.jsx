@@ -830,15 +830,9 @@ const PrayerIsland = ({
                         {slow && !ready && (
                             <button type="button" className={`${ui.btn} ${s.glass}`} onClick={toggleView}>{ISLAND.listFirst}</button>
                         )}
-                        <div className={s.heroPair}>
-                            <button type="button" className={`${ui.btn} ${s.glass} ${s.listen}`} aria-haspopup="dialog" onClick={(e) => openSongs(e.currentTarget)}>
-                                {sound ? <Beat /> : <NoteIcon />}
-                                {sound ? '찬양 고르기' : '찬양 듣기'}
-                            </button>
-                            {asked && (
-                                <button type="button" className={`${ui.btn} ${s.glass}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
-                            )}
-                        </div>
+                        {asked && (
+                            <button type="button" className={`${ui.btn} ${s.glass} ${s.heroMine}`} onClick={(e) => onMine(e.currentTarget)}>내 기도</button>
+                        )}
                     </div>
                 </section>
 
