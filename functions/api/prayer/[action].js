@@ -16,7 +16,7 @@
 // 접속한 곳(IP)은 저장하지 않는다: 횟수를 셀 때만 비밀 문자열과 섞어 알아볼 수 없는 이름으로 바꿔 두 시간 쓴다.
 import { createRemoteJWKSet, importPKCS8, jwtVerify, SignJWT } from 'jose';
 import { KEY_CHECK_DAYS, PrayerFail, runPrayerAction, sweepKeys } from '../../../src/lib/prayerCore.js';
-import { moderate } from '../../../src/lib/prayerCheck.js';
+import { aiCheckOn, moderate } from '../../../src/lib/prayerCheck.js';
 
 const FIRESTORE = 'https://firestore.googleapis.com/v1';
 const TOKEN_URL = 'https://oauth2.googleapis.com/token';
@@ -311,7 +311,8 @@ const sweep = async (db, secret) => {
 /* ── OpenAI 검사 (src/lib/prayerCheck.js) ── */
 // 기도 글 · 고친 글 · 감사 한 줄만 보낸다 (이름 · 열쇠 · 접속 정보는 보내지 않는다).
 // 3초 안에 답이 없거나 실패하면 null 이라서 낱말 목록만으로 받는다. 로그에는 글을 남기지 않는다
-const openaiCheck = (apiKey) => (apiKey
+// 처리방침에 알린 날(AI_CHECK_FROM) 전에는 키가 있어도 보내지 않는다
+const openaiCheck = (apiKey) => (apiKey && aiCheckOn()
     ? async (text) => {
         try {
             return (await moderate(text, { apiKey })).flags;

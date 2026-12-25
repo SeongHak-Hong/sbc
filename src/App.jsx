@@ -20,9 +20,8 @@ import PostDetailPage from './pages/PostDetailPage';
 import MediaPage from './pages/MediaPage';
 import ScrollToTop from './components/ScrollToTop';
 
-// 중보기도 '기도 섬'(/prayer): 방문자에게 여는 날까지 개발 화면(npm run dev)에서만 연다. 여는 순서는 docs/prayer-setup.md
-// 배포용 빌드에서는 이 줄이 null이 되어 페이지 코드가 아예 들어가지 않는다
-const PrayerPage = import.meta.env.DEV ? lazy(() => import('./pages/PrayerPage')) : null;
+// 중보기도 '기도 섬'(/prayer): 3D 코드가 커서 이 페이지에 들어올 때만 받는다
+const PrayerPage = lazy(() => import('./pages/PrayerPage'));
 
 // Admin Imports
 import AdminLayout from './components/admin/AdminLayout';
@@ -125,7 +124,7 @@ const PAGE_TITLES = {
   '/news': '소식 · 주보',
   '/events': '교회 일정',
   '/photos': '갤러리',
-  ...(import.meta.env.DEV ? { '/prayer': '중보기도' } : {}),
+  '/prayer': '중보기도',
 };
 
 // 리뉴얼 전 주소 → 새 주소 (예전 링크·검색 결과로 들어와도 맞는 페이지로)
@@ -198,9 +197,7 @@ function AppRoutes() {
             {/* 부서 소개: 네 부서를 한 페이지로 */}
             <Route path="/nextgen/depts" element={<NextGenDeptPage />} />
             <Route path="/groups" element={<CommunityPage />} />
-            {PrayerPage && (
-              <Route path="/prayer" element={<Suspense fallback={null}><PrayerPage /></Suspense>} />
-            )}
+            <Route path="/prayer" element={<Suspense fallback={null}><PrayerPage /></Suspense>} />
             <Route path="/events" element={<EventsPage />} />
             <Route path="/outreach" element={<OutreachPage />} />
             <Route path="/media" element={<MediaPage />} />

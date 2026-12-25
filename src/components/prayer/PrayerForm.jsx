@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CHURCH_TEL, CRISIS, CRISIS_TEL, DEFAULT_PERIOD, LIMITS, PERIODS } from '../../content/prayer';
 import { KEEP_DAYS } from '../../lib/prayerCore';
+import { aiCheckOn } from '../../lib/prayerCheck';
 import { useDraft } from './drafts';
 import risingIsle from './island/models/isle-rising.webp';
 import { CheckIcon } from './PrayerArt';
@@ -221,7 +222,7 @@ export const PrayerRequestForm = ({ titleId, busy, onSubmit }) => {
                             <span className={ui.consentTitle}>민감한 내용 처리에 동의해요</span>
                             <span className={ui.consentText}>
                                 기도 제목에 담긴 건강·신앙 같은 내용은 중보기도에만 쓰고, 기도가 끝나고 {KEEP_DAYS}일 뒤 지워요.
-                                중보기도팀이 먼저 살필 글을 고르려고, 보낸 글은 미국 OpenAI의 자동 검사를 한 번 거쳐요. 그곳에는 저장되지 않아요.
+                                중보기도팀이 먼저 살필 글을 고르려고, {aiCheckOn() ? '' : '2027년 1월 1일부터 '}보낸 글은 미국 OpenAI의 자동 검사를 한 번 거쳐요. 그곳에는 저장되지 않아요.
                             </span>
                         </span>
                     </label>

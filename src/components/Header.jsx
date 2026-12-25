@@ -52,8 +52,7 @@ const Header = () => {
             links: [
                 { text: "새가족", path: "/newcomer" },
                 { text: "구역 안내", path: "/groups" },
-                // 중보기도: 서버 함수가 생기기 전까지 개발 화면에서만
-                ...(import.meta.env.DEV ? [{ text: "중보기도", path: "/prayer" }] : []),
+                { text: "중보기도", path: "/prayer" },
             ]
         },
         {

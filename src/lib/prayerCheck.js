@@ -81,6 +81,9 @@ export const wordFlags = (...texts) => {
 const MODERATIONS = 'https://api.openai.com/v1/moderations';
 export const OPENAI_MODEL = 'omni-moderation-latest';
 export const CHECK_TIMEOUT_MS = 3000;
+// OpenAI 검사를 시작하는 때: 처리방침(src/content/legal.js)에 알린 날. 그 전에는 글을 밖으로 보내지 않고 낱말 목록으로만 살핀다
+export const AI_CHECK_FROM = Date.parse('2027-01-01T00:00:00+09:00');
+export const aiCheckOn = (now = Date.now()) => now >= AI_CHECK_FROM;
 // OpenAI 검사 항목 → 표시
 const AI_FLAG = {
     'self-harm': 'crisis',
