@@ -69,6 +69,7 @@
     position: absolute;
     inset: 0;
     opacity: 0;
+    touch-action: manipulation; /* 빠르게 잇따라 눌러도 두 번 눌러 확대로 알아듣지 않게 */
     transition: opacity 0.7s ease;
 }
 
@@ -329,13 +330,11 @@ button.today:focus-visible {
 .closing {
     position: relative;
     z-index: 1;
-    pointer-events: none; /* 빈 곳을 누르면 뒤의 섬과 동물이 눌리게 */
+    pointer-events: none; /* 빈 곳을 누르면 뒤의 섬과 동물이 눌리게. 첫 화면은 글줄도 비켜 준다 (글 상자가 화면 폭만큼 넓어 앞쪽 동물을 가린다) */
     transition: opacity 0.35s ease;
 }
 
 .hero button,
-.hero h1,
-.hero p,
 .trail button,
 .trail p,
 .closing button,

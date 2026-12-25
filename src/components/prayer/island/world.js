@@ -320,7 +320,10 @@ export async function createWorld({ canvas, isles = [], pet = 'lamb', reduced = 
     node.forEach((q) => { if (!q.p.thanks) return; [[-.62, .95, .5], [.60, .88, -.5], [-.95, .42, .9], [.98, .38, -.9]].forEach(([x, z, yaw], j) => { const v = new V3(x, .045, z).applyMatrix4(q.g.matrixWorld); crowd.push({ k: kin[(q.i + j * 2 + 1) % 5], x: v.x, y: .045, z: v.z, yaw: yaw + q.ry, s: .47, ph: j * 2.1 + q.i, joy: 1 }); }); });
   }
   let cheerT = 0; const Q = new THREE.Quaternion(); const E = new THREE.Euler(); const M4 = new THREE.Matrix4(); const S3 = new V3(); const P3 = new V3();
-  function greet(px, py) { let best = null; let bd = 34; crowd.forEach((c) => { if (Math.abs(c.z - U.uFocusZ.value) > 8.4) return; const p = project(c.x, c.y + .34, c.z); const d = Math.hypot(p.x - px, p.y - py); if (d < bd) { bd = d; best = c; } }); if (best && nearBed(px, py) < bd) return null; if (best) best.hop = 0; return best; }
+  // 누른 자리에서 동물의 몸(발목~이마를 이은 선)까지의 거리. 화면이 커서 동물이 크게 보여도 귀와 발까지 눌려요
+  function bodyAway(px, py, x, y, z) { const a = project(x, y + .12, z); const b = project(x, y + .62, z); const vx = b.x - a.x; const vy = b.y - a.y; const k = clamp(((px - a.x) * vx + (py - a.y) * vy) / (vx * vx + vy * vy || 1)); return Math.hypot(a.x + vx * k - px, a.y + vy * k - py); }
+  // 가장 가까운 이웃이 대답해요. 내 동물이 더 가까우면 이웃이 가로채지 않아요
+  function greet(px, py) { let best = null; let bd = 34; crowd.forEach((c) => { if (Math.abs(c.z - U.uFocusZ.value) > 8.4) return; const d = bodyAway(px, py, c.x, c.y, c.z); if (d < bd) { bd = d; best = c; } }); if (best && (nearBed(px, py) < bd || bodyAway(px, py, me.pos.x, me.pos.y, me.pos.z) < bd)) return null; if (best) best.hop = 0; return best; }
   function stepCrowd(t, calm, dt = 0) {
     const cnt = {}; PETS.forEach((k) => { cnt[k] = 0; });
     crowd.forEach((c) => {

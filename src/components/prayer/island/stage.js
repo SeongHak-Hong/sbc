@@ -68,7 +68,7 @@ export async function mountStage({ els, isles, pet, eve, flowers, reduced, signa
       t.el.style.transform = `translate3d(${x.toFixed(1)}px, ${q.y.toFixed(1)}px, 0)`; t.el.style.setProperty('--tail', `${Math.max(-half + 22, Math.min(half - 22, q.x - x)).toFixed(0)}px`);
     });
     const m = project(me.pos.x, me.pos.y + world.petTop, me.pos.z); meTag.style.transform = `translate3d(${m.x.toFixed(1)}px, ${m.y.toFixed(1)}px, 0)`; meTag.toggleAttribute('data-off', !L.wide && root.dataset.at === 'trail' && m.y - 30 < top);
-    if (hello) { const q = project(hello.x, hello.y + .80, hello.z); if (Math.abs(q.d) > 7) helloTag.removeAttribute('data-on'); helloTag.style.transform = `translate3d(${Math.min(view.w - 70, Math.max(70, q.x)).toFixed(1)}px, ${q.y.toFixed(1)}px, 0)`; }
+    if (hello) { const q = project(hello.x, hello.y + .80, hello.z); if (Math.abs(q.d) > 8.4) helloTag.removeAttribute('data-on'); helloTag.style.transform = `translate3d(${Math.min(view.w - 70, Math.max(70, q.x)).toFixed(1)}px, ${q.y.toFixed(1)}px, 0)`; }
   }
   // 키보드로 이름표를 옮겨 다니면 그 섬으로 걸어가요
   const onFocus = (e) => { const el = e.target.closest?.('[data-isle]'); if (el && e.target.matches(':focus-visible') && world.mode === 'walk') goIsle(el.dataset.isle, true); };
