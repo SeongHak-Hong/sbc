@@ -80,7 +80,7 @@ const DoneCard = ({ heading = 'h2', flat = false, children }) => {
     const Heading = heading;
     return (
         <div className={`${s.card} ${s.done} ${flat ? s.flat : ''}`}>
-            <Plant stage={5} tone={0} className={s.doneArt} />
+            <StateMark icon="task_alt" />
             <Heading className={s.doneTitle}>확인할 기도를 다 봤어요</Heading>
             <p className={s.doneText}>새 기도가 오면 메뉴의 ‘중보기도’ 옆에 숫자로 알려 드려요.</p>
             {children}

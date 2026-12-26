@@ -824,12 +824,6 @@
     text-align: center;
 }
 
-.doneArt {
-    width: 96px;
-    height: 106px;
-    margin-bottom: 6px;
-}
-
 .doneTitle {
     margin: 0;
     color: var(--admin-ink);
