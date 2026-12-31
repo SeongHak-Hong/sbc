@@ -1,7 +1,7 @@
 import React, { useEffect, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { flushSync } from 'react-dom';
 import { useReducedMotion } from 'framer-motion';
-import { GIFTS, HELLO, ISLAND, TUESDAY, VERSE } from '../../../content/prayer';
+import { GIFTS, HELLO, ISLAND, SAMPLE, TUESDAY, VERSE } from '../../../content/prayer';
 import { deviceStore } from '../../../lib/prayers';
 import { useBackStep } from '../backStep';
 import { jumpPage, lockPage } from '../pageHold';
@@ -10,7 +10,7 @@ import { stillBox } from './frame';
 import { Beat, NoteIcon, Paws, Still, TagFace } from './IslandBits';
 import IslandList, { State } from './IslandList';
 import Papers from './IslandPapers';
-import { BRIDGE, GOAL, isThanks, labelOf, PET_NAMES, PETS, planksOf } from './rules';
+import { BRIDGE, GOAL, isSample, isThanks, labelOf, PET_NAMES, PETS, planksOf } from './rules';
 import { SONGS } from './songs';
 import { buzz, hush, inIsland, pickSong, play, setSound, songNow, soundOn, watchSong } from './sound';
 import ui from '../PrayerUI.module.css';
@@ -43,6 +43,11 @@ const mySong = () => {
 // 기도한 뒤에 하는 말. 다리가 이어진 것은 '함께 기도했다'는 뜻까지만이다 (기도가 응답됐다고 말하지 않는다)
 const afterPray = (item, gifts) => {
     const n = planksOf(item);
+    if (isSample(item)) {
+        return n < BRIDGE
+            ? { id: item.id, title: '다리가 한 칸 놓였어요', lines: ['한 사람이 기도할 때마다 이렇게 이어져요.', SAMPLE.did], gifts: false }
+            : { id: item.id, title: '다리가 집까지 이어졌어요', lines: ['열두 번의 기도가 모이면 이렇게 이어져요.', SAMPLE.did], gifts: false };
+    }
     if (n > BRIDGE) return { id: item.id, title: '다리 옆에 꽃이 피었어요', lines: [`벌써 기도가 ${n}번 모였어요.`], gifts };
     if (n === BRIDGE) {
         return { id: item.id, title: '다리가 집까지 이어졌어요', lines: ['열두 번의 기도가 모였어요.', '응답은 하나님께 맡기고, 계속 함께 기도해요.'], gifts };
@@ -60,6 +65,7 @@ const PrayerIsland = ({
     risen, // 새로 떠오른 내 섬의 id
     thanked, // 함께 기도한 섬 가운데 감사 편지가 왔는데 아직 읽지 않은 것의 id
     prayed, // 오늘 기도한 섬
+    tried, // 다리를 놓아 본 예시 섬 (이번 방문 동안만. 발자국에 세지 않는다)
     cheered,
     joyed,
     asked, // 이 기기에서 기도를 부탁한 적이 있는지 (내 기도 열쇠가 있는지)
@@ -132,19 +138,23 @@ const PrayerIsland = ({
         gifts: GIFTS.filter((gift, i) => p.cheers?.[i] > 0).map((gift) => gift.kind),
     })), [walk]);
     const letter = byId.get(letterId) || null;
-    const total = useMemo(() => listed.reduce((sum, p) => sum + planksOf(p), 0), [listed]);
+    const total = useMemo(() => listed.reduce((sum, p) => sum + (isSample(p) ? 0 : planksOf(p)), 0), [listed]);
     const rest = useMemo(() => listed.filter((p) => !path.includes(p.id)), [listed, path]); // 길에 다 뜨지 못한 기도 제목
+    const samplesOnly = listed.length > 0 && listed.every(isSample);
+    const didPray = (id) => prayed.has(id) || tried.has(id);
     const hintId = untold ? walk.find((p) => !p.mine)?.id : null;
 
     /* ── 다음에 걸을 섬: 오늘 아직 들르지 않은 섬. 다섯 섬을 걸었거나 모두 걸었으면 종이 먼저 울린다 (하루 한 번) ── */
     const row = listMode ? listed.map((p) => p.id) : walk.map((p) => p.id);
     const canGo = (id) => {
         const p = byId.get(id);
-        return !p.mine && id !== letterId && (isThanks(p) ? !joyed[id] : !prayed.has(id));
+        return !p.mine && id !== letterId && (isThanks(p) ? !joyed[id] : !didPray(id));
     };
     const from = row.indexOf(letterId);
-    const nextId = [...row.slice(from + 1), ...row.slice(0, Math.max(0, from))].find(canGo) || null;
-    const bellDue = !rang && (prayed.size >= GOAL || (prayed.size > 0 && !nextId));
+    const ahead = [...row.slice(from + 1), ...row.slice(0, Math.max(0, from))].filter(canGo);
+    const realNext = ahead.find((id) => !isSample(byId.get(id))) || null;
+    const nextId = realNext || ahead[0] || null; // 예시 섬은 실제 섬을 모두 걸은 뒤에
+    const bellDue = !rang && (prayed.size >= GOAL || (prayed.size > 0 && !realNext));
 
     // 기다렸다가 이어지는 일(장면 · 서버의 답)은 그때의 값을 봐야 한다
     const live = useRef(null);
@@ -228,7 +238,7 @@ const PrayerIsland = ({
     }, [stage3d, isles]);
     useEffect(() => {
         if (stage3d === 'ready') stageRef.current?.syncTags();
-    }, [stage3d, walk, prayed, hintId]);
+    }, [stage3d, walk, prayed, tried, hintId]);
     useEffect(() => {
         if (stage3d === 'ready') stageRef.current?.setBed(flowers);
     }, [stage3d, flowers]);
@@ -418,7 +428,7 @@ const PrayerIsland = ({
     /* ── 기도했어요: 다리가 놓이는 장면과 서버에 알리는 일이 함께 간다. 서버가 받지 못하면 칸이 돌아가고 편지로 돌아온다 ── */
     const pray = async () => {
         const item = letter;
-        if (!item || busy.current || prayed.has(item.id)) return;
+        if (!item || busy.current || didPray(item.id)) return;
         busy.current = true;
         turn.current += 1;
         const my = turn.current;
@@ -713,7 +723,11 @@ const PrayerIsland = ({
     const mail = news ? null : thanked.find((id) => byId.has(id));
     // 첫 화면 단추 아래 한 줄: 섬이 뜰 때까지는 기다리는 말, 그 뒤에는 모인 기도 수
     const waitLine = soon ? ISLAND.soon : ISLAND.loading;
-    const countLine = status === 'ready' && total > 0 ? ISLAND.count(total) : '';
+    let countLine = '';
+    if (status === 'ready') {
+        if (total > 0) countLine = ISLAND.count(total);
+        else if (samplesOnly) countLine = ISLAND.sampleLine;
+    }
 
     return (
         <div
@@ -792,8 +806,8 @@ const PrayerIsland = ({
                                 <button
                                     type="button"
                                     className={s.tagBtn}
-                                    data-did={prayed.has(p.id) ? '' : undefined}
-                                    aria-label={labelOf(p, prayed.has(p.id))}
+                                    data-did={didPray(p.id) ? '' : undefined}
+                                    aria-label={labelOf(p, didPray(p.id))}
                                     onClick={(e) => openLetter(p.id, e.currentTarget)}
                                 >
                                     <TagFace item={p} hint={p.id === hintId} />
@@ -842,7 +856,7 @@ const PrayerIsland = ({
                     <IslandList
                         status={status}
                         items={[...waiting, ...listed]}
-                        prayed={prayed}
+                        didPray={didPray}
                         onOpen={openLetter}
                         onRetry={onRetry}
                         onAsk={onAsk}
@@ -853,8 +867,8 @@ const PrayerIsland = ({
                 <section ref={closingRef} className={s.closing}>
                     <div className={s.closingInner}>
                         {/* 떠 있는 섬이 없거나 불러오지 못했을 때: 길이 끝나는 자리에서 알려 준다 */}
-                        {!listMode && status !== 'loading' && walk.length === 0 && (
-                            <div className={s.trailNote}><State status={status} onRetry={onRetry} /></div>
+                        {!listMode && status !== 'loading' && (walk.length === 0 || samplesOnly) && (
+                            <div className={s.trailNote}><State status={status} samples={samplesOnly} onRetry={onRetry} /></div>
                         )}
                         {/* 길에는 열두 섬까지만 뜬다. 남은 기도 제목은 목록에서, 길에 없던 첫 카드부터 */}
                         {!listMode && status === 'ready' && rest.length > 0 && (
@@ -888,7 +902,7 @@ const PrayerIsland = ({
                 flat={listMode}
                 evening={evening}
                 item={letter && !letter.mine ? letter : null}
-                prayed={prayed.has(letterId)}
+                prayed={didPray(letterId)}
                 joyed={Boolean(joyed[letterId])}
                 gave={gave}
                 done={done}

@@ -3,6 +3,8 @@
 //
 // 다리: 첫 칸은 중보기도팀이 놓고, 이웃이 기도할 때마다 한 칸씩 놓인다. 열두 칸이면 집까지 이어지고, 그 뒤로는 다리 옆에 꽃이 핀다.
 // 기도가 '응답됐다'고 말하지 않는다. 다리가 이어진 것은 '함께 기도했다'는 뜻까지만이고, 좋은 소식은 부탁한 분의 '감사 편지'로만 전한다.
+import { SAMPLE } from '../../../content/prayer';
+
 export const BRIDGE = 12;
 export const GOAL = 5; // 하루에 걷는 섬 (발자국 다섯 개)
 export const PATH = 12; // 길에 띄우는 섬 수. 더 있으면 목록에서 모두 볼 수 있다
@@ -16,6 +18,8 @@ export const PET_NAMES = { rabbit: '토끼', bear: '곰', lamb: '어린양', cat
 
 export const isOpen = (p) => p.status === 'open';
 export const isThanks = (p) => p.status === 'answered';
+/** 예시 섬 (content/prayer.js SAMPLE_ISLES): 화면에만 있고 어디에도 세지 않는다 */
+export const isSample = (p) => Boolean(p.sample);
 export const isPending = (p) => p.status === 'pending';
 /** 놓인 칸 수 = 중보기도팀의 첫 칸 + 이웃들의 기도 */
 export const planksOf = (p) => (isPending(p) ? 0 : (p.count || 0) + 1);
@@ -33,13 +37,16 @@ export const metaOf = (p) => {
     if (n > BRIDGE) return `기도 ${n}번이 모였어요`;
     return n === BRIDGE ? '다리가 이어졌어요' : `다리 ${n}칸`;
 };
-export const whoOf = (p) => (p.mine ? '내 기도' : p.name || '익명');
+export const whoOf = (p) => {
+    if (isSample(p)) return SAMPLE.who;
+    return p.mine ? '내 기도' : p.name || '익명';
+};
 /** 화면 낭독기가 읽는 말 */
 export const labelOf = (p, prayed) => [
-    p.mine ? '내 기도' : null,
+    p.mine || isSample(p) ? whoOf(p) : null,
     p.title,
     isOpen(p) && planksOf(p) < BRIDGE ? `다리 열두 칸 가운데 ${planksOf(p)}칸` : metaOf(p),
-    prayed ? '오늘 기도했어요' : null,
+    prayed ? (isSample(p) ? SAMPLE.tried : '오늘 기도했어요') : null,
 ].filter(Boolean).join('. ');
 
 /**

@@ -232,12 +232,18 @@ button.today:focus-visible {
     color: var(--island-coral-ink);
 }
 
-.tagMine {
+.tagMine,
+.tagSample {
     display: block;
     margin-bottom: 0.0625rem;
     font-size: var(--t-body);
     line-height: 1.4;
     color: var(--island-coral-ink);
+}
+
+/* 예시 섬 (content/prayer.js SAMPLE_ISLES) */
+.tagSample {
+    color: var(--island-meta);
 }
 
 .bar {
@@ -992,6 +998,13 @@ button.today:active {
     display: inline-block;
 }
 
+.listNote {
+    margin: 1.25rem 0 0;
+    font-size: var(--t-row);
+    line-height: 1.6;
+    color: var(--island-ink);
+}
+
 .cards {
     display: grid;
     gap: 0.625rem;
@@ -1165,6 +1178,15 @@ button.today:active {
     outline: none;
 }
 
+/* 예시 편지의 맨 위: 실제 기도 제목이 아니라는 말 */
+.sampleNote {
+    margin: 0 0 0.75rem;
+    font-size: var(--t-body);
+    line-height: 1.5;
+    color: var(--island-ink);
+    text-wrap: balance;
+}
+
 .letterText {
     margin: 0.75rem 0 0;
     font-size: var(--island-t-text);
@@ -1219,6 +1241,7 @@ button.today:active {
     font-size: var(--t-body);
     line-height: 1.5;
     text-align: center;
+    text-wrap: balance;
     color: var(--island-meta);
 }
 

@@ -4,6 +4,7 @@ import { useLocation } from 'react-router-dom';
 import Footer from '../components/Footer';
 import PrayerIsland from '../components/prayer/island/PrayerIsland';
 import { isThanks, PATH_MAX, pathOf, walkOrder } from '../components/prayer/island/rules';
+import { SAMPLE_FILL, SAMPLE_ISLES } from '../content/prayer';
 import { useBackStep } from '../components/prayer/backStep';
 import { dropAllDrafts, dropDraft } from '../components/prayer/drafts';
 import PrayerSheet from '../components/prayer/PrayerSheet';
@@ -21,7 +22,7 @@ import styles from './PrayerPage.module.css';
 // 여기서는 불러오고 저장하는 일과 시트(부탁하기 · 내 기도 · 열쇠)를 맡는다.
 const NO_KEY_TEXT = '맞는 열쇠가 없어요. 숫자를 다시 확인해 주세요. 부탁한 기도가 모두 지워지면 열쇠도 한 달 안에 없어져요.';
 const MINE_WAIT = 2500; // 내 기도가 늦게 오면 이만큼만 기다리고 섬을 먼저 띄운다
-const EMPTY = { status: 'loading', items: [], order: [], path: [], flowers: 0 };
+const EMPTY = { status: 'loading', items: [], order: [], path: [], flowers: 0, samples: [] };
 
 // 나중에 떠오른 섬을 넣는 자리: 길의 다섯째
 const placeAt = (ids, id) => (ids.includes(id) ? ids : [...ids.slice(0, 4), id, ...ids.slice(4)]);
@@ -43,6 +44,7 @@ const PrayerPage = () => {
     const [mine, setMine] = useState({ status: 'idle', items: [] });
     const [key, setKey] = useState(() => deviceStore.getKey());
     const [prayed, setPrayed] = useState(() => new Set(deviceStore.prayedToday()));
+    const [tried, setTried] = useState(() => new Set()); // 다리를 놓아 본 예시 섬. 기기에도 서버에도 남기지 않는다
     const [cheered, setCheered] = useState(() => deviceStore.cheered());
     const [joyed, setJoyed] = useState(() => deviceStore.joyed());
     const [view, setView] = useState(null); // { view: 'detail' | 'form' | 'edit' | 'done' | 'mine' | 'keySend' | 'keyLoad', id, fromMine }
@@ -152,7 +154,7 @@ const PrayerPage = () => {
             const together = deviceStore.prayedWith().filter((id) => shown.has(id));
             keepPrayedWith(together);
             const letters = new Set(together.filter((id) => isThanks(shown.get(id)) && !deviceStore.joyed()[id]));
-            setBoard({ status: 'ready', items: prayers, order, path: pathOf(order, new Set(mineItems.map((p) => p.id)), letters), flowers });
+            setBoard({ status: 'ready', items: prayers, order, path: pathOf(order, new Set(mineItems.map((p) => p.id)), letters), flowers, samples: SAMPLE_ISLES.slice(0, Math.max(0, SAMPLE_FILL - prayers.length)) });
         } catch {
             setBoard({ ...EMPTY, status: 'error' });
         }
@@ -184,15 +186,17 @@ const PrayerPage = () => {
     /* ── 화면에 놓을 것 ── */
     const mineById = useMemo(() => new Map(mine.items.map((p) => [p.id, p])), [mine.items]);
 
-    // 떠 있는 섬 모두 (목록 차례대로). 처음 정한 차례에 없던 섬은 맨 뒤에
+    // 떠 있는 섬 모두 (목록 차례대로). 처음 정한 차례에 없던 섬은 맨 뒤에, 예시 섬은 그보다 더 뒤에
     const listed = useMemo(() => {
         const byId = new Map(board.items.map((p) => [p.id, p]));
         const placed = new Set(board.order);
         return [...board.order, ...board.items.map((p) => p.id).filter((id) => !placed.has(id))]
             .map((id) => byId.get(id))
             .filter(Boolean)
-            .map((p) => (mineById.has(p.id) ? { ...p, mine: true } : p));
+            .map((p) => (mineById.has(p.id) ? { ...p, mine: true } : p))
+            .concat(board.samples);
     }, [board, mineById]);
+    const path = useMemo(() => [...board.path, ...board.samples.map((p) => p.id)], [board.path, board.samples]);
 
     // 중보기도팀이 읽고 있는 내 공개 기도: 아직 섬이 아니라 '내 기도'와 목록 맨 위에만 보인다
     const waiting = useMemo(
@@ -263,6 +267,13 @@ const PrayerPage = () => {
 
     /* ── 함께 기도하는 분: 화면을 먼저 바꾸고, 서버가 받지 못하면 되돌린다. 섬의 장면이 결과를 기다리므로 { ok, count } 를 돌려준다 ── */
     const pray = async (id) => {
+        const sample = board.samples.find((p) => p.id === id);
+        if (sample) {
+            const count = sample.count + 1;
+            setTried((s) => new Set(s).add(id));
+            setBoard((b) => ({ ...b, samples: b.samples.map((p) => (p.id === id ? { ...p, count } : p)) }));
+            return { ok: true, count };
+        }
         if (prayed.has(id)) return { ok: false };
         deviceStore.markPrayed(id);
         setPrayed((s) => new Set(s).add(id));
@@ -568,12 +579,13 @@ const PrayerPage = () => {
                 ref={islandRef}
                 status={board.status}
                 listed={listed}
-                path={board.path}
+                path={path}
                 waiting={waiting}
                 flowers={board.flowers}
                 risen={risen}
                 thanked={thanked}
                 prayed={prayed}
+                tried={tried}
                 cheered={cheered}
                 joyed={joyed}
                 asked={Boolean(key)}

@@ -1,12 +1,12 @@
 import React, { Fragment, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { GIFTS, ISLAND, VERSE } from '../../../content/prayer';
+import { GIFTS, ISLAND, SAMPLE, VERSE } from '../../../content/prayer';
 import { formatDay } from '../../../lib/prayers';
 import { trapTab } from '../pageHold';
 import { PeopleIcon } from '../PrayerArt';
 import { GIFT_ART, PET_ART, SONG_ART } from './assets';
 import { Beat, XIcon } from './IslandBits';
-import { isThanks, PET_NAMES, whoOf } from './rules';
+import { isSample, isThanks, PET_NAMES, whoOf } from './rules';
 import { SONGS } from './songs';
 import ui from '../PrayerUI.module.css';
 import s from './Island.module.css';
@@ -25,7 +25,10 @@ const Lines = ({ text }) => (
 
 const Letter = ({ item, prayed, joyed, gave, onPray, onJoy, onGifts, onClose, titleId }) => {
     const thanks = isThanks(item);
+    const sample = isSample(item);
     const did = thanks ? joyed : prayed;
+    const hint = did ? '내일 다시 와서 한 칸 더 놓을 수 있어요.' : '천천히 읽고, 기도한 다음 눌러 주세요.';
+    const sampleHint = did ? SAMPLE.did : SAMPLE.hint;
     return (
         <>
             <div className={s.paperTop}>
@@ -33,7 +36,8 @@ const Letter = ({ item, prayed, joyed, gave, onPray, onJoy, onGifts, onClose, ti
                 <Close label="편지 닫기" onClose={onClose} />
             </div>
             <div key={item.id} className={s.paperBody}>
-                <h2 id={titleId} className={s.letterTitle} tabIndex={-1}>{item.title}</h2>
+                {sample && <p id={`${titleId}-sample`} className={s.sampleNote}>{SAMPLE.note}</p>}
+                <h2 id={titleId} className={s.letterTitle} tabIndex={-1} aria-describedby={sample ? `${titleId}-sample` : undefined}>{item.title}</h2>
                 {thanks ? (
                     <>
                         <p className={s.note}>{item.answerNote || '함께 기도해 주셔서 고마워요.'}</p>
@@ -42,25 +46,25 @@ const Letter = ({ item, prayed, joyed, gave, onPray, onJoy, onGifts, onClose, ti
                 ) : (
                     <>
                         <p className={s.letterText}>{item.text}</p>
-                        <p className={s.team}>
+                        {!sample && <p className={s.team}>
                             <PeopleIcon />
                             {item.teamPrayedAt
                                 ? `${formatDay(item.teamPrayedAt)} 화요 중보기도회에서 함께 기도했어요`
                                 : '다음 화요일 중보기도회에서 함께 기도해요'}
-                        </p>
+                        </p>}
                     </>
                 )}
             </div>
             <div className={s.paperEnd}>
                 {!thanks && (
-                    <p className={s.letterHint}>{did ? '내일 다시 와서 한 칸 더 놓을 수 있어요.' : '천천히 읽고, 기도한 다음 눌러 주세요.'}</p>
+                    <p className={s.letterHint}>{sample ? sampleHint : hint}</p>
                 )}
-                {!thanks && did && !gave && (
+                {!thanks && !sample && did && !gave && (
                     <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${s.wide}`} onClick={onGifts}>문 앞에 선물 두고 가기</button>
                 )}
                 <button type="button" className={`${ui.btn} ${ui.btnPrimary} ${s.wide}`} disabled={did} onClick={thanks ? onJoy : onPray}>
                     {thanks && (did ? '함께 기뻐했어요' : '함께 기뻐해요')}
-                    {!thanks && (did ? '오늘 기도했어요' : '기도했어요')}
+                    {!thanks && (did ? (sample ? SAMPLE.tried : '오늘 기도했어요') : '기도했어요')}
                 </button>
             </div>
         </>

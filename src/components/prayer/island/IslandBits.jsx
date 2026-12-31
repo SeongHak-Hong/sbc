@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { ISLAND } from '../../../content/prayer';
+import { ISLAND, SAMPLE } from '../../../content/prayer';
 import { STILL } from './assets';
-import { BRIDGE, GOAL, isPending, isThanks, metaOf, planksOf } from './rules';
+import { BRIDGE, GOAL, isPending, isSample, isThanks, metaOf, planksOf } from './rules';
 import s from './Island.module.css';
 
 // 섬 화면 여러 곳에서 함께 쓰는 작은 조각: 발자국 · 찬양 · 닫기 그림, 다리 칸 막대, 이름표 속, 3D 를 받는 동안의 그림.
@@ -56,6 +56,7 @@ export const TagFace = ({ item, hint }) => {
     return (
         <>
             {item.mine && <span className={s.tagMine}>내 기도</span>}
+            {isSample(item) && <span className={s.tagSample}>{SAMPLE.who}</span>}
             <span className={s.tagTitle}>{item.title}</span>
             {bar ? <Bar planks={planksOf(item)} /> : <span className={s.tagMeta} data-joy={isThanks(item) ? '' : undefined}>{metaOf(item)}</span>}
             {hint && <span className={s.tagHint} data-hint="">{ISLAND.tagHint}</span>}

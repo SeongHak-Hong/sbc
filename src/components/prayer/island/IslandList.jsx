@@ -1,7 +1,7 @@
 import React, { Fragment } from 'react';
-import { ISLAND } from '../../../content/prayer';
+import { ISLAND, SAMPLE } from '../../../content/prayer';
 import { Bar, PawIcon } from './IslandBits';
-import { BRIDGE, isPending, isThanks, labelOf, metaOf, planksOf, whoOf } from './rules';
+import { BRIDGE, isPending, isSample, isThanks, labelOf, metaOf, planksOf, whoOf } from './rules';
 import ui from '../PrayerUI.module.css';
 import s from './Island.module.css';
 
@@ -17,17 +17,19 @@ const Card = ({ item, prayed, onOpen }) => (
             aria-label={labelOf(item, prayed)}
             onClick={(e) => onOpen(item.id, e.currentTarget)}
         >
+            {isSample(item) && <span className={s.tagSample}>{SAMPLE.who}</span>}
             <span className={s.tagTitle}>{item.title}</span>
             <span className={s.tagPaw}><PawIcon /></span>
             <span className={s.tagMeta} data-joy={isThanks(item) ? '' : undefined}>
-                {isThanks(item) ? metaOf(item) : `${whoOf(item)} · ${metaOf(item)}`}
+                {isThanks(item) || isSample(item) ? metaOf(item) : `${whoOf(item)} · ${metaOf(item)}`}
             </span>
             {!isThanks(item) && !isPending(item) && planksOf(item) < BRIDGE && <Bar planks={planksOf(item)} />}
         </button>
     </li>
 );
 
-export const State = ({ status, onRetry, onAsk }) => {
+// samples: 떠 있는 섬이 예시뿐일 때
+export const State = ({ status, samples = false, onRetry, onAsk }) => {
     if (status === 'loading') return <p className={s.stateText} role="status">{ISLAND.fetching}</p>;
     if (status === 'error') {
         return (
@@ -39,21 +41,22 @@ export const State = ({ status, onRetry, onAsk }) => {
     }
     return (
         <div className={s.state}>
-            <p className={s.stateTitle}>{ISLAND.emptyTitle}</p>
-            <p className={s.stateText}>{ISLAND.emptyText}</p>
+            <p className={s.stateTitle}>{samples ? ISLAND.sampleTitle : ISLAND.emptyTitle}</p>
+            <p className={s.stateText}>{samples ? ISLAND.sampleText : ISLAND.emptyText}</p>
             {onAsk && <button type="button" className={`${ui.btn} ${ui.btnPrimary}`} onClick={(e) => onAsk(e.currentTarget)}>기도 부탁하기</button>}
         </div>
     );
 };
 
-const IslandList = ({ status, items, prayed, onOpen, onRetry, onAsk }) => (
+const IslandList = ({ status, items, didPray, onOpen, onRetry, onAsk }) => (
     <section className={s.list} aria-labelledby="prayer-list-title">
         <div className={s.listInner}>
             <h1 id="prayer-list-title" className={s.listTitle} tabIndex={-1}>{ISLAND.title}</h1>
             <p className={s.listLead}>{ISLAND.lead.map((line) => <Fragment key={line}><span>{line}</span> </Fragment>)}</p>
+            {items.length > 0 && items.every(isSample) && <p className={s.listNote}>{ISLAND.sampleLine}</p>}
             {items.length > 0 ? (
                 <ul className={s.cards}>
-                    {items.map((p) => <Card key={p.id} item={p} prayed={prayed.has(p.id)} onOpen={onOpen} />)}
+                    {items.map((p) => <Card key={p.id} item={p} prayed={didPray(p.id)} onOpen={onOpen} />)}
                 </ul>
             ) : <State status={status} onRetry={onRetry} onAsk={onAsk} />}
         </div>
